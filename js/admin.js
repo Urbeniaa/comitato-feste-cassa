@@ -43,6 +43,9 @@ const newEventError =
 const manageEventsButton =
     document.getElementById("manageEventsButton");
 
+const manageProductsButton =
+    document.getElementById("manageProductsButton");
+
 // =====================================
 // FORMATTAZIONE EURO
 // =====================================
@@ -138,14 +141,12 @@ newEventAdminForm.addEventListener("submit", async (event) => {
         document.getElementById("initialFloatDrinks").value
     );
 
-    // CONTROLLO NOME
     if (!name) {
         newEventError.textContent =
             "Inserisci il nome della manifestazione.";
         return;
     }
 
-    // CONTROLLO DATE
     if (!startDate || !endDate) {
         newEventError.textContent =
             "Inserisci entrambe le date.";
@@ -158,7 +159,6 @@ newEventAdminForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    // CONTROLLO FONDI
     if (
         !Number.isFinite(initialFloatMain) ||
         !Number.isFinite(initialFloatDrinks) ||
@@ -170,40 +170,23 @@ newEventAdminForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    // DISABILITA IL PULSANTE DURANTE IL SALVATAGGIO
     saveNewEvent.disabled = true;
     saveNewEvent.textContent = "Salvataggio in corso...";
 
     try {
 
-        // DOCUMENTO DELLA NUOVA SAGRA
         const eventData = {
-
             name: name,
-
             startDate: startDate,
-
             endDate: endDate,
-
             initialFloatMain: initialFloatMain,
-
             initialFloatDrinks: initialFloatDrinks,
-
-            // Totale compatibile con il riepilogo già creato
-            initialFloat:
-                initialFloatMain + initialFloatDrinks,
-
-            // Stato iniziale della manifestazione
+            initialFloat: initialFloatMain + initialFloatDrinks,
             status: "open",
-
-            // Informazioni di registrazione
             createdAt: serverTimestamp(),
-
             createdBy: currentAdmin.uid
-
         };
 
-        // SALVATAGGIO FIRESTORE
         await addDoc(
             collection(db, "events"),
             eventData
@@ -324,9 +307,6 @@ async function loadAdminEvents() {
         document.getElementById("totalInitialFloat").textContent =
             formatEuro(totalInitialFloat);
 
-        // I valori economici saranno collegati
-        // alle vendite e alle spese nei prossimi moduli.
-
         document.getElementById("totalRevenue").textContent = "—";
         document.getElementById("totalExpenses").textContent = "—";
         document.getElementById("netRevenue").textContent = "—";
@@ -347,6 +327,16 @@ async function loadAdminEvents() {
     }
 
 }
+
+// =====================================
+// GESTIONE PRODOTTI
+// =====================================
+
+manageProductsButton.addEventListener("click", () => {
+
+    window.location.href = "prodotti.html";
+
+});
 
 // =====================================
 // USCITA AMMINISTRATORE
@@ -375,7 +365,6 @@ logoutButton.addEventListener("click", async () => {
 // =====================================
 
 const futureButtons = [
-    "manageProductsButton",
     "manageExpensesButton",
     "manageRegistersButton",
     "archiveButton"
