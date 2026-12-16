@@ -1,16 +1,16 @@
 
 :root {
-  --navy: #14243a;
-  --navy-light: #203954;
-  --green: #23845b;
-  --green-hover: #176b48;
-  --background: #f3f5f8;
-  --white: #ffffff;
-  --text: #202b3c;
-  --muted: #788496;
-  --border: #e4e9ef;
+  --navy: #101827;
+  --navy-light: #1d2b40;
+  --green: #20a879;
+  --green-hover: #16845e;
+  --background: #0c1220;
+  --white: #172235;
+  --text: #f1f5f9;
+  --muted: #a0aec0;
+  --border: #2b3a50;
   --radius: 16px;
-  --shadow: 0 5px 22px rgba(20, 36, 58, 0.06);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
 }
 
 * {
@@ -28,8 +28,9 @@ body {
 
 .topbar {
   min-height: 82px;
-  background: var(--navy);
-  color: var(--white);
+  background: #101827;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
   padding: 16px 6%;
   display: flex;
   justify-content: space-between;
@@ -62,22 +63,23 @@ body {
 
 .brand p {
   margin-top: 4px;
-  color: #b8c5d5;
+  color: #a0aec0;
   font-size: 12px;
 }
 
 .admin-button {
-  background: transparent;
-  border: 1px solid #718197;
+  background: #172235;
+  border: 1px solid #40516a;
   color: white;
   border-radius: 9px;
   padding: 11px 16px;
   font-size: 13px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .admin-button:hover {
-  background: var(--navy-light);
+  background: #26364e;
 }
 
 .container {
@@ -91,7 +93,7 @@ body {
 
 .eyebrow {
   display: inline-block;
-  color: var(--green);
+  color: #35c994;
   font-weight: 800;
   font-size: 11px;
   letter-spacing: 1.8px;
@@ -102,6 +104,7 @@ body {
   font-size: clamp(29px, 4vw, 39px);
   letter-spacing: -1px;
   margin-bottom: 12px;
+  color: #f8fafc;
 }
 
 .welcome p {
@@ -111,7 +114,7 @@ body {
 }
 
 .actions {
-  background: var(--white);
+  background: #172235;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 23px 25px;
@@ -125,6 +128,7 @@ body {
 .actions h3 {
   font-size: 17px;
   margin-bottom: 6px;
+  color: #f1f5f9;
 }
 
 .actions p {
@@ -154,11 +158,12 @@ body {
 }
 
 .empty-state {
-  background: var(--white);
-  border: 1px dashed #cbd4df;
+  background: #172235;
+  border: 1px dashed #40516a;
   border-radius: var(--radius);
   padding: 65px 20px;
   text-align: center;
+  box-shadow: var(--shadow);
 }
 
 .empty-icon {
@@ -169,6 +174,7 @@ body {
 .empty-state h3 {
   font-size: 17px;
   margin-bottom: 9px;
+  color: #f1f5f9;
 }
 
 .empty-state p {
@@ -177,8 +183,8 @@ body {
 }
 
 .event-card {
-  background: var(--white);
-  border: 1px solid var(--border);
+  background: #172235;
+  border: 1px solid #35445a;
   border-radius: var(--radius);
   padding: 22px;
   margin-bottom: 14px;
@@ -187,6 +193,7 @@ body {
 
 .event-card h3 {
   margin-bottom: 8px;
+  color: #f1f5f9;
 }
 
 .event-card p {
@@ -197,9 +204,15 @@ body {
 footer {
   padding: 25px;
   text-align: center;
-  color: var(--muted);
+  color: #7f8da3;
   font-size: 12px;
   margin-top: 70px;
+  border-top: 1px solid #1e2b3e;
+}
+
+button:focus-visible {
+  outline: 2px solid #35c994;
+  outline-offset: 3px;
 }
 
 @media (max-width: 650px) {
