@@ -1,0 +1,298 @@
+
+/* =====================================
+   GESTIONE PRODOTTI
+===================================== */
+
+.products-container {
+    padding-top: 30px;
+    padding-bottom: 60px;
+}
+
+.back-link {
+    display: inline-block;
+    color: #35d49c;
+    text-decoration: none;
+    margin-bottom: 25px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: #ffffff;
+}
+
+.products-container .welcome {
+    margin-bottom: 30px;
+}
+
+.products-container .welcome h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+/* PANNELLI */
+
+.products-panel {
+    background: #172235;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 17px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.products-panel h2 {
+    color: #ffffff;
+    font-size: 21px;
+    margin-bottom: 20px;
+}
+
+.products-panel > p,
+.products-heading p {
+    color: #aab6c8;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* SELEZIONE SAGRA */
+
+.products-panel select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0c1220;
+    border: 1px solid #34445c;
+    border-radius: 10px;
+    padding: 13px 14px;
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+}
+
+.products-panel select:focus {
+    border-color: #20a879;
+    box-shadow: 0 0 0 3px rgba(32,168,121,0.12);
+}
+
+/* INTESTAZIONE PRODOTTI */
+
+.products-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.products-heading h2 {
+    margin-bottom: 7px;
+}
+
+/* GRIGLIA */
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* SINGOLO PRODOTTO */
+
+.product-card {
+    background: #0c1220;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+    border-color: #20a879;
+}
+
+.product-image {
+    width: 100%;
+    height: 160px;
+    background: #25344b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-image-placeholder {
+    font-size: 45px;
+}
+
+.product-info {
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.product-info h3 {
+    color: #ffffff;
+    font-size: 17px;
+}
+
+.product-price {
+    color: #35d49c;
+    font-size: 21px;
+    font-weight: 750;
+}
+
+.product-status {
+    color: #35d49c;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.product-status.inactive {
+    color: #ff9999;
+}
+
+.product-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.product-actions button {
+    flex: 1;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.edit-product-button {
+    background: #34445c;
+    color: white;
+}
+
+.edit-product-button:hover {
+    background: #435671;
+}
+
+.toggle-product-button {
+    background: rgba(32,168,121,0.15);
+    color: #35d49c;
+}
+
+.toggle-product-button:hover {
+    background: rgba(32,168,121,0.28);
+}
+
+/* MODULO PRODOTTO */
+
+.product-form[hidden] {
+    display: none !important;
+}
+
+.product-form {
+    border-color: rgba(32,168,121,0.35);
+}
+
+.product-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.product-form input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0c1220;
+    border: 1px solid #34445c;
+    border-radius: 10px;
+    padding: 13px 14px;
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+}
+
+.product-form input:focus {
+    border-color: #20a879;
+    box-shadow: 0 0 0 3px rgba(32,168,121,0.12);
+}
+
+.product-form input::placeholder {
+    color: #718097;
+}
+
+.product-form .form-actions {
+    margin-top: 5px;
+}
+
+/* STATO VUOTO */
+
+.products-grid .empty-state {
+    grid-column: 1 / -1;
+    background: #0c1220;
+    border: 1px dashed #34445c;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    color: #aab6c8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .products-container {
+        padding-top: 20px;
+    }
+
+    .products-container .welcome h1 {
+        font-size: 25px;
+    }
+
+    .products-panel {
+        padding: 18px;
+    }
+
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .products-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .products-heading button {
+        width: 100%;
+    }
+
+    .product-image {
+        height: 190px;
+    }
+
+    .product-form .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .product-form .form-actions button {
+        width: 100%;
+    }
+}
