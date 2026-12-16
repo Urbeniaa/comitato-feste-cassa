@@ -49,9 +49,7 @@ style.textContent = `
   box-shadow: 0 15px 50px #0008;
 }
 
-.modal-box h2 {
-  margin-bottom: 10px;
-}
+.modal-box h2 { margin-bottom: 10px; }
 
 .modal-box p {
   color: #a0aec0;
@@ -130,7 +128,6 @@ function showModal(content) {
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
   overlay.innerHTML = content;
-
   document.body.appendChild(overlay);
 
   overlay.addEventListener("click", event => {
@@ -181,9 +178,11 @@ function showLogin() {
         return;
       }
 
-      modal.remove();
+      window.location.href = "admin.html";
+
     } catch (err) {
-      error.textContent = "Accesso non riuscito. Controlla email e password.";
+      error.textContent =
+        "Accesso non riuscito. Controlla email e password.";
     }
   };
 }
@@ -196,19 +195,26 @@ function showNewEventForm() {
 
       <form id="eventForm">
         <label>Nome della sagra</label>
-        <input type="text" id="eventName" placeholder="Es. Sagra della Porchetta" required maxlength="100">
+        <input type="text" id="eventName"
+          placeholder="Es. Sagra della Porchetta"
+          required maxlength="100">
 
         <label>Data dell'evento</label>
         <input type="date" id="eventDate" required>
 
         <label>Fondo cassa iniziale (€)</label>
-        <input type="number" id="eventFloat" min="0" step="0.01" value="0" required>
+        <input type="number" id="eventFloat"
+          min="0" step="0.01" value="0" required>
 
         <div class="modal-error" id="eventError"></div>
 
         <div class="modal-actions">
-          <button type="button" class="modal-secondary" id="cancelEvent">Annulla</button>
-          <button type="submit" class="modal-primary">Crea sagra</button>
+          <button type="button" class="modal-secondary" id="cancelEvent">
+            Annulla
+          </button>
+          <button type="submit" class="modal-primary">
+            Crea sagra
+          </button>
         </div>
       </form>
     </div>
@@ -224,10 +230,18 @@ function showNewEventForm() {
 
     const name = modal.querySelector("#eventName").value.trim();
     const date = modal.querySelector("#eventDate").value;
-    const initialFloat = Number(modal.querySelector("#eventFloat").value);
+    const initialFloat = Number(
+      modal.querySelector("#eventFloat").value
+    );
+
     const error = modal.querySelector("#eventError");
 
-    if (!name || !date || !Number.isFinite(initialFloat) || initialFloat < 0) {
+    if (
+      !name ||
+      !date ||
+      !Number.isFinite(initialFloat) ||
+      initialFloat < 0
+    ) {
       error.textContent = "Controlla i dati inseriti.";
       return;
     }
@@ -244,7 +258,9 @@ function showNewEventForm() {
 
       modal.remove();
       await loadEvents();
+
       alert("Sagra creata e salvata correttamente!");
+
     } catch (err) {
       error.textContent = "Non è stato possibile salvare la sagra.";
     }
@@ -299,11 +315,13 @@ async function loadEvents() {
 
       const status = document.createElement("span");
       status.className = "event-status";
-      status.textContent = event.status === "attiva" ? "Evento attivo" : "Archivio";
+      status.textContent =
+        event.status === "attiva" ? "Evento attivo" : "Archivio";
 
       const float = document.createElement("p");
       float.className = "event-meta";
-      float.textContent = "Fondo cassa iniziale: € " +
+      float.textContent =
+        "Fondo cassa iniziale: € " +
         Number(event.initialFloat || 0).toFixed(2);
 
       card.append(title, date, float, status);
@@ -320,9 +338,10 @@ async function loadEvents() {
   }
 }
 
-adminButton.addEventListener("click", () => {
+adminButton.addEventListener("click", async () => {
   if (currentUser && currentUser.uid === ADMIN_UID) {
-    signOut(auth);
+    await signOut(auth);
+    window.location.href = "index.html";
   } else {
     showLogin();
   }
@@ -338,10 +357,14 @@ newEventButton.addEventListener("click", () => {
 });
 
 onAuthStateChanged(auth, async user => {
-  currentUser = user && user.uid === ADMIN_UID ? user : null;
+  if (user && user.uid === ADMIN_UID) {
+    currentUser = user;
+  } else {
+    currentUser = null;
 
-  if (user && !currentUser) {
-    await signOut(auth);
+    if (user) {
+      await signOut(auth);
+    }
   }
 
   adminButton.textContent = currentUser
