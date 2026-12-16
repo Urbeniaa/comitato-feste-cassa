@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14243a">
+  <title>Gruppo Feste - Gestione Cassa</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">GF</div>
+      <div>
+        <h1>Gruppo Feste</h1>
+        <p>Gestione sagre e casse</p>
+      </div>
+    </div>
+    <button class="admin-button" id="adminButton">
+      Area amministratore
+    </button>
+  </header>
+
+  <main class="container">
+    <section class="welcome">
+      <span class="eyebrow">GESTIONE EVENTI</span>
+      <h2>Le nostre sagre</h2>
+      <p>Organizza gli eventi e tieni sotto controllo la gestione delle casse.</p>
+    </section>
+
+    <section class="actions">
+      <div>
+        <h3>Eventi registrati</h3>
+        <p>Consulta le sagre e il loro stato.</p>
+      </div>
+      <button class="primary-button" id="newEventButton">
+        + Crea nuova sagra
+      </button>
+    </section>
+
+    <section id="eventsList" class="events-list">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>Nessuna sagra ancora registrata</h3>
+        <p>Quando creerai il primo evento, apparirà qui.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Gruppo Feste · Sistema gestionale</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
