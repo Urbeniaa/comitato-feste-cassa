@@ -235,6 +235,7 @@ newEventAdminForm.addEventListener("submit", async (event) => {
 // CARICAMENTO SAGRE
 // =====================================
 
+
 async function loadAdminEvents() {
 
     adminEventsList.innerHTML = `
@@ -280,6 +281,7 @@ async function loadAdminEvents() {
 
                 const card = document.createElement("div");
                 card.className = "event-card";
+                card.style.cursor = "pointer";
 
                 const title = document.createElement("h3");
                 title.textContent = eventName;
@@ -309,17 +311,48 @@ async function loadAdminEvents() {
                     status.style.color = "#aab6c8";
                 }
 
+                const openButton = document.createElement("button");
+                openButton.textContent = "Apri gestione sagra";
+                openButton.className = "primary-button";
+                openButton.type = "button";
+
+                openButton.addEventListener("click", (e) => {
+                    e.stopPropagation();
+
+                    window.location.href =
+                        "event.html?id=" + encodeURIComponent(documentSnapshot.id);
+                });
+
+                card.addEventListener("click", () => {
+                    window.location.href =
+                        "event.html?id=" + encodeURIComponent(documentSnapshot.id);
+                });
+
                 card.appendChild(title);
                 card.appendChild(dates);
                 card.appendChild(mainFloat);
                 card.appendChild(drinksFloat);
                 card.appendChild(status);
+                card.appendChild(openButton);
 
                 adminEventsList.appendChild(card);
 
             });
 
         }
+
+    } catch (error) {
+
+        console.error("Errore caricamento sagre:", error);
+
+        adminEventsList.innerHTML = `
+            <div class="empty-state">
+                Errore durante il caricamento delle sagre.
+            </div>
+        `;
+
+    }
+}
 
         document.getElementById("totalInitialFloat").textContent =
             formatEuro(totalInitialFloat);
