@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestione sagra | Gruppo Feste</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .event-details {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .event-panel {
+      background: #172235;
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    .event-panel h2 {
+      margin-top: 0;
+    }
+
+    .event-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .info-card {
+      background: #0c1220;
+      padding: 18px;
+      border-radius: 12px;
+    }
+
+    .info-card span {
+      display: block;
+      color: #aab5c5;
+      margin-bottom: 8px;
+    }
+
+    .info-card strong {
+      font-size: 22px;
+    }
+
+    .back-button {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #20a879;
+      text-decoration: none;
+    }
+
+    .event-status {
+      color: #20a879;
+      font-weight: bold;
+    }
+
+    #eventError {
+      color: #ff7777;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">GRUPPO FESTE</div>
+    <button id="logoutButton" class="secondary-button">Esci</button>
+  </header>
+
+  <main class="event-details">
+    <a href="admin.html" class="back-button">← Torna all'amministrazione</a>
+
+    <section class="event-panel">
+      <h1 id="eventName">Caricamento sagra...</h1>
+      <p id="eventStatus" class="event-status"></p>
+      <p id="eventDates"></p>
+    </section>
+
+    <section class="event-panel">
+      <h2>Fondi iniziali</h2>
+
+      <div class="event-info">
+        <div class="info-card">
+          <span>Cassa principale</span>
+          <strong id="mainFloat">—</strong>
+        </div>
+
+        <div class="info-card">
+          <span>Cassa bevande analcoliche</span>
+          <strong id="drinksFloat">—</strong>
+        </div>
+
+        <div class="info-card">
+          <span>Totale fondi iniziali</span>
+          <strong id="totalFloat">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="event-panel">
+      <h2>Riepilogo economico</h2>
+
+      <div class="event-info">
+        <div class="info-card">
+          <span>Incasso totale</span>
+          <strong id="eventRevenue">€ 0,00</strong>
+        </div>
+
+        <div class="info-card">
+          <span>Spese</span>
+          <strong id="eventExpenses">€ 0,00</strong>
+        </div>
+
+        <div class="info-card">
+          <span>Ricavo netto</span>
+          <strong id="eventNet">€ 0,00</strong>
+        </div>
+      </div>
+    </section>
+
+    <p id="eventError"></p>
+  </main>
+
+  <script type="module" src="js/event-details.js"></script>
+</body>
+</html>
