@@ -1,0 +1,167 @@
+
+/* =====================================
+   AREA AMMINISTRATORE
+===================================== */
+
+.admin-container {
+    padding-top: 35px;
+    padding-bottom: 50px;
+}
+
+.admin-container .welcome {
+    margin-bottom: 35px;
+}
+
+.admin-container .welcome h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.admin-section {
+    margin-top: 35px;
+}
+
+.admin-section h2 {
+    color: #ffffff;
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.admin-section > p {
+    color: #aab6c8;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+/* RIEPILOGO ECONOMICO */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.admin-card {
+    background: #172235;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 23px;
+    min-height: 115px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.admin-card span {
+    color: #aab6c8;
+    font-size: 14px;
+}
+
+.admin-card strong {
+    color: #20a879;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+/* MENU AMMINISTRATIVO */
+
+.admin-menu {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.admin-menu-button {
+    background: #172235;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 23px;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.admin-menu-button:hover {
+    transform: translateY(-3px);
+    border-color: #20a879;
+    background: #1c2b41;
+}
+
+.admin-menu-button > span {
+    font-size: 30px;
+}
+
+.admin-menu-button strong {
+    font-size: 17px;
+}
+
+.admin-menu-button small {
+    color: #aab6c8;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ELENCO SAGRE */
+
+.admin-container .events-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* PIE' DI PAGINA */
+
+.admin-footer {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 22px;
+    text-align: center;
+    color: #8491a5;
+    font-size: 13px;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* SMARTPHONE */
+
+@media (max-width: 550px) {
+    .admin-container {
+        padding-top: 22px;
+    }
+
+    .admin-container .welcome h1 {
+        font-size: 24px;
+    }
+
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-menu {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-card {
+        min-height: 95px;
+    }
+
+    .admin-card strong {
+        font-size: 24px;
+    }
+}
