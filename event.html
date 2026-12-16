@@ -4,87 +4,260 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Gestione sagra | Gruppo Feste</title>
+
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
+
   <style>
-    .event-details {
-      max-width: 1100px;
-      margin: 40px auto;
-      padding: 20px;
+    * {
+      box-sizing: border-box;
     }
+
+    body {
+      margin: 0;
+    }
+
+    .event-details {
+      width: 100%;
+      max-width: 1150px;
+      margin: 35px auto;
+      padding: 20px 25px 45px;
+    }
+
+    /* Pulsante ritorno */
+
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 25px;
+      color: #35d49c;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .back-button:hover {
+      color: #ffffff;
+    }
+
+    /* Pannelli */
 
     .event-panel {
       background: #172235;
-      border-radius: 16px;
-      padding: 25px;
-      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 30px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12);
     }
 
-    .event-panel h2 {
-      margin-top: 0;
+    /* Intestazione sagra */
+
+    .event-header {
+      padding: 35px;
     }
+
+    #eventName {
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.3;
+      font-weight: 750;
+      margin: 0 0 22px;
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    .event-status {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      color: #35d49c;
+      background: rgba(53,212,156,0.10);
+      border: 1px solid rgba(53,212,156,0.20);
+      border-radius: 30px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 20px;
+    }
+
+    #eventDates {
+      color: #aab5c5;
+      font-size: 15px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Titoli sezioni */
+
+    .event-panel h2 {
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0 0 27px;
+      padding-bottom: 17px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Griglia */
 
     .event-info {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
     }
+
+    /* Singole schede */
 
     .info-card {
       background: #0c1220;
-      padding: 18px;
-      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 24px;
+      min-height: 115px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-width: 0;
     }
 
     .info-card span {
       display: block;
       color: #aab5c5;
-      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
     }
 
     .info-card strong {
-      font-size: 22px;
+      display: block;
+      color: #ffffff;
+      font-size: 25px;
+      line-height: 1.3;
+      font-weight: 750;
+      overflow-wrap: anywhere;
     }
 
-    .back-button {
-      display: inline-block;
-      margin-bottom: 20px;
-      color: #20a879;
-      text-decoration: none;
+    /* Evidenziazione totale fondi */
+
+    #totalFloat {
+      color: #35d49c;
     }
 
-    .event-status {
-      color: #20a879;
-      font-weight: bold;
+    /* Riepilogo economico */
+
+    #eventRevenue {
+      color: #35d49c;
     }
+
+    #eventExpenses {
+      color: #ffbd69;
+    }
+
+    #eventNet {
+      color: #ffffff;
+    }
+
+    /* Errori */
 
     #eventError {
       color: #ff7777;
       margin-top: 15px;
+      font-size: 14px;
+    }
+
+    /* Tablet */
+
+    @media (max-width: 850px) {
+      .event-info {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Smartphone */
+
+    @media (max-width: 550px) {
+      .event-details {
+        padding: 15px;
+        margin: 20px auto;
+      }
+
+      .event-panel {
+        padding: 23px 18px;
+        margin-bottom: 20px;
+        border-radius: 15px;
+      }
+
+      .event-header {
+        padding: 25px 20px;
+      }
+
+      #eventName {
+        font-size: 25px;
+        margin-bottom: 20px;
+      }
+
+      .event-panel h2 {
+        font-size: 19px;
+        margin-bottom: 22px;
+      }
+
+      .event-info {
+        grid-template-columns: 1fr;
+        gap: 13px;
+      }
+
+      .info-card {
+        min-height: 95px;
+        padding: 20px;
+      }
+
+      .info-card strong {
+        font-size: 23px;
+      }
     }
   </style>
 </head>
 
 <body>
+
   <header class="topbar">
     <div class="brand">GRUPPO FESTE</div>
-    <button id="logoutButton" class="secondary-button">Esci</button>
+    <button id="logoutButton" class="secondary-button">
+      Esci
+    </button>
   </header>
 
   <main class="event-details">
-    <a href="admin.html" class="back-button">← Torna all'amministrazione</a>
 
-    <section class="event-panel">
-      <h1 id="eventName">Caricamento sagra...</h1>
+    <a href="admin.html" class="back-button">
+      ← Torna all'amministrazione
+    </a>
+
+    <!-- INFORMAZIONI SAGRA -->
+
+    <section class="event-panel event-header">
+
+      <h1 id="eventName">
+        Caricamento sagra...
+      </h1>
+
       <p id="eventStatus" class="event-status"></p>
+
       <p id="eventDates"></p>
+
     </section>
 
+    <!-- FONDI INIZIALI -->
+
     <section class="event-panel">
+
       <h2>Fondi iniziali</h2>
 
       <div class="event-info">
+
         <div class="info-card">
           <span>Cassa principale</span>
           <strong id="mainFloat">—</strong>
@@ -99,13 +272,19 @@
           <span>Totale fondi iniziali</span>
           <strong id="totalFloat">—</strong>
         </div>
+
       </div>
+
     </section>
 
+    <!-- RIEPILOGO ECONOMICO -->
+
     <section class="event-panel">
+
       <h2>Riepilogo economico</h2>
 
       <div class="event-info">
+
         <div class="info-card">
           <span>Incasso totale</span>
           <strong id="eventRevenue">€ 0,00</strong>
@@ -120,12 +299,16 @@
           <span>Ricavo netto</span>
           <strong id="eventNet">€ 0,00</strong>
         </div>
+
       </div>
+
     </section>
 
     <p id="eventError"></p>
+
   </main>
 
   <script type="module" src="js/event-details.js"></script>
+
 </body>
 </html>
