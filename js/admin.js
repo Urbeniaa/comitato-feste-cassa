@@ -49,6 +49,9 @@ const manageProductsButton =
 const manageExpensesButton =
     document.getElementById("manageExpensesButton");
 
+const managePurchasesButton =
+    document.getElementById("managePurchasesButton");
+
 // =====================================
 // FORMATTAZIONE EURO
 // =====================================
@@ -348,6 +351,16 @@ manageProductsButton.addEventListener("click", () => {
 manageExpensesButton.addEventListener("click", () => {
 
     window.location.href = "spese.html";
+
+});
+
+// =====================================
+// GESTIONE ACQUISTI
+// =====================================
+
+managePurchasesButton.addEventListener("click", () => {
+
+    window.location.href = "acquisti.html";
 
 });
 
