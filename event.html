@@ -5,7 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F6F5FA">
-
   <title>Dettaglio sagra | Gruppo Feste</title>
 
   <script>
@@ -23,7 +22,6 @@
 </head>
 
 <body>
-
 <div class="app-layout">
 
   <aside class="app-sidebar">
@@ -93,7 +91,7 @@
         <div class="brand">
           <div>
             <h2>Dettaglio sagra</h2>
-            <span>Informazioni e situazione economica</span>
+            <span>Informazioni della manifestazione</span>
           </div>
         </div>
 
@@ -120,11 +118,8 @@
 
         <div class="event-hero-content">
           <span class="event-eyebrow">SCHEDA MANIFESTAZIONE</span>
-
           <h1 id="eventName">Caricamento sagra...</h1>
-
           <p id="eventDates">Caricamento date...</p>
-
           <span id="eventStatus" class="event-status"></span>
         </div>
       </section>
@@ -166,43 +161,6 @@
         </div>
       </section>
 
-      <section class="event-section">
-        <div class="event-section-heading">
-          <div>
-            <span class="event-eyebrow">SITUAZIONE ECONOMICA</span>
-            <h2>Riepilogo economico</h2>
-            <p>Indicatori economici della manifestazione.</p>
-          </div>
-
-          <div class="event-section-icon">📊</div>
-        </div>
-
-        <div class="event-info-grid">
-
-          <article class="event-info-card">
-            <div class="event-info-icon purple">↗</div>
-            <span>Incasso totale</span>
-            <strong id="eventRevenue">€ 0,00</strong>
-            <small>Entrate registrate</small>
-          </article>
-
-          <article class="event-info-card">
-            <div class="event-info-icon orange">↘</div>
-            <span>Spese</span>
-            <strong id="eventExpenses">€ 0,00</strong>
-            <small>Costi registrati</small>
-          </article>
-
-          <article class="event-info-card event-net-card">
-            <div class="event-info-icon purple">✓</div>
-            <span>Ricavo netto</span>
-            <strong id="eventNet">€ 0,00</strong>
-            <small>Risultato economico</small>
-          </article>
-
-        </div>
-      </section>
-
       <p id="eventError" class="event-error" role="alert"></p>
 
       <footer class="event-footer">
@@ -216,6 +174,5 @@
 
 <script type="module" src="js/theme.js"></script>
 <script type="module" src="js/event-details.js"></script>
-
 </body>
 </html>
