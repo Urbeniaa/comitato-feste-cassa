@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5fc">
 
     <title>Gestione spese | Gruppo Feste</title>
 
@@ -20,9 +21,21 @@
             <span>Gestione spese e servizi</span>
         </div>
 
-        <a href="admin.html" class="secondary-button">
-            Torna all'amministrazione
-        </a>
+        <div class="topbar-actions">
+            <button
+                class="theme-toggle"
+                id="themeToggle"
+                type="button"
+                aria-label="Attiva tema scuro"
+                title="Cambia tema"
+            >
+                <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+            </button>
+
+            <a href="admin.html" class="secondary-button">
+                Torna all'amministrazione
+            </a>
+        </div>
     </header>
 
     <main class="container expenses-container">
