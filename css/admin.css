@@ -1,9 +1,13 @@
 
-/* AREA AMMINISTRATORE */
+/* =========================================
+   AREA AMMINISTRATORE
+   IDENTITÀ VIOLA / ARANCIONE
+========================================= */
 
 .admin-container {
     padding-top: 35px;
     padding-bottom: 50px;
+    color: var(--text);
 }
 
 .admin-container .welcome {
@@ -13,6 +17,7 @@
 .admin-container .welcome h1 {
     font-size: 30px;
     margin-bottom: 10px;
+    color: var(--text);
 }
 
 .admin-section {
@@ -20,18 +25,20 @@
 }
 
 .admin-section h2 {
-    color: #ffffff;
+    color: var(--text);
     font-size: 21px;
     margin-bottom: 18px;
 }
 
 .admin-section > p {
-    color: #aab6c8;
+    color: var(--muted);
     line-height: 1.6;
     margin-bottom: 18px;
 }
 
-/* RIEPILOGO */
+/* =========================================
+   RIEPILOGO STATISTICHE
+========================================= */
 
 .admin-stats {
     display: grid;
@@ -40,30 +47,51 @@
 }
 
 .admin-card {
-    background: #172235;
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 23px;
-    min-height: 115px;
+    min-height: 125px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 15px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.admin-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--primary);
 }
 
 .admin-card span {
-    color: #aab6c8;
+    color: var(--muted);
     font-size: 14px;
+    font-weight: 600;
 }
 
 .admin-card strong {
-    color: #20a879;
-    font-size: 27px;
-    font-weight: 750;
+    color: var(--primary);
+    font-size: 28px;
+    font-weight: 800;
 }
 
-/* INTESTAZIONE SEZIONE */
+/* =========================================
+   INTESTAZIONE SEZIONI
+========================================= */
 
 .admin-section-heading {
     display: flex;
@@ -79,19 +107,22 @@
 }
 
 .admin-section-heading p {
-    color: #aab6c8;
+    color: var(--muted);
     font-size: 14px;
 }
 
-/* MODULO NUOVA SAGRA */
+/* =========================================
+   MODULO NUOVA SAGRA
+========================================= */
 
 .event-form {
-    background: #172235;
-    border: 1px solid rgba(32,168,121,0.35);
-    border-radius: 18px;
-    padding: 25px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 27px;
     margin: 20px 0;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    box-shadow: var(--shadow);
 }
 
 .event-form[hidden] {
@@ -99,7 +130,7 @@
 }
 
 .event-form h3 {
-    color: #ffffff;
+    color: var(--text);
     font-size: 21px;
     margin-bottom: 24px;
 }
@@ -121,55 +152,66 @@
 }
 
 .form-field label {
-    color: #dce5f1;
+    color: var(--text);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
-.form-field input {
+.form-field input,
+.form-field select,
+.form-field textarea {
     width: 100%;
     box-sizing: border-box;
-    background: #0c1220;
-    border: 1px solid #34445c;
-    border-radius: 10px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 11px;
     padding: 13px 14px;
-    color: #ffffff;
+    color: var(--text);
+    font-family: inherit;
     font-size: 15px;
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.form-field input:focus {
-    border-color: #20a879;
-    box-shadow: 0 0 0 3px rgba(32,168,121,0.12);
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(112, 65, 197, 0.12);
 }
 
-.form-field input::placeholder {
-    color: #718097;
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+    color: var(--muted);
 }
+
+/* =========================================
+   INFORMAZIONI SAGRA
+========================================= */
 
 .event-open-info {
     margin-top: 24px;
-    background: rgba(32,168,121,0.10);
-    border: 1px solid rgba(32,168,121,0.30);
+    background: var(--primary-light);
+    border: 1px solid var(--primary);
     border-radius: 12px;
-    padding: 15px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 7px;
 }
 
 .event-open-info strong {
-    color: #35d49c;
+    color: var(--primary);
 }
 
 .event-open-info span {
-    color: #b6c8d8;
+    color: var(--text);
     font-size: 13px;
     line-height: 1.5;
 }
 
 .form-error {
-    color: #ff7777;
+    color: var(--danger);
     font-size: 14px;
     margin-top: 15px;
 }
@@ -182,30 +224,37 @@
     flex-wrap: wrap;
 }
 
-/* PULSANTI */
+/* =========================================
+   PULSANTI
+========================================= */
 
 .secondary-button {
-    background: #34445c;
-    border: none;
-    color: #ffffff;
-    border-radius: 10px;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 11px;
     padding: 12px 20px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.secondary-button:hover {
-    background: #435671;
+.secondary-button:hover:not(:disabled) {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
 }
 
 .primary-button:disabled,
 .secondary-button:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
 }
 
-/* MENU AMMINISTRATIVO */
+/* =========================================
+   MENU AMMINISTRATIVO
+========================================= */
 
 .admin-menu {
     display: grid;
@@ -214,46 +263,71 @@
 }
 
 .admin-menu-button {
-    background: #172235;
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 16px;
-    padding: 23px;
-    color: white;
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    color: var(--text);
     text-align: left;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    gap: 13px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-menu-button::after {
+    content: "";
+    position: absolute;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    right: -25px;
+    bottom: -30px;
+    opacity: 0.7;
 }
 
 .admin-menu-button:hover:not(:disabled) {
-    transform: translateY(-3px);
-    border-color: #20a879;
-    background: #1c2b41;
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-hover);
 }
 
 .admin-menu-button:disabled {
-    opacity: 0.7;
+    opacity: 0.6;
     cursor: not-allowed;
 }
 
 .admin-menu-button > span {
-    font-size: 30px;
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 14px;
+    font-size: 27px;
 }
 
 .admin-menu-button strong {
     font-size: 17px;
+    color: var(--text);
 }
 
 .admin-menu-button small {
-    color: #aab6c8;
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.5;
 }
 
-/* ELENCO SAGRE */
+/* =========================================
+   ELENCO SAGRE
+========================================= */
 
 .admin-container .events-list {
     display: flex;
@@ -262,33 +336,45 @@
 }
 
 .admin-container .event-card {
-    background: #172235;
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 14px;
-    padding: 20px;
-    color: #ffffff;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.admin-container .event-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
 }
 
 .admin-container .event-card h3 {
     margin-bottom: 10px;
+    color: var(--text);
 }
 
 .admin-container .event-card p {
-    color: #aab6c8;
+    color: var(--muted);
     margin-top: 6px;
 }
 
-/* PIE' DI PAGINA */
+/* =========================================
+   PIE' DI PAGINA
+========================================= */
 
 .admin-footer {
-    border-top: 1px solid rgba(255,255,255,0.08);
+    border-top: 1px solid var(--border);
     padding: 22px;
     text-align: center;
-    color: #8491a5;
+    color: var(--muted);
     font-size: 13px;
 }
 
-/* TABLET */
+/* =========================================
+   TABLET
+========================================= */
 
 @media (max-width: 900px) {
     .admin-stats {
@@ -300,7 +386,9 @@
     }
 }
 
-/* SMARTPHONE */
+/* =========================================
+   SMARTPHONE
+========================================= */
 
 @media (max-width: 550px) {
     .admin-container {
@@ -322,11 +410,11 @@
     }
 
     .admin-card {
-        min-height: 95px;
+        min-height: 100px;
     }
 
     .admin-card strong {
-        font-size: 24px;
+        font-size: 25px;
     }
 
     .event-form {
