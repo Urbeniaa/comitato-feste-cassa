@@ -10,7 +10,10 @@ import {
     getDocs,
     doc,
     writeBatch,
-    serverTimestamp
+    serverTimestamp,
+    runTransaction,
+    query,
+    where
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 /* =====================================
@@ -53,6 +56,9 @@ const managedProductsCount = document.getElementById("managedProductsCount");
 
 let currentAdmin = null;
 let currentLots = [];
+let currentEvents = [];
+let currentAllocations = [];
+
 let editingLotId = null;
 let cancelEditButton = null;
 
@@ -61,33 +67,44 @@ let cancelEditButton = null;
 ===================================== */
 
 function showMessage(element, message, type = "info") {
+
+    if (!element) return;
+
     element.textContent = message;
     element.className = `purchase-message ${type}`;
+
 }
 
 function formatEuro(cents) {
+
     return new Intl.NumberFormat("it-IT", {
         style: "currency",
         currency: "EUR"
     }).format((Number(cents) || 0) / 100);
+
 }
 
 function resetStatistics() {
+
     purchasesCount.textContent = "0";
     purchasesTotal.textContent = formatEuro(0);
     managedProductsCount.textContent = "0";
+
 }
 
 function getToday() {
+
     const today = new Date();
     const offset = today.getTimezoneOffset();
 
     return new Date(today.getTime() - offset * 60000)
         .toISOString()
         .slice(0, 10);
+
 }
 
 function parseEuroToCents(value) {
+
     const normalized = String(value).trim().replace(",", ".");
 
     if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
@@ -98,6 +115,39 @@ function parseEuroToCents(value) {
 
     return Number(euros) * 100 +
         Number(decimals.padEnd(2, "0"));
+
+}
+
+function roundQuantity(value) {
+
+    return Math.round(Number(value) * 1000) / 1000;
+
+}
+
+/* =====================================
+   INFORMAZIONI SAGRE
+===================================== */
+
+function getEventName(event) {
+
+    return event.name ||
+        event.eventName ||
+        event.title ||
+        event.festivalName ||
+        event.nome ||
+        "Sagra senza nome";
+
+}
+
+function isEventArchived(event) {
+
+    return event.archived === true ||
+        event.isArchived === true ||
+        event.deleted === true ||
+        event.status === "archived" ||
+        event.status === "archiviato" ||
+        Boolean(event.archivedAt);
+
 }
 
 /* =====================================
@@ -132,6 +182,16 @@ function createCancelButton() {
 }
 
 function enterEditMode(lot) {
+
+    if (!isLotUnused(lot)) {
+
+        alert(
+            "Non puoi modificare questo acquisto perché il lotto è già stato assegnato o movimentato."
+        );
+
+        return;
+
+    }
 
     editingLotId = lot.id;
 
@@ -271,10 +331,20 @@ function calculateBaseQuantity() {
     );
 
     if (!Number.isFinite(enteredQuantity) || enteredQuantity <= 0) {
-        throw new Error("Inserisci una quantità valida.");
+
+        throw new Error(
+            "Inserisci una quantità valida."
+        );
+
     }
 
     if (type === "unit") {
+
+        if (!Number.isInteger(enteredQuantity)) {
+            throw new Error(
+                "Per i prodotti venduti a pezzi inserisci una quantità intera."
+            );
+        }
 
         return {
             enteredQuantity,
@@ -298,9 +368,11 @@ function calculateBaseQuantity() {
             !Number.isInteger(unitsPerPackage) ||
             unitsPerPackage <= 0
         ) {
+
             throw new Error(
                 "Inserisci un numero intero di confezioni e di pezzi per confezione."
             );
+
         }
 
         return {
@@ -329,10 +401,9 @@ function calculateBaseQuantity() {
         throw new Error("Seleziona un'unità di misura valida.");
     }
 
-    const initialQuantity =
-        Math.round(
-            enteredQuantity * conversion.factor * 1000
-        ) / 1000;
+    const initialQuantity = roundQuantity(
+        enteredQuantity * conversion.factor
+    );
 
     return {
         enteredQuantity,
@@ -352,8 +423,11 @@ function calculateBaseQuantity() {
 onAuthStateChanged(auth, async (user) => {
 
     if (!user || user.uid !== ADMIN_UID) {
+
         window.location.replace("index.html");
+
         return;
+
     }
 
     currentAdmin = user;
@@ -380,17 +454,40 @@ async function loadWarehouse() {
 
     try {
 
-        const lotsSnapshot = await getDocs(
-            collection(db, "inventoryLots")
-        );
+        const [
+            lotsSnapshot,
+            eventsSnapshot,
+            allocationsSnapshot
+        ] = await Promise.all([
+
+            getDocs(collection(db, "inventoryLots")),
+
+            getDocs(collection(db, "events")),
+
+            getDocs(collection(db, "inventoryAllocations"))
+
+        ]);
 
         currentLots = lotsSnapshot.docs.map(document => ({
             id: document.id,
             ...document.data()
         }));
 
+        currentEvents = eventsSnapshot.docs.map(document => ({
+            id: document.id,
+            ...document.data()
+        }));
+
+        currentAllocations = allocationsSnapshot.docs.map(document => ({
+            id: document.id,
+            ...document.data()
+        }));
+
         updateStatistics();
+
         renderWarehouse();
+
+        renderLotAllocations();
 
         showMessage(
             purchaseMessage,
@@ -399,12 +496,25 @@ async function loadWarehouse() {
 
     } catch (error) {
 
-        console.error("Errore caricamento magazzino:", error);
+        console.error(
+            "Errore caricamento magazzino:",
+            error
+        );
 
         resetStatistics();
 
         purchaseContent.textContent =
             "Impossibile caricare il magazzino.";
+
+        const allocationContainer =
+            document.getElementById("lotAllocationContent");
+
+        if (allocationContainer) {
+
+            allocationContainer.textContent =
+                "Impossibile caricare le assegnazioni.";
+
+        }
 
         showMessage(
             purchaseMessage,
@@ -428,7 +538,11 @@ function updateStatistics() {
 
     const total = activeLots.reduce(
         (sum, lot) => {
-            return sum + (Number(lot.totalCostCents) || 0);
+
+            return sum + (
+                Number(lot.totalCostCents) || 0
+            );
+
         },
         0
     );
@@ -473,32 +587,46 @@ function renderWarehouse() {
     }
 
     activeLots.sort((a, b) => {
+
         return String(b.purchaseDate || "")
             .localeCompare(String(a.purchaseDate || ""));
+
     });
 
     activeLots.forEach(lot => {
 
         const card = document.createElement("article");
+
         card.className = "purchase-lot-card";
 
         const name = document.createElement("h3");
-        name.textContent = lot.productName || "Prodotto senza nome";
+
+        name.textContent =
+            lot.productName || "Prodotto senza nome";
 
         const label = document.createElement("p");
+
         label.textContent = lot.lotLabel
             ? `Lotto: ${lot.lotLabel}`
             : `Lotto: ${lot.id}`;
 
         const quantity = document.createElement("p");
+
         quantity.textContent =
             `Quantità iniziale: ${lot.initialQuantity} ${lot.baseUnit}`;
 
         const remaining = document.createElement("p");
+
         remaining.textContent =
-            `Quantità disponibile: ${lot.remainingQuantity} ${lot.baseUnit}`;
+            `Quantità disponibile: ${lot.remainingQuantity ?? lot.initialQuantity} ${lot.baseUnit}`;
+
+        const allocated = document.createElement("p");
+
+        allocated.textContent =
+            `Quantità assegnata: ${Number(lot.allocatedQuantity) || 0} ${lot.baseUnit}`;
 
         const cost = document.createElement("p");
+
         cost.textContent =
             `Prezzo totale pagato: ${formatEuro(lot.totalCostCents)}`;
 
@@ -513,21 +641,27 @@ function renderWarehouse() {
             `Costo indicativo per ${lot.baseUnit}: ${calculatedUnitCost.toFixed(4)} €`;
 
         const date = document.createElement("p");
+
         date.textContent =
             `Data acquisto: ${lot.purchaseDate || "Non indicata"}`;
 
-        card.appendChild(name);
-        card.appendChild(label);
-        card.appendChild(quantity);
-        card.appendChild(remaining);
-        card.appendChild(cost);
-        card.appendChild(unitCost);
-        card.appendChild(date);
+        card.append(
+            name,
+            label,
+            quantity,
+            remaining,
+            allocated,
+            cost,
+            unitCost,
+            date
+        );
 
         if (lot.supplier) {
 
             const supplier = document.createElement("p");
-            supplier.textContent = `Fornitore: ${lot.supplier}`;
+
+            supplier.textContent =
+                `Fornitore: ${lot.supplier}`;
 
             card.appendChild(supplier);
 
@@ -566,21 +700,14 @@ function renderWarehouse() {
             deleteButton.disabled = true;
 
             editButton.title =
-                "Questo lotto risulta già utilizzato o movimentato.";
+                "Questo lotto è già stato assegnato o movimentato.";
 
             deleteButton.title =
-                "Non puoi eliminare un lotto già utilizzato o movimentato.";
+                "Non puoi eliminare un lotto già assegnato o movimentato.";
 
         }
 
         editButton.addEventListener("click", () => {
-
-            if (!isLotUnused(lot)) {
-                alert(
-                    "Non puoi modificare questo acquisto perché il lotto risulta già utilizzato o movimentato."
-                );
-                return;
-            }
 
             enterEditMode(lot);
 
@@ -592,8 +719,10 @@ function renderWarehouse() {
 
         });
 
-        actions.appendChild(editButton);
-        actions.appendChild(deleteButton);
+        actions.append(
+            editButton,
+            deleteButton
+        );
 
         card.appendChild(actions);
 
@@ -612,23 +741,29 @@ purchaseForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!currentAdmin) {
+
         showMessage(
             purchaseFormMessage,
             "Autenticazione non valida.",
             "error"
         );
+
         return;
+
     }
 
     const productName = productNameInput.value.trim();
 
     if (!productName) {
+
         showMessage(
             purchaseFormMessage,
             "Inserisci il nome del prodotto.",
             "error"
         );
+
         return;
+
     }
 
     const totalCostCents = parseEuroToCents(
@@ -636,21 +771,27 @@ purchaseForm.addEventListener("submit", async (event) => {
     );
 
     if (totalCostCents === null || totalCostCents <= 0) {
+
         showMessage(
             purchaseFormMessage,
             "Inserisci un prezzo valido, maggiore di zero e con massimo due decimali.",
             "error"
         );
+
         return;
+
     }
 
     if (!purchaseDateInput.value) {
+
         showMessage(
             purchaseFormMessage,
             "Inserisci la data di acquisto.",
             "error"
         );
+
         return;
+
     }
 
     let quantityData;
@@ -677,7 +818,10 @@ purchaseForm.addEventListener("submit", async (event) => {
         ? currentLots.find(lot => lot.id === editingLotId)
         : null;
 
-    if (isEditing && (!existingLot || !isLotUnused(existingLot))) {
+    if (
+        isEditing &&
+        (!existingLot || !isLotUnused(existingLot))
+    ) {
 
         showMessage(
             purchaseFormMessage,
@@ -686,11 +830,13 @@ purchaseForm.addEventListener("submit", async (event) => {
         );
 
         exitEditMode();
+
         return;
 
     }
 
     savePurchaseButton.disabled = true;
+
     savePurchaseButton.textContent = isEditing
         ? "Salvataggio modifiche..."
         : "Registrazione in corso...";
@@ -708,81 +854,129 @@ purchaseForm.addEventListener("submit", async (event) => {
         const auditRef = doc(collection(db, "inventoryAudit"));
 
         const lotData = {
+
             productName,
+
             productId: null,
 
             purchaseType: purchaseTypeInput.value,
 
             enteredQuantity: quantityData.enteredQuantity,
+
             enteredUnit: quantityData.enteredUnit,
 
             initialQuantity: quantityData.initialQuantity,
+
             remainingQuantity: quantityData.initialQuantity,
+
+            allocatedQuantity: 0,
+
+            consumedQuantity: 0,
+
             baseUnit: quantityData.baseUnit,
 
             packageCount: quantityData.packageCount,
+
             unitsPerPackage: quantityData.unitsPerPackage,
 
             totalCostCents,
 
             supplier: supplierInput.value.trim() || null,
+
             purchaseDate: purchaseDateInput.value,
 
             lotLabel: lotLabelInput.value.trim() || null,
+
             notes: purchaseNotesInput.value.trim() || null,
 
             deleted: false,
 
             updatedAt: serverTimestamp()
+
         };
 
         if (isEditing) {
 
-            batch.set(lotRef, lotData, { merge: true });
+            batch.set(
+                lotRef,
+                lotData,
+                { merge: true }
+            );
 
             batch.set(auditRef, {
+
                 action: "UPDATE_PURCHASE_LOT",
+
                 lotId: editingLotId,
 
                 previousData: {
+
                     productName: existingLot.productName || null,
+
                     initialQuantity: existingLot.initialQuantity ?? null,
+
                     totalCostCents: existingLot.totalCostCents ?? null,
+
                     purchaseDate: existingLot.purchaseDate || null,
+
                     supplier: existingLot.supplier || null,
+
                     lotLabel: existingLot.lotLabel || null
+
                 },
 
                 newData: {
+
                     productName,
+
                     initialQuantity: quantityData.initialQuantity,
+
                     totalCostCents,
+
                     purchaseDate: purchaseDateInput.value,
+
                     supplier: supplierInput.value.trim() || null,
+
                     lotLabel: lotLabelInput.value.trim() || null
+
                 },
 
                 performedBy: currentAdmin.uid,
+
                 createdAt: serverTimestamp()
+
             });
 
         } else {
 
             batch.set(lotRef, {
+
                 ...lotData,
+
                 createdAt: serverTimestamp(),
+
                 createdBy: currentAdmin.uid
+
             });
 
             batch.set(auditRef, {
+
                 action: "CREATE_PURCHASE_LOT",
+
                 lotId: lotRef.id,
+
                 productName,
+
                 totalCostCents,
+
                 initialQuantity: quantityData.initialQuantity,
+
                 baseUnit: quantityData.baseUnit,
+
                 performedBy: currentAdmin.uid,
+
                 createdAt: serverTimestamp()
+
             });
 
         }
@@ -803,7 +997,10 @@ purchaseForm.addEventListener("submit", async (event) => {
 
     } catch (error) {
 
-        console.error("Errore salvataggio acquisto:", error);
+        console.error(
+            "Errore salvataggio acquisto:",
+            error
+        );
 
         showMessage(
             purchaseFormMessage,
@@ -814,6 +1011,7 @@ purchaseForm.addEventListener("submit", async (event) => {
     } finally {
 
         savePurchaseButton.disabled = false;
+
         savePurchaseButton.textContent = editingLotId
             ? "Salva modifiche"
             : "Registra acquisto";
@@ -831,8 +1029,11 @@ purchaseForm.addEventListener("submit", async (event) => {
 async function deletePurchaseLot(lot) {
 
     if (!currentAdmin) {
+
         alert("Autenticazione non valida.");
+
         return;
+
     }
 
     if (!isLotUnused(lot)) {
@@ -860,21 +1061,35 @@ async function deletePurchaseLot(lot) {
         const auditRef = doc(collection(db, "inventoryAudit"));
 
         batch.update(lotRef, {
+
             deleted: true,
+
             deletedAt: serverTimestamp(),
+
             deletedBy: currentAdmin.uid,
+
             updatedAt: serverTimestamp()
+
         });
 
         batch.set(auditRef, {
+
             action: "DELETE_PURCHASE_LOT",
+
             lotId: lot.id,
+
             productName: lot.productName || null,
+
             totalCostCents: lot.totalCostCents || 0,
+
             initialQuantity: lot.initialQuantity || 0,
+
             baseUnit: lot.baseUnit || null,
+
             performedBy: currentAdmin.uid,
+
             createdAt: serverTimestamp()
+
         });
 
         await batch.commit();
@@ -893,7 +1108,10 @@ async function deletePurchaseLot(lot) {
 
     } catch (error) {
 
-        console.error("Errore eliminazione acquisto:", error);
+        console.error(
+            "Errore eliminazione acquisto:",
+            error
+        );
 
         showMessage(
             purchaseMessage,
@@ -902,6 +1120,702 @@ async function deletePurchaseLot(lot) {
         );
 
     }
+
+}
+
+/* =====================================
+   ASSEGNAZIONE LOTTI ALLE SAGRE
+===================================== */
+
+function getAvailableLots() {
+
+    return currentLots.filter(lot => {
+
+        const remaining = Number(
+            lot.remainingQuantity ?? lot.initialQuantity
+        );
+
+        return (
+            lot.deleted !== true &&
+            remaining > 0
+        );
+
+    });
+
+}
+
+/* =====================================
+   VISUALIZZAZIONE ASSEGNAZIONI
+===================================== */
+
+function renderLotAllocations() {
+
+    const container =
+        document.getElementById("lotAllocationContent");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const heading = document.createElement("h3");
+
+    heading.textContent =
+        "Assegna un lotto a una sagra";
+
+    const description = document.createElement("p");
+
+    description.textContent =
+        "Scegli un acquisto dal magazzino generale, seleziona la sagra e indica la quantità da destinare. Il costo originale dell'acquisto sarà conservato.";
+
+    container.append(
+        heading,
+        description
+    );
+
+    const availableLots = getAvailableLots();
+
+    const availableEvents = currentEvents.filter(
+        event => !isEventArchived(event)
+    );
+
+    if (
+        availableLots.length > 0 &&
+        availableEvents.length > 0
+    ) {
+
+        const form = document.createElement("form");
+
+        form.style.display = "grid";
+        form.style.gap = "14px";
+        form.style.maxWidth = "650px";
+        form.style.marginTop = "20px";
+
+        /* SELEZIONE LOTTO */
+
+        const lotLabel = document.createElement("label");
+
+        lotLabel.textContent =
+            "Lotto di acquisto";
+
+        const lotSelect = document.createElement("select");
+
+        lotSelect.required = true;
+
+        const lotPlaceholder = document.createElement("option");
+
+        lotPlaceholder.value = "";
+        lotPlaceholder.textContent = "Seleziona un lotto";
+
+        lotSelect.appendChild(lotPlaceholder);
+
+        availableLots.forEach(lot => {
+
+            const option = document.createElement("option");
+
+            option.value = lot.id;
+
+            const remaining = Number(
+                lot.remainingQuantity ?? lot.initialQuantity
+            );
+
+            option.textContent =
+                `${lot.productName} | ${lot.lotLabel || lot.id} | Disponibili: ${remaining} ${lot.baseUnit}`;
+
+            lotSelect.appendChild(option);
+
+        });
+
+        lotLabel.appendChild(lotSelect);
+
+        /* SELEZIONE SAGRA */
+
+        const eventLabel = document.createElement("label");
+
+        eventLabel.textContent =
+            "Sagra di destinazione";
+
+        const eventSelect = document.createElement("select");
+
+        eventSelect.required = true;
+
+        const eventPlaceholder = document.createElement("option");
+
+        eventPlaceholder.value = "";
+        eventPlaceholder.textContent = "Seleziona una sagra";
+
+        eventSelect.appendChild(eventPlaceholder);
+
+        availableEvents.forEach(festival => {
+
+            const option = document.createElement("option");
+
+            option.value = festival.id;
+
+            option.textContent = getEventName(festival);
+
+            eventSelect.appendChild(option);
+
+        });
+
+        eventLabel.appendChild(eventSelect);
+
+        /* QUANTITÀ */
+
+        const quantityLabel = document.createElement("label");
+
+        quantityLabel.textContent =
+            "Quantità da assegnare";
+
+        const quantityInput = document.createElement("input");
+
+        quantityInput.type = "number";
+        quantityInput.min = "0.001";
+        quantityInput.step = "0.001";
+        quantityInput.required = true;
+        quantityInput.placeholder = "Inserisci la quantità";
+
+        quantityLabel.appendChild(quantityInput);
+
+        /* DISPONIBILITÀ */
+
+        const availability = document.createElement("p");
+
+        availability.textContent =
+            "Seleziona un lotto per visualizzare la disponibilità.";
+
+        lotSelect.addEventListener("change", () => {
+
+            const selectedLot = availableLots.find(
+                lot => lot.id === lotSelect.value
+            );
+
+            if (!selectedLot) {
+
+                availability.textContent =
+                    "Seleziona un lotto per visualizzare la disponibilità.";
+
+                quantityInput.removeAttribute("max");
+
+                return;
+
+            }
+
+            const remaining = Number(
+                selectedLot.remainingQuantity ??
+                selectedLot.initialQuantity
+            );
+
+            availability.textContent =
+                `Disponibilità attuale: ${remaining} ${selectedLot.baseUnit}`;
+
+            quantityInput.max = String(remaining);
+
+            if (selectedLot.baseUnit === "pezzi") {
+
+                quantityInput.step = "1";
+                quantityInput.min = "1";
+
+            } else {
+
+                quantityInput.step = "0.001";
+                quantityInput.min = "0.001";
+
+            }
+
+        });
+
+        /* PULSANTE */
+
+        const submitButton = document.createElement("button");
+
+        submitButton.type = "submit";
+
+        submitButton.textContent =
+            "Assegna quantità alla sagra";
+
+        /* MESSAGGIO */
+
+        const message = document.createElement("p");
+
+        message.className = "purchase-message";
+
+        form.append(
+            lotLabel,
+            eventLabel,
+            quantityLabel,
+            availability,
+            submitButton,
+            message
+        );
+
+        form.addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            const lotId = lotSelect.value;
+            const eventId = eventSelect.value;
+            const quantity = Number(quantityInput.value);
+
+            const selectedLot = availableLots.find(
+                lot => lot.id === lotId
+            );
+
+            if (
+                !selectedLot ||
+                !eventId ||
+                !Number.isFinite(quantity) ||
+                quantity <= 0
+            ) {
+
+                showMessage(
+                    message,
+                    "Seleziona un lotto, una sagra e inserisci una quantità valida.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            if (
+                selectedLot.baseUnit === "pezzi" &&
+                !Number.isInteger(quantity)
+            ) {
+
+                showMessage(
+                    message,
+                    "Per i prodotti conteggiati a pezzi devi inserire un numero intero.",
+                    "error"
+                );
+
+                return;
+
+            }
+
+            submitButton.disabled = true;
+
+            submitButton.textContent =
+                "Assegnazione in corso...";
+
+            try {
+
+                await assignLotToEvent(
+                    lotId,
+                    eventId,
+                    quantity
+                );
+
+                form.reset();
+
+                showMessage(
+                    message,
+                    "Assegnazione registrata correttamente!",
+                    "success"
+                );
+
+                await loadWarehouse();
+
+            } catch (error) {
+
+                console.error(
+                    "Errore assegnazione:",
+                    error
+                );
+
+                showMessage(
+                    message,
+                    error.message ||
+                    "Non è stato possibile assegnare il lotto.",
+                    "error"
+                );
+
+            } finally {
+
+                submitButton.disabled = false;
+
+                submitButton.textContent =
+                    "Assegna quantità alla sagra";
+
+            }
+
+        });
+
+        container.appendChild(form);
+
+    } else {
+
+        const notice = document.createElement("p");
+
+        if (availableLots.length === 0) {
+
+            notice.textContent =
+                "Non ci sono acquisti con quantità disponibili da assegnare.";
+
+        } else {
+
+            notice.textContent =
+                "Non risultano sagre disponibili. Crea prima una sagra nell'amministrazione.";
+
+        }
+
+        container.appendChild(notice);
+
+    }
+
+    /* STORICO */
+
+    const historyHeading = document.createElement("h3");
+
+    historyHeading.textContent =
+        "Storico delle assegnazioni";
+
+    historyHeading.style.marginTop = "30px";
+
+    container.appendChild(historyHeading);
+
+    const activeAllocations = currentAllocations.filter(
+        allocation => allocation.status === "active"
+    );
+
+    if (activeAllocations.length === 0) {
+
+        const empty = document.createElement("p");
+
+        empty.textContent =
+            "Non sono ancora state effettuate assegnazioni.";
+
+        container.appendChild(empty);
+
+        return;
+
+    }
+
+    activeAllocations.sort((a, b) => {
+
+        return (
+            (b.createdAt?.seconds || 0) -
+            (a.createdAt?.seconds || 0)
+        );
+
+    });
+
+    activeAllocations.forEach(allocation => {
+
+        const card = document.createElement("article");
+
+        card.className = "purchase-lot-card";
+
+        const product = document.createElement("h4");
+
+        product.textContent =
+            allocation.productNameSnapshot || "Prodotto";
+
+        const festival = document.createElement("p");
+
+        festival.textContent =
+            `Sagra: ${allocation.eventNameSnapshot || "Non indicata"}`;
+
+        const quantity = document.createElement("p");
+
+        quantity.textContent =
+            `Quantità assegnata: ${allocation.quantityAllocated} ${allocation.baseUnit}`;
+
+        const lot = document.createElement("p");
+
+        lot.textContent =
+            `Lotto originale: ${allocation.lotLabelSnapshot || allocation.lotId}`;
+
+        const cost = document.createElement("p");
+
+        cost.textContent =
+            `Costo attribuito: ${formatEuro(allocation.allocatedCostCents)}`;
+
+        card.append(
+            product,
+            festival,
+            quantity,
+            lot,
+            cost
+        );
+
+        container.appendChild(card);
+
+    });
+
+}
+
+/* =====================================
+   REGISTRAZIONE ASSEGNAZIONE
+===================================== */
+
+async function assignLotToEvent(lotId, eventId, quantity) {
+
+    if (!currentAdmin) {
+
+        throw new Error("Autenticazione non valida.");
+
+    }
+
+    const lotRef = doc(db, "inventoryLots", lotId);
+
+    const eventRef = doc(db, "events", eventId);
+
+    const allocationsQuery = query(
+        collection(db, "inventoryAllocations"),
+        where("lotId", "==", lotId)
+    );
+
+    const allocationRef =
+        doc(collection(db, "inventoryAllocations"));
+
+    const auditRef =
+        doc(collection(db, "inventoryAudit"));
+
+    await runTransaction(db, async transaction => {
+
+        /*
+         * TUTTE LE LETTURE DEVONO AVVENIRE
+         * PRIMA DELLE SCRITTURE.
+         */
+
+        const [
+            lotSnapshot,
+            eventSnapshot,
+            allocationsSnapshot
+        ] = await Promise.all([
+
+            transaction.get(lotRef),
+
+            transaction.get(eventRef),
+
+            transaction.get(allocationsQuery)
+
+        ]);
+
+        if (!lotSnapshot.exists()) {
+
+            throw new Error(
+                "Il lotto selezionato non esiste più."
+            );
+
+        }
+
+        if (!eventSnapshot.exists()) {
+
+            throw new Error(
+                "La sagra selezionata non esiste più."
+            );
+
+        }
+
+        const lot = lotSnapshot.data();
+
+        const festival = eventSnapshot.data();
+
+        if (lot.deleted === true) {
+
+            throw new Error(
+                "Questo acquisto è stato eliminato."
+            );
+
+        }
+
+        if (isEventArchived(festival)) {
+
+            throw new Error(
+                "Non puoi assegnare prodotti a una sagra archiviata."
+            );
+
+        }
+
+        const available = Number(
+            lot.remainingQuantity ?? lot.initialQuantity
+        );
+
+        if (
+            !Number.isFinite(available) ||
+            available < 0
+        ) {
+
+            throw new Error(
+                "La disponibilità del lotto non è valida."
+            );
+
+        }
+
+        if (
+            !Number.isFinite(quantity) ||
+            quantity <= 0
+        ) {
+
+            throw new Error(
+                "Inserisci una quantità valida."
+            );
+
+        }
+
+        if (
+            lot.baseUnit === "pezzi" &&
+            !Number.isInteger(quantity)
+        ) {
+
+            throw new Error(
+                "Per i prodotti conteggiati a pezzi devi inserire un numero intero."
+            );
+
+        }
+
+        if (quantity > available + 0.000001) {
+
+            throw new Error(
+                `Quantità insufficiente. Disponibilità attuale: ${available} ${lot.baseUnit}.`
+            );
+
+        }
+
+        const initialQuantity =
+            Number(lot.initialQuantity) || 0;
+
+        const totalCostCents =
+            Number(lot.totalCostCents) || 0;
+
+        if (
+            initialQuantity <= 0 ||
+            totalCostCents <= 0
+        ) {
+
+            throw new Error(
+                "I dati economici del lotto non sono validi."
+            );
+
+        }
+
+        /*
+         * COSTO GIÀ ATTRIBUITO ALLE PRECEDENTI
+         * ASSEGNAZIONI DELLO STESSO LOTTO.
+         */
+
+        const previouslyAllocatedCost =
+            allocationsSnapshot.docs.reduce(
+                (sum, allocationDocument) => {
+
+                    const allocation = allocationDocument.data();
+
+                    if (allocation.status !== "active") {
+                        return sum;
+                    }
+
+                    return sum +
+                        (Number(allocation.allocatedCostCents) || 0);
+
+                },
+                0
+            );
+
+        const remainingCostCents = Math.max(
+            0,
+            totalCostCents - previouslyAllocatedCost
+        );
+
+        const newRemaining = roundQuantity(
+            available - quantity
+        );
+
+        let allocatedCostCents;
+
+        if (newRemaining === 0) {
+
+            /*
+             * ULTIMA ASSEGNAZIONE:
+             * ATTRIBUIAMO IL COSTO RESIDUO.
+             */
+
+            allocatedCostCents = remainingCostCents;
+
+        } else {
+
+            allocatedCostCents = Math.round(
+                totalCostCents *
+                quantity /
+                initialQuantity
+            );
+
+            allocatedCostCents = Math.min(
+                allocatedCostCents,
+                remainingCostCents
+            );
+
+        }
+
+        const newAllocated = roundQuantity(
+            (Number(lot.allocatedQuantity) || 0) + quantity
+        );
+
+        transaction.update(lotRef, {
+
+            remainingQuantity: newRemaining,
+
+            allocatedQuantity: newAllocated,
+
+            updatedAt: serverTimestamp()
+
+        });
+
+        transaction.set(allocationRef, {
+
+            lotId,
+
+            eventId,
+
+            productNameSnapshot: lot.productName,
+
+            eventNameSnapshot: getEventName(festival),
+
+            lotLabelSnapshot: lot.lotLabel || null,
+
+            quantityAllocated: quantity,
+
+            baseUnit: lot.baseUnit,
+
+            lotInitialQuantity: initialQuantity,
+
+            lotTotalCostCents: totalCostCents,
+
+            allocatedCostCents,
+
+            status: "active",
+
+            createdAt: serverTimestamp(),
+
+            createdBy: currentAdmin.uid
+
+        });
+
+        transaction.set(auditRef, {
+
+            action: "ALLOCATE_PURCHASE_LOT",
+
+            lotId,
+
+            allocationId: allocationRef.id,
+
+            eventId,
+
+            productName: lot.productName,
+
+            quantity,
+
+            baseUnit: lot.baseUnit,
+
+            allocatedCostCents,
+
+            performedBy: currentAdmin.uid,
+
+            createdAt: serverTimestamp()
+
+        });
+
+    });
 
 }
 
