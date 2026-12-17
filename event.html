@@ -2,177 +2,178 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#F6F5FA">
-  <title>Dettaglio sagra | Gruppo Feste</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5fc">
 
-  <script>
-    try {
-      const savedTheme = localStorage.getItem("gf-theme");
-      document.documentElement.dataset.theme =
-        savedTheme === "dark" ? "dark" : "light";
-    } catch (error) {
-      document.documentElement.dataset.theme = "light";
-    }
-  </script>
+    <title>Gestione sagra | Gruppo Feste</title>
 
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/event.css">
+    <script>
+        try {
+            const savedTheme = localStorage.getItem("gf-theme");
+            document.documentElement.dataset.theme =
+                savedTheme === "dark" ? "dark" : "light";
+        } catch (error) {
+            document.documentElement.dataset.theme = "light";
+        }
+    </script>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/event.css">
 </head>
 
 <body>
+
 <div class="app-layout">
 
-  <aside class="app-sidebar">
-    <div class="sidebar-brand">
-      <div class="sidebar-brand-icon">GF</div>
-      <div class="sidebar-brand-text">
-        <strong>GRUPPO FESTE</strong>
-        <span>GESTIONALE COMITATO</span>
-      </div>
-    </div>
-
-    <div class="sidebar-label">MENU PRINCIPALE</div>
-
-    <nav class="sidebar-nav">
-      <a href="admin.html" class="sidebar-link">
-        <span class="sidebar-link-icon">▦</span>
-        <span>Dashboard</span>
-      </a>
-
-      <a href="admin.html#gestione-sagre" class="sidebar-link active">
-        <span class="sidebar-link-icon">🎪</span>
-        <span>Gestione sagre</span>
-      </a>
-
-      <a href="prodotti.html" class="sidebar-link">
-        <span class="sidebar-link-icon">🍽️</span>
-        <span>Gestione prodotti</span>
-      </a>
-
-      <a href="spese.html" class="sidebar-link">
-        <span class="sidebar-link-icon">€</span>
-        <span>Gestione spese</span>
-      </a>
-
-      <a href="acquisti.html" class="sidebar-link">
-        <span class="sidebar-link-icon">🛒</span>
-        <span>Gestione acquisti</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-label">ALTRE FUNZIONI</div>
-
-    <nav class="sidebar-nav">
-      <span class="sidebar-link disabled">
-        <span class="sidebar-link-icon">🧾</span>
-        <span>Gestione casse</span>
-      </span>
-
-      <span class="sidebar-link disabled">
-        <span class="sidebar-link-icon">📚</span>
-        <span>Archivio storico</span>
-      </span>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <button id="logoutButton" class="sidebar-logout" type="button">
-        <span class="sidebar-link-icon">↪</span>
-        Esci dal gestionale
-      </button>
-    </div>
-  </aside>
-
-  <main class="app-main">
-    <div class="page-content event-container">
-
-      <header class="topbar">
-        <div class="brand">
-          <div>
-            <h2>Dettaglio sagra</h2>
-            <span>Informazioni della manifestazione</span>
-          </div>
+    <aside class="app-sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">GF</div>
+            <div class="sidebar-brand-text">
+                <strong>GRUPPO FESTE</strong>
+                <span>GESTIONALE COMITATO</span>
+            </div>
         </div>
 
-        <div class="topbar-actions">
-          <button
-            class="theme-toggle"
-            id="themeToggle"
-            type="button"
-            aria-label="Attiva tema scuro"
-            title="Cambia tema"
-          >
-            <span id="themeToggleIcon" aria-hidden="true">🌙</span>
-          </button>
+        <div class="sidebar-label">MENU PRINCIPALE</div>
+
+        <nav class="sidebar-nav">
+            <a href="admin.html" class="sidebar-link">
+                <span class="sidebar-link-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="prodotti.html" class="sidebar-link">
+                <span class="sidebar-link-icon">🍽️</span>
+                <span>Gestione prodotti</span>
+            </a>
+
+            <a href="spese.html" class="sidebar-link">
+                <span class="sidebar-link-icon">€</span>
+                <span>Gestione spese</span>
+            </a>
+
+            <a href="acquisti.html" class="sidebar-link">
+                <span class="sidebar-link-icon">🛒</span>
+                <span>Gestione acquisti</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-label">ALTRE FUNZIONI</div>
+
+        <nav class="sidebar-nav">
+            <span class="sidebar-link disabled">
+                <span class="sidebar-link-icon">🧾</span>
+                <span>Gestione casse</span>
+            </span>
+
+            <span class="sidebar-link disabled">
+                <span class="sidebar-link-icon">📚</span>
+                <span>Archivio storico</span>
+            </span>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button id="logoutButton" class="sidebar-logout" type="button">
+                <span class="sidebar-link-icon">↪</span>
+                Esci dal gestionale
+            </button>
         </div>
-      </header>
+    </aside>
 
-      <a href="admin.html#gestione-sagre" class="event-back-link">
-        <span>←</span>
-        Torna alla gestione sagre
-      </a>
+    <main class="app-main">
+        <div class="page-content event-page">
 
-      <section class="event-hero">
-        <div class="event-hero-icon">🎪</div>
+            <header class="topbar">
+                <div class="brand">
+                    <div>
+                        <h2>Gestione sagra</h2>
+                        <span>Dettagli della manifestazione</span>
+                    </div>
+                </div>
 
-        <div class="event-hero-content">
-          <span class="event-eyebrow">SCHEDA MANIFESTAZIONE</span>
-          <h1 id="eventName">Caricamento sagra...</h1>
-          <p id="eventDates">Caricamento date...</p>
-          <span id="eventStatus" class="event-status"></span>
+                <div class="topbar-actions">
+                    <a href="admin.html" class="secondary-button">
+                        ← Torna alle sagre
+                    </a>
+
+                    <button
+                        class="theme-toggle"
+                        id="themeToggle"
+                        type="button"
+                        aria-label="Attiva tema scuro"
+                        title="Cambia tema">
+                        <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+                    </button>
+                </div>
+            </header>
+
+            <section class="event-details">
+
+                <div class="event-page-heading">
+                    <span class="eyebrow">AREA AMMINISTRATIVA</span>
+                    <h1>Dettaglio manifestazione</h1>
+                    <p>Consulta le informazioni e i fondi iniziali della sagra.</p>
+                </div>
+
+                <section class="event-panel event-header">
+                    <div class="event-heading-icon">🎪</div>
+
+                    <div class="event-heading-content">
+                        <span class="event-section-label">MANIFESTAZIONE SELEZIONATA</span>
+
+                        <h2 id="eventName">Caricamento sagra...</h2>
+
+                        <p id="eventStatus" class="event-status"></p>
+                        <p id="eventDates" class="event-dates"></p>
+                    </div>
+                </section>
+
+                <section class="event-section">
+                    <div class="event-section-heading">
+                        <div>
+                            <span class="eyebrow">GESTIONE DENARO</span>
+                            <h2>Fondi iniziali</h2>
+                            <p>Riepilogo dei fondi di partenza delle due casse.</p>
+                        </div>
+                    </div>
+
+                    <div class="event-info">
+
+                        <article class="info-card main-float-card">
+                            <div class="info-card-icon">💜</div>
+                            <span>Cassa principale</span>
+                            <strong id="mainFloat">—</strong>
+                            <small>Fondo iniziale</small>
+                        </article>
+
+                        <article class="info-card drinks-float-card">
+                            <div class="info-card-icon">🥤</div>
+                            <span>Cassa bevande</span>
+                            <strong id="drinksFloat">—</strong>
+                            <small>Fondo iniziale</small>
+                        </article>
+
+                        <article class="info-card total-float-card">
+                            <div class="info-card-icon">💰</div>
+                            <span>Totale fondi iniziali</span>
+                            <strong id="totalFloat">—</strong>
+                            <small>Somma delle due casse</small>
+                        </article>
+
+                    </div>
+                </section>
+
+                <p id="eventError" class="event-error" role="alert"></p>
+
+            </section>
         </div>
-      </section>
-
-      <section class="event-section">
-        <div class="event-section-heading">
-          <div>
-            <span class="event-eyebrow">APERTURA EVENTO</span>
-            <h2>Fondi iniziali</h2>
-            <p>Riepilogo dei fondi disponibili all'apertura delle casse.</p>
-          </div>
-
-          <div class="event-section-icon">💶</div>
-        </div>
-
-        <div class="event-info-grid">
-
-          <article class="event-info-card">
-            <div class="event-info-icon purple">🧾</div>
-            <span>Cassa principale</span>
-            <strong id="mainFloat">—</strong>
-            <small>Fondo iniziale</small>
-          </article>
-
-          <article class="event-info-card">
-            <div class="event-info-icon orange">🥤</div>
-            <span>Cassa bevande analcoliche</span>
-            <strong id="drinksFloat">—</strong>
-            <small>Fondo iniziale</small>
-          </article>
-
-          <article class="event-info-card event-total-card">
-            <div class="event-info-icon purple">€</div>
-            <span>Totale fondi iniziali</span>
-            <strong id="totalFloat">—</strong>
-            <small>Somma delle due casse</small>
-          </article>
-
-        </div>
-      </section>
-
-      <p id="eventError" class="event-error" role="alert"></p>
-
-      <footer class="event-footer">
-        Gruppo Feste Cassa · Pannello amministrativo
-      </footer>
-
-    </div>
-  </main>
-
+    </main>
 </div>
 
 <script type="module" src="js/theme.js"></script>
 <script type="module" src="js/event-details.js"></script>
+
 </body>
 </html>
