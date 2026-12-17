@@ -72,6 +72,44 @@ function showCashMessage(message) {
 }
 
 // =====================================
+// ORDINE DELLE CATEGORIE
+// =====================================
+
+function normalizeCategoryName(name) {
+  return String(name || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function getCategoryPriority(name) {
+  const normalized = normalizeCategoryName(name);
+
+  if (normalized === "cibo") return 0;
+
+  if (
+    normalized === "bibite" ||
+    normalized === "bevande"
+  ) {
+    return 1;
+  }
+
+  return 2;
+}
+
+function compareCategories(a, b) {
+  const priorityA = getCategoryPriority(a.name);
+  const priorityB = getCategoryPriority(b.name);
+
+  if (priorityA !== priorityB) {
+    return priorityA - priorityB;
+  }
+
+  return a.name.localeCompare(b.name, "it");
+}
+
+// =====================================
 // NAVIGAZIONE
 // =====================================
 
@@ -152,7 +190,7 @@ async function loadProducts() {
       id: productDocument.id,
       name: data.name || "Prodotto senza nome",
       categoryId: data.categoryId || "",
-      categoryName: data.categoryName || "",
+      categoryName: String(data.categoryName || "").trim(),
       price,
       imageUrl: data.imageUrl || ""
     });
@@ -173,8 +211,10 @@ function getGroupedProducts() {
   const groups = new Map();
 
   products.forEach(product => {
-    // I prodotti senza categoria non vengono mostrati.
-    if (!product.categoryId || !product.categoryName.trim()) {
+    if (
+      !product.categoryId ||
+      !product.categoryName
+    ) {
       return;
     }
 
@@ -194,9 +234,7 @@ function getGroupedProducts() {
     groups.get(product.categoryId).products.push(product);
   });
 
-  return [...groups.values()].sort((a, b) =>
-    a.name.localeCompare(b.name, "it")
-  );
+  return [...groups.values()].sort(compareCategories);
 }
 
 // =====================================
@@ -209,12 +247,73 @@ productSearch.addEventListener("input", () => {
 });
 
 // =====================================
+// IMMAGINI DEI PRODOTTI
+// =====================================
+
+function createProductImage(product) {
+  const frame = document.createElement("div");
+  frame.className = "product-image-frame";
+
+  const placeholder = document.createElement("div");
+  placeholder.className = "product-image-placeholder";
+  placeholder.textContent = "Immagine non disponibile";
+
+  frame.appendChild(placeholder);
+
+  if (!product.imageUrl) {
+    return frame;
+  }
+
+  try {
+    const imageURL = new URL(
+      product.imageUrl,
+      window.location.href
+    );
+
+    if (
+      imageURL.protocol !== "https:" &&
+      imageURL.protocol !== "http:"
+    ) {
+      return frame;
+    }
+
+    const image = document.createElement("img");
+
+    image.className = "product-image";
+    image.alt = product.name;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.src = imageURL.href;
+
+    image.addEventListener("load", () => {
+      placeholder.remove();
+    });
+
+    image.addEventListener("error", () => {
+      image.remove();
+      placeholder.textContent = "Immagine non disponibile";
+    });
+
+    frame.appendChild(image);
+
+  } catch (error) {
+    console.warn(
+      "Indirizzo immagine non valido:",
+      product.name
+    );
+  }
+
+  return frame;
+}
+
+// =====================================
 // VISUALIZZAZIONE PRODOTTI
 // =====================================
 
 function renderProducts() {
   productsGrid.innerHTML = "";
 
+  // Compatibilità con eventuali vecchie versioni HTML.
   if (categoryTabs) {
     categoryTabs.innerHTML = "";
     categoryTabs.hidden = true;
@@ -228,14 +327,15 @@ function renderProducts() {
 
     empty.textContent = products.length === 0
       ? "Non ci sono ancora prodotti attivi per questa sagra. Inseriscili dalla Gestione prodotti."
-      : "Nessun prodotto con categoria trovato. Controlla la ricerca o la configurazione delle categorie.";
+      : "Nessun prodotto trovato. Controlla la ricerca o le categorie.";
 
     productsGrid.appendChild(empty);
     return;
   }
 
+  // Ogni categoria genera una sezione autonoma.
+  // Tutte le sezioni vengono inserite nello stesso schermo.
   groupedProducts.forEach(group => {
-    // Sezione della categoria
     const section = document.createElement("section");
     section.className = "product-category-section";
 
@@ -243,7 +343,6 @@ function renderProducts() {
     heading.className = "product-category-title";
     heading.textContent = group.name;
 
-    // Griglia dei prodotti della categoria
     const grid = document.createElement("div");
     grid.className = "product-category-grid";
 
@@ -252,15 +351,36 @@ function renderProducts() {
 
       button.type = "button";
       button.className = "product-card";
+      button.setAttribute(
+        "aria-label",
+        `Aggiungi ${product.name}, ${formatEuro(product.price)}`
+      );
+
+      const imageFrame = createProductImage(product);
+
+      const content = document.createElement("div");
+      content.className = "product-card-content";
 
       const name = document.createElement("strong");
+      name.className = "product-name";
       name.textContent = product.name;
+
+      const footer = document.createElement("div");
+      footer.className = "product-card-footer";
 
       const price = document.createElement("span");
       price.className = "product-price";
       price.textContent = formatEuro(product.price);
 
-      button.append(name, price);
+      const addIcon = document.createElement("span");
+      addIcon.className = "product-add-icon";
+      addIcon.textContent = "+";
+      addIcon.setAttribute("aria-hidden", "true");
+
+      footer.append(price, addIcon);
+      content.append(name, footer);
+
+      button.append(imageFrame, content);
 
       button.addEventListener("click", () => {
         addToCart(product);
@@ -274,12 +394,13 @@ function renderProducts() {
   });
 
   const uncategorizedCount = products.filter(product =>
-    !product.categoryId || !product.categoryName.trim()
+    !product.categoryId || !product.categoryName
   ).length;
 
   if (uncategorizedCount > 0) {
     const warning = document.createElement("p");
     warning.className = "cash-message";
+
     warning.textContent =
       `${uncategorizedCount} prodotti non visualizzati perché privi di categoria. Contatta l'amministratore.`;
 
@@ -366,7 +487,7 @@ function renderCart() {
     empty.className = "cart-empty";
 
     const icon = document.createElement("span");
-    icon.textContent = "🧾";
+    icon.textContent = "▤";
 
     const title = document.createElement("p");
     title.textContent = "Lo scontrino è vuoto.";
@@ -384,6 +505,7 @@ function renderCart() {
     row.className = "cart-item";
 
     const details = document.createElement("div");
+    details.className = "cart-item-details";
 
     const name = document.createElement("div");
     name.className = "cart-item-name";
@@ -400,7 +522,10 @@ function renderCart() {
     const decrease = document.createElement("button");
     decrease.type = "button";
     decrease.textContent = "−";
-    decrease.setAttribute("aria-label", "Diminuisci quantità");
+    decrease.setAttribute(
+      "aria-label",
+      "Diminuisci quantità"
+    );
 
     decrease.addEventListener("click", () => {
       decreaseQuantity(item.productId);
@@ -412,7 +537,10 @@ function renderCart() {
     const increase = document.createElement("button");
     increase.type = "button";
     increase.textContent = "+";
-    increase.setAttribute("aria-label", "Aumenta quantità");
+    increase.setAttribute(
+      "aria-label",
+      "Aumenta quantità"
+    );
 
     increase.addEventListener("click", () => {
       increaseQuantity(item.productId);
@@ -423,7 +551,10 @@ function renderCart() {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "×";
-    remove.setAttribute("aria-label", "Rimuovi prodotto");
+    remove.setAttribute(
+      "aria-label",
+      "Rimuovi prodotto"
+    );
 
     remove.addEventListener("click", () => {
       removeFromCart(item.productId);
