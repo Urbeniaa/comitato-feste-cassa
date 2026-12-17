@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acquisti e costi | Gruppo Feste</title>
+
+    <title>Magazzino generale | Gruppo Feste</title>
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/acquisti.css">
@@ -13,28 +14,30 @@
 <body>
 
     <header class="topbar">
-        <a href="admin.html" class="back-link">← Torna all'amministrazione</a>
+        <a href="admin.html" class="back-link">
+            ← Torna all'amministrazione
+        </a>
     </header>
 
     <main class="purchases-container">
 
         <section class="page-heading">
-            <h1>Gestione acquisti e costi</h1>
+            <h1>Magazzino generale</h1>
             <p>
-                Gestisci gli acquisti, i costi unitari e le materie prime
-                utilizzate durante la sagra.
+                Registra gli acquisti, gestisci i lotti e assegna
+                le quantità alle diverse sagre.
             </p>
         </section>
 
         <section class="purchase-stats">
 
             <article class="purchase-stat-card">
-                <span>Acquisti registrati</span>
+                <span>Lotti registrati</span>
                 <strong id="purchasesCount">0</strong>
             </article>
 
             <article class="purchase-stat-card">
-                <span>Totale acquisti</span>
+                <span>Valore totale degli acquisti</span>
                 <strong id="purchasesTotal">€ 0,00</strong>
             </article>
 
@@ -46,25 +49,32 @@
         </section>
 
         <section class="purchase-section">
-            <h2>Seleziona la sagra</h2>
-
-            <select id="eventSelect">
-                <option value="">Caricamento sagre...</option>
-            </select>
-        </section>
-
-        <section class="purchase-section">
-            <h2>Gestione acquisti</h2>
+            <h2>Magazzino</h2>
 
             <p>
-                Qui potrai registrare acquisti a confezione,
-                singoli oppure a peso.
+                Qui troverai tutti i prodotti acquistati,
+                suddivisi per lotto e con le rispettive quantità disponibili.
             </p>
 
             <div id="purchaseMessage"></div>
 
             <div id="purchaseContent">
-                La gestione degli acquisti verrà configurata nel prossimo passaggio.
+                Il magazzino è pronto per essere configurato.
+            </div>
+        </section>
+
+        <section class="purchase-section">
+            <h2>Assegnazione alle sagre</h2>
+
+            <p>
+                Da questa sezione potrai scegliere un lotto,
+                indicare la quantità da utilizzare e assegnarla
+                alla sagra desiderata.
+            </p>
+
+            <div id="lotAllocationContent">
+                La gestione delle assegnazioni verrà configurata
+                nel prossimo passaggio.
             </div>
         </section>
 
