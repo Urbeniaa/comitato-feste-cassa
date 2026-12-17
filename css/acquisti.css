@@ -7,34 +7,34 @@
 .purchases-container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 35px 25px 60px;
+    padding: 38px 25px 65px;
     color: var(--text);
 }
 
-/* =====================================
-   INTESTAZIONE
-===================================== */
+/* INTESTAZIONE */
 
 .page-heading {
-    margin-bottom: 30px;
+    margin-bottom: 32px;
+    text-align: center;
 }
 
 .page-heading h1 {
-    margin-bottom: 10px;
-    font-size: 30px;
+    margin-bottom: 12px;
+    font-size: clamp(27px, 4vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
     color: var(--text);
 }
 
-.page-heading p,
-.purchase-section > p {
+.page-heading p {
+    max-width: 720px;
+    margin: 0 auto;
     color: var(--muted);
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: 14px;
+    line-height: 1.8;
 }
 
-/* =====================================
-   STATISTICHE
-===================================== */
+/* STATISTICHE */
 
 .purchase-stats {
     display: grid;
@@ -44,11 +44,12 @@
 }
 
 .purchase-stat-card {
-    padding: 24px;
-    border-radius: var(--radius);
+    padding: 25px;
+    border-radius: 18px;
     background: var(--surface);
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
+    text-align: center;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -61,40 +62,55 @@
     display: block;
     margin-bottom: 12px;
     color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 650;
 }
 
 .purchase-stat-card strong {
     color: var(--primary);
-    font-size: 26px;
-    font-weight: 800;
+    font-size: 27px;
+    font-weight: 850;
 }
 
-/* =====================================
-   SEZIONI
-===================================== */
+/* SEZIONI */
 
 .purchase-section {
     margin-bottom: 25px;
-    padding: 25px;
-    border-radius: var(--radius);
+    padding: 29px;
+    border-radius: 19px;
     background: var(--surface);
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
 }
 
 .purchase-section h2 {
-    margin: 0 0 18px;
-    font-size: 20px;
+    margin: 0 0 14px;
     color: var(--text);
+    font-size: 21px;
+    font-weight: 800;
+    text-align: center;
 }
 
-/* =====================================
-   FORM ACQUISTI
-===================================== */
+.purchase-section > p {
+    max-width: 800px;
+    margin: 0 auto 13px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: center;
+}
 
-#purchaseForm {
+.purchase-section h3 {
+    margin: 27px 0 15px;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 750;
+}
+
+/* FORM */
+
+#purchaseForm,
+#internalConsumptionForm {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
@@ -110,8 +126,8 @@
 
 .form-group label {
     color: var(--text);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 750;
 }
 
 .form-group input,
@@ -119,9 +135,9 @@
 .form-group textarea {
     width: 100%;
     box-sizing: border-box;
-    padding: 13px 14px;
+    padding: 13px 15px;
     border: 1px solid var(--border);
-    border-radius: 11px;
+    border-radius: 12px;
     background: var(--background);
     color: var(--text);
     font-family: inherit;
@@ -147,59 +163,65 @@
     color: var(--text);
 }
 
-.form-group select:disabled {
-    opacity: 0.65;
+.form-group select:disabled,
+.form-group input:disabled {
+    opacity: 0.55;
     cursor: not-allowed;
 }
 
 .form-group textarea {
     resize: vertical;
-    min-height: 90px;
+    min-height: 95px;
 }
 
 .form-group [hidden] {
     display: none !important;
 }
 
-/* =====================================
-   PULSANTE SALVATAGGIO
-===================================== */
+/* PULSANTI */
 
-#savePurchaseButton {
+#savePurchaseButton,
+#saveConsumptionButton {
     grid-column: 1 / -1;
     width: 100%;
-    padding: 15px 20px;
+    min-height: 49px;
+    padding: 14px 20px;
     border: none;
-    border-radius: 11px;
-    background: var(--primary);
+    border-radius: 13px;
+    background: linear-gradient(115deg, var(--primary), var(--primary-dark));
     color: #ffffff;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 6px 16px rgba(112, 65, 197, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
-#savePurchaseButton:hover {
-    background: var(--primary-hover);
-    transform: translateY(-1px);
+#savePurchaseButton:hover,
+#saveConsumptionButton:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+    box-shadow: 0 9px 20px rgba(112, 65, 197, 0.25);
 }
 
-#savePurchaseButton:disabled {
-    opacity: 0.55;
+#savePurchaseButton:disabled,
+#saveConsumptionButton:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
     transform: none;
+    box-shadow: none;
 }
 
-/* =====================================
-   MESSAGGI
-===================================== */
+/* MESSAGGI */
 
 #purchaseMessage,
-#purchaseFormMessage {
-    margin-top: 15px;
-    font-size: 14px;
-    line-height: 1.5;
+#purchaseFormMessage,
+#consumptionMessage {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
 }
 
 .purchase-message.error {
@@ -210,17 +232,16 @@
     color: var(--success);
 }
 
-/* =====================================
-   LOTTI DI ACQUISTO
-===================================== */
+/* LOTTI DI ACQUISTO */
 
 .purchase-lot-card {
-    margin-top: 16px;
-    padding: 20px;
+    margin-top: 17px;
+    padding: 22px;
     border: 1px solid var(--border);
     border-left: 4px solid var(--primary);
-    border-radius: 13px;
-    background: var(--surface-secondary);
+    border-radius: 15px;
+    background: var(--surface);
+    box-shadow: 0 4px 15px rgba(49, 31, 83, 0.04);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -230,33 +251,32 @@
 }
 
 .purchase-lot-card h3 {
-    margin: 0 0 14px;
-    color: var(--text);
-    font-size: 18px;
+    margin: 0 0 15px;
+    color: var(--primary);
+    font-size: 17px;
+    font-weight: 800;
 }
 
 .purchase-lot-card p {
-    margin: 8px 0;
+    margin: 9px 0;
     color: var(--muted);
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: 13px;
+    line-height: 1.7;
 }
 
-/* =====================================
-   CONTROLLI INTERNI DEI LOTTI
-===================================== */
+/* CONTROLLI LOTTI */
 
 .purchase-lot-card button,
 .purchase-lot-card select,
 .purchase-lot-card input {
     font-family: inherit;
-    border-radius: 9px;
+    border-radius: 10px;
 }
 
 .purchase-lot-card input,
 .purchase-lot-card select {
     max-width: 100%;
-    padding: 10px 12px;
+    padding: 11px 13px;
     color: var(--text);
     background: var(--background);
     border: 1px solid var(--border);
@@ -269,9 +289,42 @@
     box-shadow: 0 0 0 3px rgba(112, 65, 197, 0.12);
 }
 
-/* =====================================
-   RESPONSIVE
-===================================== */
+/* SELEZIONE LOTTI PER SAGRA */
+
+#lotAllocationContent {
+    margin-top: 23px;
+}
+
+#lotAllocationContent > div {
+    margin-bottom: 17px;
+}
+
+/* INFORMAZIONI LOTTO E DISPONIBILITÀ */
+
+#consumptionLotInfo {
+    grid-column: 1 / -1;
+    padding: 17px 20px;
+    margin-top: 2px;
+    border: 1px solid rgba(112, 65, 197, 0.2);
+    border-radius: 14px;
+    background: var(--primary-light);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+/* STORICO CONSUMI */
+
+#internalConsumptionHistory {
+    margin-top: 14px;
+}
+
+#internalConsumptionHistory > div {
+    margin-bottom: 13px;
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 700px) {
     .purchases-container {
@@ -283,17 +336,26 @@
         gap: 12px;
     }
 
-    #purchaseForm {
+    #purchaseForm,
+    #internalConsumptionForm {
         grid-template-columns: 1fr;
         gap: 16px;
     }
 
     .purchase-stat-card,
     .purchase-section {
-        padding: 18px;
+        padding: 19px;
     }
 
     .page-heading h1 {
-        font-size: 25px;
+        font-size: 26px;
+    }
+
+    .purchase-section h2 {
+        font-size: 19px;
+    }
+
+    #consumptionLotInfo {
+        grid-column: 1;
     }
 }
