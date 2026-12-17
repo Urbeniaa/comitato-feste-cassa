@@ -125,6 +125,76 @@ function roundQuantity(value) {
 }
 
 /* =====================================
+   PREZZO DELLA CONFEZIONE / UNITÀ
+===================================== */
+
+function getPurchaseUnitPrice(lot) {
+
+    const totalCost = Number(lot.totalCostCents) || 0;
+
+    let quantity = 0;
+    let label = "unità";
+    let description = "Prezzo per unità";
+
+    if (lot.purchaseType === "pack") {
+
+        quantity = Number(
+            lot.packageCount ?? lot.enteredQuantity
+        );
+
+        label = "Confezione";
+        description = "Prezzo per singola confezione";
+
+    } else if (lot.purchaseType === "unit") {
+
+        quantity = Number(
+            lot.enteredQuantity ?? lot.initialQuantity
+        );
+
+        label = "Pezzo";
+        description = "Prezzo per singolo pezzo";
+
+    } else {
+
+        quantity = Number(lot.enteredQuantity);
+
+        const enteredUnit = lot.enteredUnit || "unità";
+
+        const unitLabels = {
+            kg: "kg",
+            g: "g",
+            litri: "litro",
+            ml: "ml"
+        };
+
+        label = unitLabels[enteredUnit] || enteredUnit;
+
+        description = `Prezzo per ${label}`;
+
+    }
+
+    if (
+        !Number.isFinite(quantity) ||
+        quantity <= 0
+    ) {
+
+        return {
+            label,
+            description,
+            priceCents: 0
+        };
+
+    }
+
+    return {
+        label,
+        description,
+        priceCents: Math.round(totalCost / quantity)
+    };
+
+}
+
+/* =====================================
    INFORMAZIONI SAGRE
 ===================================== */
 
@@ -630,6 +700,13 @@ function renderWarehouse() {
         cost.textContent =
             `Prezzo totale pagato: ${formatEuro(lot.totalCostCents)}`;
 
+        const packagePrice = document.createElement("p");
+
+        const purchasePriceData = getPurchaseUnitPrice(lot);
+
+        packagePrice.textContent =
+            `${purchasePriceData.description}: ${formatEuro(purchasePriceData.priceCents)}`;
+
         const unitCost = document.createElement("p");
 
         const calculatedUnitCost =
@@ -652,6 +729,7 @@ function renderWarehouse() {
             remaining,
             allocated,
             cost,
+            packagePrice,
             unitCost,
             date
         );
@@ -1218,8 +1296,14 @@ function renderLotAllocations() {
                 lot.remainingQuantity ?? lot.initialQuantity
             );
 
+            const purchasePriceData = getPurchaseUnitPrice(lot);
+
+            const lotLabelText = lot.lotLabel
+                ? ` | Lotto: ${lot.lotLabel}`
+                : "";
+
             option.textContent =
-                `${lot.productName} | ${lot.lotLabel || lot.id} | Disponibili: ${remaining} ${lot.baseUnit}`;
+                `${lot.productName} | ${purchasePriceData.label}: ${formatEuro(purchasePriceData.priceCents)} | Totale: ${formatEuro(lot.totalCostCents)} | Disponibili: ${remaining} ${lot.baseUnit}${lotLabelText}`;
 
             lotSelect.appendChild(option);
 
@@ -1272,7 +1356,8 @@ function renderLotAllocations() {
         quantityInput.min = "0.001";
         quantityInput.step = "0.001";
         quantityInput.required = true;
-        quantityInput.placeholder = "Inserisci la quantità";
+        quantityInput.placeholder =
+            "Seleziona prima un lotto";
 
         quantityLabel.appendChild(quantityInput);
 
@@ -1296,6 +1381,9 @@ function renderLotAllocations() {
 
                 quantityInput.removeAttribute("max");
 
+                quantityInput.placeholder =
+                    "Seleziona prima un lotto";
+
                 return;
 
             }
@@ -1309,6 +1397,9 @@ function renderLotAllocations() {
                 `Disponibilità attuale: ${remaining} ${selectedLot.baseUnit}`;
 
             quantityInput.max = String(remaining);
+
+            quantityInput.placeholder =
+                `Quantità da assegnare in ${selectedLot.baseUnit}`;
 
             if (selectedLot.baseUnit === "pezzi") {
 
