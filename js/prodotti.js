@@ -14,7 +14,8 @@ import {
     updateDoc,
     orderBy,
     query,
-    serverTimestamp
+    serverTimestamp,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // =====================================
@@ -32,6 +33,8 @@ const STARTER_CATALOG = [
     "Panino",
     "Arrosticini"
 ];
+
+const FIRESTORE_BATCH_LIMIT = 450;
 
 let currentAdmin = null;
 let selectedEventId = null;
@@ -102,6 +105,76 @@ function getCategoriesCollection() {
 
 function getCatalogCollection() {
     return collection(db, "productCatalog");
+}
+
+function getPublicProductsCollection() {
+    return collection(db, "publicEvents", selectedEventId, "products");
+}
+
+function getPublicProductRef(productId) {
+    return doc(
+        db,
+        "publicEvents",
+        selectedEventId,
+        "products",
+        productId
+    );
+}
+
+// =====================================
+// DATI PUBBLICI DEL PRODOTTO
+// =====================================
+
+function createPublicProductData(product) {
+    return {
+        productId: product.id,
+        name: product.name || "Prodotto senza nome",
+        categoryId: product.categoryId || "",
+        categoryName: product.categoryName || "Senza categoria",
+        price: Number(product.price),
+        imageUrl: product.imageUrl || "",
+        active: product.active !== false,
+        createdAt: product.createdAt || null,
+        updatedAt: serverTimestamp()
+    };
+}
+
+// =====================================
+// SINCRONIZZAZIONE PRODOTTI PUBBLICI
+// =====================================
+
+async function synchronizePublicProducts(products) {
+
+    if (!selectedEventId) {
+        return;
+    }
+
+    for (
+        let start = 0;
+        start < products.length;
+        start += FIRESTORE_BATCH_LIMIT
+    ) {
+
+        const batch = writeBatch(db);
+
+        const chunk = products.slice(
+            start,
+            start + FIRESTORE_BATCH_LIMIT
+        );
+
+        chunk.forEach(product => {
+
+            const publicRef = getPublicProductRef(product.id);
+
+            batch.set(
+                publicRef,
+                createPublicProductData(product)
+            );
+
+        });
+
+        await batch.commit();
+    }
 }
 
 // =====================================
@@ -194,9 +267,6 @@ async function loadCatalog() {
         const existingNames = snapshot.docs.map((item) =>
             (item.data().name || "").trim().toLowerCase()
         );
-
-        // Aggiunge soltanto i nomi mancanti al catalogo.
-        // NON aggiunge prodotti alle singole sagre.
 
         for (const name of STARTER_CATALOG) {
 
@@ -587,9 +657,19 @@ async function loadProducts() {
 
         const snapshot = await getDocs(productsQuery);
 
+        const products = snapshot.docs.map((item) => ({
+            id: item.id,
+            ...item.data()
+        }));
+
+        // Pubblica una copia con soli dati necessari alla cassa.
+        // La raccolta originale rimane privata.
+
+        await synchronizePublicProducts(products);
+
         productsList.innerHTML = "";
 
-        if (snapshot.empty) {
+        if (products.length === 0) {
 
             productsList.innerHTML = `
                 <div class="empty-state">
@@ -601,11 +681,6 @@ async function loadProducts() {
             return;
 
         }
-
-        const products = snapshot.docs.map((item) => ({
-            id: item.id,
-            ...item.data()
-        }));
 
         // Raggruppamento per categoria.
 
@@ -641,6 +716,7 @@ async function loadProducts() {
         });
 
         // Prodotti senza categoria o con categoria non più presente.
+
         const uncategorized = products.filter((product) =>
             !categoryItems.some((category) =>
                 category.id === product.categoryId
@@ -676,7 +752,7 @@ async function loadProducts() {
 
         productsList.innerHTML = `
             <div class="empty-state">
-                Impossibile caricare i prodotti.
+                Impossibile caricare i prodotti o sincronizzarli con la cassa.
                 Controlla le autorizzazioni Firebase.
             </div>
         `;
@@ -971,23 +1047,48 @@ productDataForm.addEventListener("submit", async (event) => {
             updatedAt: serverTimestamp()
         };
 
+        const batch = writeBatch(db);
+
         if (editingProductId) {
 
-            await updateDoc(
-                doc(
-                    db,
-                    "events",
-                    selectedEventId,
-                    "products",
-                    editingProductId
-                ),
+            const privateProductRef = doc(
+                db,
+                "events",
+                selectedEventId,
+                "products",
+                editingProductId
+            );
+
+            const publicProductRef = getPublicProductRef(
+                editingProductId
+            );
+
+            const existingProduct = (
+                await getDocs(getProductsCollection())
+            ).docs.find(item => item.id === editingProductId);
+
+            const createdAt = existingProduct
+                ? existingProduct.data().createdAt || null
+                : null;
+
+            batch.update(
+                privateProductRef,
                 productData
             );
 
-        } else {
+            batch.set(
+                publicProductRef,
+                createPublicProductData({
+                    id: editingProductId,
+                    ...productData,
+                    active: existingProduct
+                        ? existingProduct.data().active !== false
+                        : true,
+                    createdAt
+                })
+            );
 
-            // Impedisce di aggiungere due volte lo stesso prodotto
-            // alla stessa categoria della medesima sagra.
+        } else {
 
             const existingSnapshot = await getDocs(
                 getProductsCollection()
@@ -1013,13 +1114,41 @@ productDataForm.addEventListener("submit", async (event) => {
 
             }
 
-            await addDoc(getProductsCollection(), {
+            const privateProductRef = doc(
+                getProductsCollection()
+            );
+
+            const publicProductRef = getPublicProductRef(
+                privateProductRef.id
+            );
+
+            const createdAt = serverTimestamp();
+
+            const newProductData = {
                 ...productData,
                 active: true,
-                createdAt: serverTimestamp()
-            });
+                createdAt
+            };
+
+            batch.set(
+                privateProductRef,
+                newProductData
+            );
+
+            batch.set(
+                publicProductRef,
+                createPublicProductData({
+                    id: privateProductRef.id,
+                    ...newProductData
+                })
+            );
 
         }
+
+        // Salva prodotto privato e copia pubblica
+        // nella stessa operazione atomica.
+
+        await batch.commit();
 
         closeProductForm();
 
@@ -1056,19 +1185,46 @@ async function toggleProduct(id, currentlyActive) {
 
     try {
 
-        await updateDoc(
-            doc(
-                db,
-                "events",
-                selectedEventId,
-                "products",
-                id
-            ),
+        const newActiveStatus = !currentlyActive;
+
+        const privateProductRef = doc(
+            db,
+            "events",
+            selectedEventId,
+            "products",
+            id
+        );
+
+        const publicProductRef = getPublicProductRef(id);
+
+        const snapshot = await getDoc(privateProductRef);
+
+        if (!snapshot.exists()) {
+            throw new Error("Prodotto non trovato.");
+        }
+
+        const product = snapshot.data();
+
+        const batch = writeBatch(db);
+
+        batch.update(
+            privateProductRef,
             {
-                active: !currentlyActive,
+                active: newActiveStatus,
                 updatedAt: serverTimestamp()
             }
         );
+
+        batch.set(
+            publicProductRef,
+            createPublicProductData({
+                id,
+                ...product,
+                active: newActiveStatus
+            })
+        );
+
+        await batch.commit();
 
         await loadProducts();
 
