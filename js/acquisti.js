@@ -1404,6 +1404,7 @@ function renderLotAllocations() {
    REGISTRAZIONE SELEZIONE LOTTO
 ===================================== */
 
+
 async function selectLotForEvent(lotId, eventId) {
     if (!currentAdmin) {
         throw new Error("Autenticazione non valida.");
@@ -1412,31 +1413,47 @@ async function selectLotForEvent(lotId, eventId) {
     const lotRef = doc(db, "inventoryLots", lotId);
     const eventRef = doc(db, "events", eventId);
 
+    // La query viene eseguita fuori dalla transazione:
+    // transaction.get() non accetta query nel Web SDK.
     const eventSelectionsQuery = query(
         collection(db, "eventLotSelections"),
         where("eventId", "==", eventId)
     );
 
-    const selectionRef =
-        doc(collection(db, "eventLotSelections"));
+    const selectionsSnapshot = await getDocs(
+        eventSelectionsQuery
+    );
 
-    const auditRef =
-        doc(collection(db, "inventoryAudit"));
+    const eventSelections = selectionsSnapshot.docs.map(
+        selectionDocument => ({
+            id: selectionDocument.id,
+            ...selectionDocument.data()
+        })
+    );
+
+    const alreadySelected = eventSelections.some(selection =>
+        selection.lotId === lotId &&
+        selection.status === "active"
+    );
+
+    if (alreadySelected) {
+        throw new Error(
+            "Questo lotto è già stato selezionato per questa sagra."
+        );
+    }
+
+    const selectionRef = doc(
+        collection(db, "eventLotSelections")
+    );
+
+    const auditRef = doc(
+        collection(db, "inventoryAudit")
+    );
 
     await runTransaction(db, async transaction => {
-        /*
-         * Tutte le letture vengono effettuate
-         * prima delle scritture.
-         */
-
-        const [
-            lotSnapshot,
-            eventSnapshot,
-            selectionsSnapshot
-        ] = await Promise.all([
+        const [lotSnapshot, eventSnapshot] = await Promise.all([
             transaction.get(lotRef),
-            transaction.get(eventRef),
-            transaction.get(eventSelectionsQuery)
+            transaction.get(eventRef)
         ]);
 
         if (!lotSnapshot.exists()) {
@@ -1487,41 +1504,25 @@ async function selectLotForEvent(lotId, eventId) {
             );
         }
 
-        const eventSelections = selectionsSnapshot.docs.map(
-            selectionDocument => ({
-                id: selectionDocument.id,
-                ...selectionDocument.data()
-            })
-        );
-
-        const alreadySelected = eventSelections.some(selection =>
-            selection.lotId === lotId &&
-            selection.status === "active"
-        );
-
-        if (alreadySelected) {
-            throw new Error(
-                "Questo lotto è già stato selezionato per questa sagra."
-            );
-        }
-
         const productKey = String(
             lot.productId || lot.productName
         ).trim().toLowerCase();
 
-        const sameProductSelections = eventSelections.filter(selection => {
-            if (selection.status !== "active") {
-                return false;
+        const sameProductSelections = eventSelections.filter(
+            selection => {
+                if (selection.status !== "active") {
+                    return false;
+                }
+
+                const selectedProductKey = String(
+                    selection.productId ||
+                    selection.productNameSnapshot ||
+                    ""
+                ).trim().toLowerCase();
+
+                return selectedProductKey === productKey;
             }
-
-            const selectedProductKey = String(
-                selection.productId ||
-                selection.productNameSnapshot ||
-                ""
-            ).trim().toLowerCase();
-
-            return selectedProductKey === productKey;
-        });
+        );
 
         const highestPriority = sameProductSelections.reduce(
             (highest, selection) => {
@@ -1535,13 +1536,7 @@ async function selectLotForEvent(lotId, eventId) {
 
         const priority = highestPriority + 1;
 
-        /*
-         * NOTA IMPORTANTE:
-         * qui NON aggiorniamo remainingQuantity.
-         * La quantità sarà scalata dalle vendite
-         * confermate della cassa, in un passaggio successivo.
-         */
-
+        // La selezione NON modifica le quantità del magazzino.
         transaction.set(selectionRef, {
             eventId,
             lotId,
@@ -1559,8 +1554,7 @@ async function selectLotForEvent(lotId, eventId) {
             initialQuantitySnapshot:
                 Number(lot.initialQuantity),
 
-            remainingQuantityAtSelection:
-                remaining,
+            remainingQuantityAtSelection: remaining,
 
             baseUnit: lot.baseUnit,
 
@@ -1581,7 +1575,6 @@ async function selectLotForEvent(lotId, eventId) {
             eventId,
 
             productName: lot.productName,
-
             lotLabel: lot.lotLabel || null,
 
             priority,
@@ -1597,6 +1590,7 @@ async function selectLotForEvent(lotId, eventId) {
         });
     });
 }
+
 
 /* =====================================
    INIZIALIZZAZIONE
