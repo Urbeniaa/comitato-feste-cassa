@@ -4,311 +4,218 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F6F5FA">
 
-  <title>Gestione sagra | Gruppo Feste</title>
+  <title>Dettaglio sagra | Gruppo Feste</title>
+
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("gf-theme");
+      document.documentElement.dataset.theme =
+        savedTheme === "dark" ? "dark" : "light";
+    } catch (error) {
+      document.documentElement.dataset.theme = "light";
+    }
+  </script>
 
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/admin.css">
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-    }
-
-    .event-details {
-      width: 100%;
-      max-width: 1150px;
-      margin: 35px auto;
-      padding: 20px 25px 45px;
-    }
-
-    /* Pulsante ritorno */
-
-    .back-button {
-      display: inline-flex;
-      align-items: center;
-      margin-bottom: 25px;
-      color: #35d49c;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .back-button:hover {
-      color: #ffffff;
-    }
-
-    /* Pannelli */
-
-    .event-panel {
-      background: #172235;
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 18px;
-      padding: 30px;
-      margin-bottom: 28px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-    }
-
-    /* Intestazione sagra */
-
-    .event-header {
-      padding: 35px;
-    }
-
-    #eventName {
-      font-size: clamp(24px, 3vw, 32px);
-      line-height: 1.3;
-      font-weight: 750;
-      margin: 0 0 22px;
-      color: #ffffff;
-      overflow-wrap: anywhere;
-    }
-
-    .event-status {
-      display: inline-flex;
-      align-items: center;
-      width: fit-content;
-      color: #35d49c;
-      background: rgba(53,212,156,0.10);
-      border: 1px solid rgba(53,212,156,0.20);
-      border-radius: 30px;
-      padding: 8px 15px;
-      font-size: 13px;
-      font-weight: 700;
-      margin: 0 0 20px;
-    }
-
-    #eventDates {
-      color: #aab5c5;
-      font-size: 15px;
-      line-height: 1.6;
-      margin: 0;
-    }
-
-    /* Titoli sezioni */
-
-    .event-panel h2 {
-      color: #ffffff;
-      font-size: 21px;
-      font-weight: 700;
-      margin: 0 0 27px;
-      padding-bottom: 17px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-
-    /* Griglia */
-
-    .event-info {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    /* Singole schede */
-
-    .info-card {
-      background: #0c1220;
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 14px;
-      padding: 24px;
-      min-height: 115px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 13px;
-      min-width: 0;
-    }
-
-    .info-card span {
-      display: block;
-      color: #aab5c5;
-      font-size: 13px;
-      line-height: 1.5;
-      margin: 0;
-    }
-
-    .info-card strong {
-      display: block;
-      color: #ffffff;
-      font-size: 25px;
-      line-height: 1.3;
-      font-weight: 750;
-      overflow-wrap: anywhere;
-    }
-
-    /* Evidenziazione totale fondi */
-
-    #totalFloat {
-      color: #35d49c;
-    }
-
-    /* Riepilogo economico */
-
-    #eventRevenue {
-      color: #35d49c;
-    }
-
-    #eventExpenses {
-      color: #ffbd69;
-    }
-
-    #eventNet {
-      color: #ffffff;
-    }
-
-    /* Errori */
-
-    #eventError {
-      color: #ff7777;
-      margin-top: 15px;
-      font-size: 14px;
-    }
-
-    /* Tablet */
-
-    @media (max-width: 850px) {
-      .event-info {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    /* Smartphone */
-
-    @media (max-width: 550px) {
-      .event-details {
-        padding: 15px;
-        margin: 20px auto;
-      }
-
-      .event-panel {
-        padding: 23px 18px;
-        margin-bottom: 20px;
-        border-radius: 15px;
-      }
-
-      .event-header {
-        padding: 25px 20px;
-      }
-
-      #eventName {
-        font-size: 25px;
-        margin-bottom: 20px;
-      }
-
-      .event-panel h2 {
-        font-size: 19px;
-        margin-bottom: 22px;
-      }
-
-      .event-info {
-        grid-template-columns: 1fr;
-        gap: 13px;
-      }
-
-      .info-card {
-        min-height: 95px;
-        padding: 20px;
-      }
-
-      .info-card strong {
-        font-size: 23px;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="css/event.css">
 </head>
 
 <body>
 
-  <header class="topbar">
-    <div class="brand">GRUPPO FESTE</div>
-    <button id="logoutButton" class="secondary-button">
-      Esci
-    </button>
-  </header>
+<div class="app-layout">
 
-  <main class="event-details">
-
-    <a href="admin.html" class="back-button">
-      ← Torna all'amministrazione
-    </a>
-
-    <!-- INFORMAZIONI SAGRA -->
-
-    <section class="event-panel event-header">
-
-      <h1 id="eventName">
-        Caricamento sagra...
-      </h1>
-
-      <p id="eventStatus" class="event-status"></p>
-
-      <p id="eventDates"></p>
-
-    </section>
-
-    <!-- FONDI INIZIALI -->
-
-    <section class="event-panel">
-
-      <h2>Fondi iniziali</h2>
-
-      <div class="event-info">
-
-        <div class="info-card">
-          <span>Cassa principale</span>
-          <strong id="mainFloat">—</strong>
-        </div>
-
-        <div class="info-card">
-          <span>Cassa bevande analcoliche</span>
-          <strong id="drinksFloat">—</strong>
-        </div>
-
-        <div class="info-card">
-          <span>Totale fondi iniziali</span>
-          <strong id="totalFloat">—</strong>
-        </div>
-
+  <aside class="app-sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">GF</div>
+      <div class="sidebar-brand-text">
+        <strong>GRUPPO FESTE</strong>
+        <span>GESTIONALE COMITATO</span>
       </div>
+    </div>
 
-    </section>
+    <div class="sidebar-label">MENU PRINCIPALE</div>
 
-    <!-- RIEPILOGO ECONOMICO -->
+    <nav class="sidebar-nav">
+      <a href="admin.html" class="sidebar-link">
+        <span class="sidebar-link-icon">▦</span>
+        <span>Dashboard</span>
+      </a>
 
-    <section class="event-panel">
+      <a href="admin.html#gestione-sagre" class="sidebar-link active">
+        <span class="sidebar-link-icon">🎪</span>
+        <span>Gestione sagre</span>
+      </a>
 
-      <h2>Riepilogo economico</h2>
+      <a href="prodotti.html" class="sidebar-link">
+        <span class="sidebar-link-icon">🍽️</span>
+        <span>Gestione prodotti</span>
+      </a>
 
-      <div class="event-info">
+      <a href="spese.html" class="sidebar-link">
+        <span class="sidebar-link-icon">€</span>
+        <span>Gestione spese</span>
+      </a>
 
-        <div class="info-card">
-          <span>Incasso totale</span>
-          <strong id="eventRevenue">€ 0,00</strong>
+      <a href="acquisti.html" class="sidebar-link">
+        <span class="sidebar-link-icon">🛒</span>
+        <span>Gestione acquisti</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-label">ALTRE FUNZIONI</div>
+
+    <nav class="sidebar-nav">
+      <span class="sidebar-link disabled">
+        <span class="sidebar-link-icon">🧾</span>
+        <span>Gestione casse</span>
+      </span>
+
+      <span class="sidebar-link disabled">
+        <span class="sidebar-link-icon">📚</span>
+        <span>Archivio storico</span>
+      </span>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button id="logoutButton" class="sidebar-logout" type="button">
+        <span class="sidebar-link-icon">↪</span>
+        Esci dal gestionale
+      </button>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="page-content event-container">
+
+      <header class="topbar">
+        <div class="brand">
+          <div>
+            <h2>Dettaglio sagra</h2>
+            <span>Informazioni e situazione economica</span>
+          </div>
         </div>
 
-        <div class="info-card">
-          <span>Spese</span>
-          <strong id="eventExpenses">€ 0,00</strong>
+        <div class="topbar-actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-label="Attiva tema scuro"
+            title="Cambia tema"
+          >
+            <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <a href="admin.html#gestione-sagre" class="event-back-link">
+        <span>←</span>
+        Torna alla gestione sagre
+      </a>
+
+      <section class="event-hero">
+        <div class="event-hero-icon">🎪</div>
+
+        <div class="event-hero-content">
+          <span class="event-eyebrow">SCHEDA MANIFESTAZIONE</span>
+
+          <h1 id="eventName">Caricamento sagra...</h1>
+
+          <p id="eventDates">Caricamento date...</p>
+
+          <span id="eventStatus" class="event-status"></span>
+        </div>
+      </section>
+
+      <section class="event-section">
+        <div class="event-section-heading">
+          <div>
+            <span class="event-eyebrow">APERTURA EVENTO</span>
+            <h2>Fondi iniziali</h2>
+            <p>Riepilogo dei fondi disponibili all'apertura delle casse.</p>
+          </div>
+
+          <div class="event-section-icon">💶</div>
         </div>
 
-        <div class="info-card">
-          <span>Ricavo netto</span>
-          <strong id="eventNet">€ 0,00</strong>
+        <div class="event-info-grid">
+
+          <article class="event-info-card">
+            <div class="event-info-icon purple">🧾</div>
+            <span>Cassa principale</span>
+            <strong id="mainFloat">—</strong>
+            <small>Fondo iniziale</small>
+          </article>
+
+          <article class="event-info-card">
+            <div class="event-info-icon orange">🥤</div>
+            <span>Cassa bevande analcoliche</span>
+            <strong id="drinksFloat">—</strong>
+            <small>Fondo iniziale</small>
+          </article>
+
+          <article class="event-info-card event-total-card">
+            <div class="event-info-icon purple">€</div>
+            <span>Totale fondi iniziali</span>
+            <strong id="totalFloat">—</strong>
+            <small>Somma delle due casse</small>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="event-section">
+        <div class="event-section-heading">
+          <div>
+            <span class="event-eyebrow">SITUAZIONE ECONOMICA</span>
+            <h2>Riepilogo economico</h2>
+            <p>Indicatori economici della manifestazione.</p>
+          </div>
+
+          <div class="event-section-icon">📊</div>
         </div>
 
-      </div>
+        <div class="event-info-grid">
 
-    </section>
+          <article class="event-info-card">
+            <div class="event-info-icon purple">↗</div>
+            <span>Incasso totale</span>
+            <strong id="eventRevenue">€ 0,00</strong>
+            <small>Entrate registrate</small>
+          </article>
 
-    <p id="eventError"></p>
+          <article class="event-info-card">
+            <div class="event-info-icon orange">↘</div>
+            <span>Spese</span>
+            <strong id="eventExpenses">€ 0,00</strong>
+            <small>Costi registrati</small>
+          </article>
 
+          <article class="event-info-card event-net-card">
+            <div class="event-info-icon purple">✓</div>
+            <span>Ricavo netto</span>
+            <strong id="eventNet">€ 0,00</strong>
+            <small>Risultato economico</small>
+          </article>
+
+        </div>
+      </section>
+
+      <p id="eventError" class="event-error" role="alert"></p>
+
+      <footer class="event-footer">
+        Gruppo Feste Cassa · Pannello amministrativo
+      </footer>
+
+    </div>
   </main>
 
-  <script type="module" src="js/event-details.js"></script>
+</div>
+
+<script type="module" src="js/theme.js"></script>
+<script type="module" src="js/event-details.js"></script>
 
 </body>
 </html>
