@@ -7,9 +7,7 @@ import {
 
 import {
     collection,
-    getDocs,
-    query,
-    orderBy
+    getDocs
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 /* =====================================
@@ -22,22 +20,27 @@ const ADMIN_UID = "7eQuK3ypfkfljgB2G8YdPZlYoei1";
    ELEMENTI HTML
 ===================================== */
 
-const eventSelect = document.getElementById("eventSelect");
-const purchaseMessage = document.getElementById("purchaseMessage");
-const purchaseContent = document.getElementById("purchaseContent");
+const purchaseMessage =
+    document.getElementById("purchaseMessage");
 
-const purchasesCount = document.getElementById("purchasesCount");
-const purchasesTotal = document.getElementById("purchasesTotal");
-const managedProductsCount = document.getElementById("managedProductsCount");
+const purchaseContent =
+    document.getElementById("purchaseContent");
+
+const purchasesCount =
+    document.getElementById("purchasesCount");
+
+const purchasesTotal =
+    document.getElementById("purchasesTotal");
+
+const managedProductsCount =
+    document.getElementById("managedProductsCount");
 
 /* =====================================
    STATO
 ===================================== */
 
 let currentAdmin = null;
-let selectedEventId = null;
-let currentPurchases = [];
-let currentProducts = [];
+let currentLots = [];
 
 /* =====================================
    FUNZIONI GENERALI
@@ -74,155 +77,56 @@ onAuthStateChanged(auth, async (user) => {
 
     currentAdmin = user;
 
-    await loadEvents();
-});
-
-/* =====================================
-   CARICAMENTO SAGRE
-===================================== */
-
-async function loadEvents() {
-
-    eventSelect.innerHTML = `
-        <option value="">Caricamento sagre...</option>
-    `;
-
-    eventSelect.disabled = true;
-
-    try {
-
-        const eventsQuery = query(
-            collection(db, "events"),
-            orderBy("createdAt", "asc")
-        );
-
-        const snapshot = await getDocs(eventsQuery);
-
-        eventSelect.innerHTML = `
-            <option value="">Seleziona una sagra</option>
-        `;
-
-        snapshot.forEach((eventDocument) => {
-
-            const event = eventDocument.data();
-
-            const option = document.createElement("option");
-
-            option.value = eventDocument.id;
-
-            option.textContent =
-                `${event.name || "Sagra senza nome"} (${event.startDate || ""})`;
-
-            eventSelect.appendChild(option);
-
-        });
-
-        if (snapshot.empty) {
-
-            showMessage("Non hai ancora creato nessuna sagra.");
-
-            eventSelect.disabled = true;
-
-        } else {
-
-            showMessage("Seleziona una sagra per gestire i relativi acquisti.");
-
-            eventSelect.disabled = false;
-
-        }
-
-    } catch (error) {
-
-        console.error("Errore caricamento sagre:", error);
-
-        showMessage("Impossibile caricare le sagre. Riprova.");
-
-    }
-
-}
-
-/* =====================================
-   SELEZIONE SAGRA
-===================================== */
-
-eventSelect.addEventListener("change", async () => {
-
-    selectedEventId = eventSelect.value;
-
-    currentPurchases = [];
-    currentProducts = [];
-
-    resetStatistics();
-
-    if (!selectedEventId) {
-
-        purchaseContent.textContent =
-            "Seleziona una sagra per visualizzare la gestione acquisti.";
-
-        showMessage("Nessuna sagra selezionata.");
-
-        return;
-
-    }
-
-    purchaseContent.textContent = "Preparazione della gestione acquisti...";
-
-    showMessage("Sagra selezionata.");
-
-    await loadPurchaseData();
+    await loadWarehouse();
 
 });
 
 /* =====================================
-   CARICAMENTO DATI ACQUISTI
+   CARICAMENTO MAGAZZINO GENERALE
 ===================================== */
 
-async function loadPurchaseData() {
+async function loadWarehouse() {
 
-    if (!selectedEventId) return;
+    showMessage("Caricamento del magazzino...");
+
+    purchaseContent.textContent =
+        "Caricamento degli acquisti registrati...";
 
     try {
 
-        const purchasesSnapshot = await getDocs(
-            collection(
-                db,
-                "events",
-                selectedEventId,
-                "purchases"
-            )
+        const lotsSnapshot = await getDocs(
+            collection(db, "inventoryLots")
         );
 
-        const productsSnapshot = await getDocs(
-            collection(
-                db,
-                "events",
-                selectedEventId,
-                "purchaseProducts"
-            )
-        );
-
-        currentPurchases = purchasesSnapshot.docs.map(document => ({
-            id: document.id,
-            ...document.data()
-        }));
-
-        currentProducts = productsSnapshot.docs.map(document => ({
+        currentLots = lotsSnapshot.docs.map(document => ({
             id: document.id,
             ...document.data()
         }));
 
         updateStatistics();
 
-        renderPurchaseContent();
+        renderWarehouse();
+
+        showMessage(
+            "Magazzino generale collegato correttamente."
+        );
 
     } catch (error) {
 
-        console.error("Errore caricamento acquisti:", error);
+        console.error(
+            "Errore caricamento magazzino:",
+            error
+        );
+
+        resetStatistics();
 
         purchaseContent.textContent =
-            "Si è verificato un errore durante il caricamento dei dati.";
+            "Impossibile caricare il magazzino.";
 
-        showMessage("Errore nel caricamento degli acquisti.", "error");
+        showMessage(
+            "Errore durante il caricamento del magazzino.",
+            "error"
+        );
 
     }
 
@@ -234,63 +138,118 @@ async function loadPurchaseData() {
 
 function updateStatistics() {
 
-    const activePurchases = currentPurchases.filter(
-        purchase => purchase.deleted !== true
+    const activeLots = currentLots.filter(
+        lot => lot.deleted !== true
     );
 
-    const total = activePurchases.reduce(
-        (sum, purchase) => sum + (Number(purchase.totalCostCents) || 0),
+    const total = activeLots.reduce(
+        (sum, lot) => {
+            return sum + (
+                Number(lot.totalCostCents) || 0
+            );
+        },
         0
     );
 
-    purchasesCount.textContent = activePurchases.length;
+    const uniqueProducts = new Set(
+        activeLots.map(lot => {
+            return lot.productId || lot.productName;
+        }).filter(Boolean)
+    );
 
-    purchasesTotal.textContent = formatEuro(total);
+    purchasesCount.textContent =
+        activeLots.length;
 
-    managedProductsCount.textContent = currentProducts.filter(
-        product => product.deleted !== true
-    ).length;
+    purchasesTotal.textContent =
+        formatEuro(total);
+
+    managedProductsCount.textContent =
+        uniqueProducts.size;
 
 }
 
 /* =====================================
-   VISUALIZZAZIONE
+   VISUALIZZAZIONE MAGAZZINO
 ===================================== */
 
-function renderPurchaseContent() {
+function renderWarehouse() {
 
     purchaseContent.innerHTML = "";
 
-    const heading = document.createElement("h3");
+    const activeLots = currentLots.filter(
+        lot => lot.deleted !== true
+    );
 
-    heading.textContent = "Gestione acquisti della sagra";
+    if (activeLots.length === 0) {
+
+        const emptyMessage = document.createElement("p");
+
+        emptyMessage.textContent =
+            "Non hai ancora registrato acquisti. Nel prossimo passaggio creeremo il modulo per inserire i prodotti acquistati.";
+
+        purchaseContent.appendChild(emptyMessage);
+
+        return;
+
+    }
 
     const description = document.createElement("p");
 
     description.textContent =
-        "La struttura è pronta. Nel prossimo passaggio inseriremo il modulo per registrare gli acquisti a confezione, singoli e a peso, conservando il prezzo effettivamente pagato.";
+        "Lotti di acquisto registrati nel magazzino generale:";
 
-    const info = document.createElement("p");
-
-    info.textContent =
-        "Gli acquisti saranno registrati separatamente per ogni sagra.";
-
-    const count = document.createElement("p");
-
-    count.textContent =
-        `Acquisti già registrati: ${currentPurchases.filter(p => p.deleted !== true).length}`;
-
-    purchaseContent.appendChild(heading);
     purchaseContent.appendChild(description);
-    purchaseContent.appendChild(info);
-    purchaseContent.appendChild(count);
+
+    activeLots.forEach(lot => {
+
+        const card = document.createElement("article");
+
+        card.className = "purchase-lot-card";
+
+        const name = document.createElement("h3");
+
+        name.textContent =
+            lot.productName || "Prodotto senza nome";
+
+        const quantity = document.createElement("p");
+
+        quantity.textContent =
+            `Quantità iniziale: ${lot.initialQuantity ?? 0} ${lot.baseUnit || ""}`;
+
+        const remaining = document.createElement("p");
+
+        remaining.textContent =
+            `Quantità disponibile: ${lot.remainingQuantity ?? lot.initialQuantity ?? 0} ${lot.baseUnit || ""}`;
+
+        const cost = document.createElement("p");
+
+        cost.textContent =
+            `Prezzo di acquisto: ${formatEuro(lot.totalCostCents)}`;
+
+        card.appendChild(name);
+        card.appendChild(quantity);
+        card.appendChild(remaining);
+        card.appendChild(cost);
+
+        if (lot.supplier) {
+
+            const supplier = document.createElement("p");
+
+            supplier.textContent =
+                `Fornitore: ${lot.supplier}`;
+
+            card.appendChild(supplier);
+
+        }
+
+        purchaseContent.appendChild(card);
+
+    });
 
 }
 
 /* =====================================
-   RIFERIMENTO AMMINISTRATORE
+   INIZIALIZZAZIONE
 ===================================== */
 
-if (!currentAdmin) {
-    resetStatistics();
-}
+resetStatistics();
