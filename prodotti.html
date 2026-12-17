@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5fc">
 
     <title>Gestione prodotti | Gruppo Feste</title>
 
@@ -17,9 +18,21 @@
     <header class="topbar">
         <div class="brand">GRUPPO FESTE</div>
 
-        <button class="secondary-button" id="logoutButton">
-            Esci
-        </button>
+        <div class="topbar-actions">
+            <button
+                class="theme-toggle"
+                id="themeToggle"
+                type="button"
+                aria-label="Attiva tema scuro"
+                title="Cambia tema"
+            >
+                <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+            </button>
+
+            <button class="secondary-button" id="logoutButton">
+                Esci
+            </button>
+        </div>
     </header>
 
     <main class="container products-container">
