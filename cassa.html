@@ -21,15 +21,21 @@
   <link rel="stylesheet" href="css/cassa.css">
 </head>
 
-<body>
+<body class="cash-page">
+
   <header class="cash-topbar">
-    <div>
-      <h1>Gruppo Feste</h1>
-      <p id="cashEventName">Caricamento sagra...</p>
+    <div class="cash-brand">
+      <div class="cash-brand-mark">GF</div>
+      <div class="cash-brand-text">
+        <h1>Gruppo Feste</h1>
+        <p id="cashEventName">Caricamento sagra...</p>
+      </div>
     </div>
 
     <div class="cash-header-actions">
-      <span id="cashEventStatus">Cassa</span>
+      <span id="cashEventStatus" class="cash-status">
+        Cassa
+      </span>
 
       <button
         class="theme-toggle"
@@ -40,72 +46,112 @@
         <span id="themeToggleIcon" aria-hidden="true">🌙</span>
       </button>
 
-      <button id="backHomeButton" type="button">Torna alle sagre</button>
+      <button
+        id="backHomeButton"
+        class="cash-back-button"
+        type="button">
+        Torna alle sagre
+      </button>
     </div>
   </header>
 
   <main class="cash-layout">
 
+    <!-- CATALOGO PRODOTTI -->
     <section class="products-panel">
+
       <div class="panel-heading">
-        <div>
-          <h2>Prodotti</h2>
-          <p>Seleziona i prodotti da aggiungere allo scontrino.</p>
+        <div class="panel-heading-text">
+          <span class="cash-eyebrow">PUNTO VENDITA</span>
+          <h2>Registratore di cassa</h2>
+          <p>
+            Seleziona i prodotti per aggiungerli allo scontrino.
+          </p>
         </div>
-        <input
-          type="search"
-          id="productSearch"
-          placeholder="Cerca prodotto..."
-          aria-label="Cerca prodotto">
+
+        <div class="cash-search-wrapper">
+          <span class="cash-search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="productSearch"
+            placeholder="Cerca un prodotto..."
+            aria-label="Cerca prodotto">
+        </div>
       </div>
 
-      <nav id="categoryTabs" class="category-tabs"></nav>
-
+      <!--
+        Tutte le categorie vengono mostrate contemporaneamente.
+        Il JavaScript crea automaticamente una sezione per ogni
+        categoria e inserisce al suo interno i relativi prodotti.
+      -->
       <div id="productsGrid" class="products-grid">
         <p>Caricamento prodotti...</p>
       </div>
+
     </section>
 
+    <!-- CARRELLO / SCONTRINO -->
     <aside class="receipt-panel">
+
       <div class="receipt-heading">
         <div>
+          <span class="cash-eyebrow">RIEPILOGO VENDITA</span>
           <h2>Scontrino</h2>
           <p id="receiptOrderNumber">Nuovo ordine</p>
         </div>
-        <button id="clearCartButton" type="button">Svuota</button>
+
+        <button
+          id="clearCartButton"
+          class="clear-cart-button"
+          type="button"
+          disabled>
+          Svuota
+        </button>
       </div>
 
       <div id="cartItems" class="cart-items">
         <div class="cart-empty">
-          <span>🧾</span>
+          <span aria-hidden="true">▤</span>
           <p>Lo scontrino è vuoto.</p>
           <small>Seleziona un prodotto per iniziare.</small>
         </div>
       </div>
 
       <div class="receipt-summary">
+
         <div class="receipt-total">
           <span>TOTALE</span>
           <strong id="cartTotal">€ 0,00</strong>
         </div>
 
         <div class="payment-actions">
-          <button id="cashPaymentButton" type="button" disabled>
+          <button
+            id="cashPaymentButton"
+            class="cash-payment-button"
+            type="button"
+            disabled>
             Contanti
           </button>
 
-          <button id="cardPaymentButton" type="button" disabled>
+          <button
+            id="cardPaymentButton"
+            class="card-payment-button"
+            type="button"
+            disabled>
             POS
           </button>
         </div>
 
         <p id="cashMessage" class="cash-message"></p>
+
       </div>
+
     </aside>
 
   </main>
 
   <script type="module" src="js/theme.js"></script>
   <script type="module" src="js/cassa.js"></script>
+
 </body>
 </html>
