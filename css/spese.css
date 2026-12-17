@@ -1,0 +1,233 @@
+
+/* =====================================
+   GESTIONE SPESE E SERVIZI
+===================================== */
+
+.expenses-container {
+    padding-top: 35px;
+    padding-bottom: 60px;
+}
+
+.expenses-container .welcome {
+    margin-bottom: 30px;
+}
+
+/* PANNELLI */
+
+.expense-panel,
+.expense-form {
+    background: #172235;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.expense-panel {
+    max-width: 650px;
+}
+
+/* CAMPI */
+
+.expense-form {
+    margin-top: 20px;
+}
+
+.expense-form h3 {
+    color: #ffffff;
+    font-size: 21px;
+    margin-bottom: 24px;
+}
+
+.expense-form .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.expense-form .form-field select,
+.expense-form .form-field textarea,
+.expense-panel .form-field select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0c1220;
+    border: 1px solid #34445c;
+    border-radius: 10px;
+    padding: 13px 14px;
+    color: #ffffff;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+}
+
+.expense-form .form-field select:focus,
+.expense-form .form-field textarea:focus,
+.expense-panel .form-field select:focus {
+    border-color: #20a879;
+    box-shadow: 0 0 0 3px rgba(32,168,121,0.12);
+}
+
+.expense-form .form-field textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.expense-form .form-field select option,
+.expense-panel .form-field select option {
+    background: #172235;
+    color: #ffffff;
+}
+
+.expense-form .form-field textarea::placeholder {
+    color: #718097;
+}
+
+/* MESSAGGI */
+
+.expense-message {
+    color: #aab6c8;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.expense-message.error {
+    color: #ff7777;
+}
+
+.expense-message.success {
+    color: #35d49c;
+}
+
+/* ELENCO SPESE */
+
+.expenses-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.expense-item {
+    background: #172235;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 15px;
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.expense-item-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.expense-item-info h3 {
+    color: #ffffff;
+    font-size: 17px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.expense-item-info p {
+    color: #aab6c8;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.expense-item-amount {
+    color: #ffae42;
+    font-size: 21px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.expense-item-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+
+.expense-action-button {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.expense-edit-button {
+    background: #34445c;
+    color: #ffffff;
+}
+
+.expense-delete-button {
+    background: rgba(220,65,65,0.15);
+    color: #ff8585;
+}
+
+.expense-action-button:hover {
+    filter: brightness(1.2);
+}
+
+.expense-empty {
+    background: #172235;
+    border: 1px dashed #34445c;
+    border-radius: 14px;
+    padding: 25px;
+    color: #aab6c8;
+    text-align: center;
+    line-height: 1.6;
+}
+
+/* STATO CARICAMENTO */
+
+.expenses-loading {
+    color: #aab6c8;
+    text-align: center;
+    padding: 25px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    .expenses-container {
+        padding-top: 22px;
+    }
+
+    .expense-panel,
+    .expense-form {
+        padding: 18px;
+    }
+
+    .expense-form .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-form .form-full {
+        grid-column: auto;
+    }
+
+    .expense-item {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .expense-item-amount {
+        font-size: 20px;
+    }
+
+    .expense-item-actions {
+        width: 100%;
+    }
+
+    .expense-action-button {
+        flex: 1;
+    }
+}
