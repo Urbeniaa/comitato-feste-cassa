@@ -8,6 +8,16 @@
     <meta name="theme-color" content="#f7f5fc">
     <title>Area Amministratore | Gruppo Feste</title>
 
+    <script>
+        try {
+            const savedTheme = localStorage.getItem("gf-theme");
+            document.documentElement.dataset.theme =
+                savedTheme === "dark" ? "dark" : "light";
+        } catch (error) {
+            document.documentElement.dataset.theme = "light";
+        }
+    </script>
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/admin.css">
 </head>
@@ -264,6 +274,7 @@
         <p>Gruppo Feste · Pannello amministrativo</p>
     </footer>
 
+    <script type="module" src="js/theme.js"></script>
     <script type="module" src="js/admin.js"></script>
 
 </body>
