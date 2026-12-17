@@ -312,26 +312,127 @@ button {
 .event-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px;
-  margin-bottom: 14px;
+  border-radius: 18px;
+  padding: 25px 27px;
+  margin-bottom: 16px;
   box-shadow: var(--shadow);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .event-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
+  border-color: var(--primary-light);
 }
 
 .event-card h3 {
-  margin-bottom: 8px;
+  margin-bottom: 9px;
   color: var(--text);
+  font-size: 19px;
+  font-weight: 750;
 }
 
 .event-card p {
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.6;
+}
+
+.event-meta {
+  margin-bottom: 13px;
+}
+
+/* STATO SAGRA */
+
+.event-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 7px 12px;
+  margin-top: 3px;
+  border-radius: 30px;
+  background: rgba(38, 155, 114, 0.11);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.event-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* AZIONI DELLA SCHEDA SAGRA */
+
+.event-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 20px;
+  width: 100%;
+}
+
+/* PULSANTE ENTRA NELLA CASSA */
+
+.event-open-cash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 205px;
+  min-height: 47px;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(115deg, var(--primary), var(--primary-dark));
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: 0.15px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(112, 65, 197, 0.23);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.event-open-cash::after {
+  content: "→";
+  font-size: 19px;
+  line-height: 1;
+  color: #ffd2a5;
+}
+
+.event-open-cash:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 9px 22px rgba(112, 65, 197, 0.3);
+}
+
+.event-open-cash:active {
+  transform: scale(0.98);
+}
+
+.event-open-cash:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 4px;
+}
+
+/* EVENTO CHIUSO */
+
+.event-closed-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-secondary);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* PIÈ DI PAGINA */
@@ -409,5 +510,19 @@ textarea,
 
   .primary-button {
     width: 100%;
+  }
+
+  .event-card {
+    padding: 20px;
+  }
+
+  .event-card-actions {
+    justify-content: flex-end;
+  }
+
+  .event-open-cash {
+    min-width: 0;
+    width: 100%;
+    max-width: 260px;
   }
 }
