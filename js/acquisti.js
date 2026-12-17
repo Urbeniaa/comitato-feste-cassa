@@ -53,6 +53,8 @@ const managedProductsCount = document.getElementById("managedProductsCount");
 
 let currentAdmin = null;
 let currentLots = [];
+let editingLotId = null;
+let cancelEditButton = null;
 
 /* =====================================
    FUNZIONI GENERALI
@@ -96,6 +98,128 @@ function parseEuroToCents(value) {
 
     return Number(euros) * 100 +
         Number(decimals.padEnd(2, "0"));
+}
+
+/* =====================================
+   MODALITÀ MODIFICA
+===================================== */
+
+function createCancelButton() {
+
+    if (cancelEditButton) return;
+
+    cancelEditButton = document.createElement("button");
+
+    cancelEditButton.type = "button";
+    cancelEditButton.textContent = "Annulla modifica";
+    cancelEditButton.hidden = true;
+
+    cancelEditButton.style.marginLeft = "10px";
+    cancelEditButton.style.padding = "12px 18px";
+    cancelEditButton.style.borderRadius = "8px";
+    cancelEditButton.style.border = "1px solid #999";
+    cancelEditButton.style.cursor = "pointer";
+
+    savePurchaseButton.insertAdjacentElement(
+        "afterend",
+        cancelEditButton
+    );
+
+    cancelEditButton.addEventListener("click", () => {
+        exitEditMode();
+    });
+
+}
+
+function enterEditMode(lot) {
+
+    editingLotId = lot.id;
+
+    purchaseForm.reset();
+
+    purchaseTypeInput.value = lot.purchaseType || "unit";
+
+    updatePurchaseFields();
+
+    productNameInput.value = lot.productName || "";
+
+    purchaseQuantityInput.value =
+        lot.enteredQuantity ?? lot.initialQuantity ?? "";
+
+    if (lot.purchaseType === "pack") {
+        unitsPerPackInput.value = lot.unitsPerPackage || "";
+    }
+
+    if (lot.purchaseType === "weight") {
+        purchaseUnitInput.value = lot.enteredUnit || "kg";
+    }
+
+    totalPurchaseCostInput.value =
+        ((Number(lot.totalCostCents) || 0) / 100).toFixed(2);
+
+    supplierInput.value = lot.supplier || "";
+    purchaseDateInput.value = lot.purchaseDate || getToday();
+    lotLabelInput.value = lot.lotLabel || "";
+    purchaseNotesInput.value = lot.notes || "";
+
+    savePurchaseButton.textContent = "Salva modifiche";
+    cancelEditButton.hidden = false;
+
+    showMessage(
+        purchaseFormMessage,
+        `Stai modificando l'acquisto: ${lot.productName}.`,
+        "success"
+    );
+
+    purchaseForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+function exitEditMode() {
+
+    editingLotId = null;
+
+    purchaseForm.reset();
+
+    purchaseDateInput.value = getToday();
+
+    updatePurchaseFields();
+
+    savePurchaseButton.textContent = "Registra acquisto";
+
+    cancelEditButton.hidden = true;
+
+    showMessage(
+        purchaseFormMessage,
+        "Modifica annullata."
+    );
+
+}
+
+/* =====================================
+   CONTROLLO UTILIZZO DEL LOTTO
+===================================== */
+
+function isLotUnused(lot) {
+
+    const initial = Number(lot.initialQuantity) || 0;
+
+    const remaining = Number(
+        lot.remainingQuantity ?? lot.initialQuantity
+    );
+
+    const allocated = Number(lot.allocatedQuantity) || 0;
+    const consumed = Number(lot.consumedQuantity) || 0;
+
+    return (
+        Math.abs(initial - remaining) < 0.000001 &&
+        allocated === 0 &&
+        consumed === 0
+    );
+
 }
 
 /* =====================================
@@ -233,6 +357,8 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     currentAdmin = user;
+
+    createCancelButton();
 
     await loadWarehouse();
 
@@ -377,6 +503,7 @@ function renderWarehouse() {
             `Prezzo totale pagato: ${formatEuro(lot.totalCostCents)}`;
 
         const unitCost = document.createElement("p");
+
         const calculatedUnitCost =
             lot.initialQuantity > 0
                 ? (lot.totalCostCents / 100) / lot.initialQuantity
@@ -406,6 +533,70 @@ function renderWarehouse() {
 
         }
 
+        /* PULSANTI AZIONE */
+
+        const actions = document.createElement("div");
+
+        actions.style.display = "flex";
+        actions.style.gap = "10px";
+        actions.style.flexWrap = "wrap";
+        actions.style.marginTop = "15px";
+
+        const editButton = document.createElement("button");
+
+        editButton.type = "button";
+        editButton.textContent = "✏️ Modifica";
+        editButton.style.padding = "10px 16px";
+        editButton.style.borderRadius = "8px";
+        editButton.style.cursor = "pointer";
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.textContent = "🗑️ Elimina";
+        deleteButton.style.padding = "10px 16px";
+        deleteButton.style.borderRadius = "8px";
+        deleteButton.style.cursor = "pointer";
+
+        const unused = isLotUnused(lot);
+
+        if (!unused) {
+
+            editButton.disabled = true;
+            deleteButton.disabled = true;
+
+            editButton.title =
+                "Questo lotto risulta già utilizzato o movimentato.";
+
+            deleteButton.title =
+                "Non puoi eliminare un lotto già utilizzato o movimentato.";
+
+        }
+
+        editButton.addEventListener("click", () => {
+
+            if (!isLotUnused(lot)) {
+                alert(
+                    "Non puoi modificare questo acquisto perché il lotto risulta già utilizzato o movimentato."
+                );
+                return;
+            }
+
+            enterEditMode(lot);
+
+        });
+
+        deleteButton.addEventListener("click", async () => {
+
+            await deletePurchaseLot(lot);
+
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        card.appendChild(actions);
+
         purchaseContent.appendChild(card);
 
     });
@@ -413,7 +604,7 @@ function renderWarehouse() {
 }
 
 /* =====================================
-   REGISTRAZIONE ACQUISTO
+   MODIFICA / REGISTRAZIONE ACQUISTO
 ===================================== */
 
 purchaseForm.addEventListener("submit", async (event) => {
@@ -480,14 +671,39 @@ purchaseForm.addEventListener("submit", async (event) => {
 
     }
 
+    const isEditing = Boolean(editingLotId);
+
+    const existingLot = isEditing
+        ? currentLots.find(lot => lot.id === editingLotId)
+        : null;
+
+    if (isEditing && (!existingLot || !isLotUnused(existingLot))) {
+
+        showMessage(
+            purchaseFormMessage,
+            "Questo lotto non può essere modificato perché risulta già utilizzato o movimentato.",
+            "error"
+        );
+
+        exitEditMode();
+        return;
+
+    }
+
     savePurchaseButton.disabled = true;
-    savePurchaseButton.textContent = "Registrazione in corso...";
+    savePurchaseButton.textContent = isEditing
+        ? "Salvataggio modifiche..."
+        : "Registrazione in corso...";
+
+    cancelEditButton.disabled = true;
 
     try {
 
         const batch = writeBatch(db);
 
-        const lotRef = doc(collection(db, "inventoryLots"));
+        const lotRef = isEditing
+            ? doc(db, "inventoryLots", editingLotId)
+            : doc(collection(db, "inventoryLots"));
 
         const auditRef = doc(collection(db, "inventoryAudit"));
 
@@ -517,58 +733,177 @@ purchaseForm.addEventListener("submit", async (event) => {
 
             deleted: false,
 
-            createdAt: serverTimestamp(),
-            createdBy: currentAdmin.uid,
             updatedAt: serverTimestamp()
         };
 
-        batch.set(lotRef, lotData);
+        if (isEditing) {
 
-        batch.set(auditRef, {
-            action: "CREATE_PURCHASE_LOT",
-            lotId: lotRef.id,
-            productName,
-            totalCostCents,
-            initialQuantity: quantityData.initialQuantity,
-            baseUnit: quantityData.baseUnit,
-            performedBy: currentAdmin.uid,
-            createdAt: serverTimestamp()
-        });
+            batch.set(lotRef, lotData, { merge: true });
+
+            batch.set(auditRef, {
+                action: "UPDATE_PURCHASE_LOT",
+                lotId: editingLotId,
+
+                previousData: {
+                    productName: existingLot.productName || null,
+                    initialQuantity: existingLot.initialQuantity ?? null,
+                    totalCostCents: existingLot.totalCostCents ?? null,
+                    purchaseDate: existingLot.purchaseDate || null,
+                    supplier: existingLot.supplier || null,
+                    lotLabel: existingLot.lotLabel || null
+                },
+
+                newData: {
+                    productName,
+                    initialQuantity: quantityData.initialQuantity,
+                    totalCostCents,
+                    purchaseDate: purchaseDateInput.value,
+                    supplier: supplierInput.value.trim() || null,
+                    lotLabel: lotLabelInput.value.trim() || null
+                },
+
+                performedBy: currentAdmin.uid,
+                createdAt: serverTimestamp()
+            });
+
+        } else {
+
+            batch.set(lotRef, {
+                ...lotData,
+                createdAt: serverTimestamp(),
+                createdBy: currentAdmin.uid
+            });
+
+            batch.set(auditRef, {
+                action: "CREATE_PURCHASE_LOT",
+                lotId: lotRef.id,
+                productName,
+                totalCostCents,
+                initialQuantity: quantityData.initialQuantity,
+                baseUnit: quantityData.baseUnit,
+                performedBy: currentAdmin.uid,
+                createdAt: serverTimestamp()
+            });
+
+        }
 
         await batch.commit();
 
-        purchaseForm.reset();
-
-        purchaseDateInput.value = getToday();
-
-        updatePurchaseFields();
+        exitEditMode();
 
         await loadWarehouse();
 
         showMessage(
             purchaseFormMessage,
-            "Acquisto registrato correttamente!",
+            isEditing
+                ? "Acquisto modificato correttamente!"
+                : "Acquisto registrato correttamente!",
             "success"
         );
 
     } catch (error) {
 
-        console.error("Errore registrazione acquisto:", error);
+        console.error("Errore salvataggio acquisto:", error);
 
         showMessage(
             purchaseFormMessage,
-            "Non è stato possibile registrare l'acquisto. Riprova.",
+            "Non è stato possibile salvare l'acquisto. Riprova.",
             "error"
         );
 
     } finally {
 
         savePurchaseButton.disabled = false;
-        savePurchaseButton.textContent = "Registra acquisto";
+        savePurchaseButton.textContent = editingLotId
+            ? "Salva modifiche"
+            : "Registra acquisto";
+
+        cancelEditButton.disabled = false;
 
     }
 
 });
+
+/* =====================================
+   ELIMINAZIONE ACQUISTO
+===================================== */
+
+async function deletePurchaseLot(lot) {
+
+    if (!currentAdmin) {
+        alert("Autenticazione non valida.");
+        return;
+    }
+
+    if (!isLotUnused(lot)) {
+
+        alert(
+            "Non puoi eliminare questo acquisto perché il lotto risulta già utilizzato o movimentato."
+        );
+
+        return;
+
+    }
+
+    const confirmed = confirm(
+        `Vuoi davvero eliminare l'acquisto di "${lot.productName}"?\n\nL'acquisto scomparirà dal magazzino, ma l'operazione resterà registrata nello storico.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const batch = writeBatch(db);
+
+        const lotRef = doc(db, "inventoryLots", lot.id);
+
+        const auditRef = doc(collection(db, "inventoryAudit"));
+
+        batch.update(lotRef, {
+            deleted: true,
+            deletedAt: serverTimestamp(),
+            deletedBy: currentAdmin.uid,
+            updatedAt: serverTimestamp()
+        });
+
+        batch.set(auditRef, {
+            action: "DELETE_PURCHASE_LOT",
+            lotId: lot.id,
+            productName: lot.productName || null,
+            totalCostCents: lot.totalCostCents || 0,
+            initialQuantity: lot.initialQuantity || 0,
+            baseUnit: lot.baseUnit || null,
+            performedBy: currentAdmin.uid,
+            createdAt: serverTimestamp()
+        });
+
+        await batch.commit();
+
+        if (editingLotId === lot.id) {
+            exitEditMode();
+        }
+
+        await loadWarehouse();
+
+        showMessage(
+            purchaseMessage,
+            "Acquisto eliminato correttamente.",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error("Errore eliminazione acquisto:", error);
+
+        showMessage(
+            purchaseMessage,
+            "Non è stato possibile eliminare l'acquisto.",
+            "error"
+        );
+
+    }
+
+}
 
 /* =====================================
    INIZIALIZZAZIONE
