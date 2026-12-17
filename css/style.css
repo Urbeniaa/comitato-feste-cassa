@@ -4,6 +4,7 @@
   --primary: #7041c5;
   --primary-dark: #5930a8;
   --primary-light: #eee7fb;
+  --primary-hover: #5930a8;
   --secondary: #ff922e;
   --secondary-dark: #ed7918;
 
@@ -45,6 +46,7 @@
   --primary: #a77be9;
   --primary-dark: #8d5ed5;
   --primary-light: #38294f;
+  --primary-hover: #8d5ed5;
   --secondary: #ffa34d;
   --secondary-dark: #ed8729;
 
@@ -83,9 +85,7 @@ body {
   font-family: Inter, "Segoe UI", Arial, Helvetica, sans-serif;
   background: var(--background);
   color: var(--text);
-  transition:
-    background 0.25s ease,
-    color 0.25s ease;
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
 /* INTESTAZIONE */
@@ -132,6 +132,48 @@ body {
   margin-top: 4px;
   color: var(--muted);
   font-size: 12px;
+}
+
+/* CONTROLLI INTESTAZIONE */
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* PULSANTE TEMA CHIARO/SCURO */
+
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-secondary);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 21px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.theme-toggle:active {
+  transform: scale(0.94);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
 }
 
 /* PULSANTI */
@@ -335,6 +377,16 @@ textarea,
 @media (max-width: 650px) {
   .topbar {
     padding: 14px 5%;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
   }
 
   .brand h1 {
