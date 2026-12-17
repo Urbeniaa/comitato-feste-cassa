@@ -48,34 +48,175 @@
 
         </section>
 
+        <!-- REGISTRAZIONE ACQUISTI -->
+
         <section class="purchase-section">
-            <h2>Magazzino</h2>
+
+            <h2>Registra un nuovo acquisto</h2>
 
             <p>
-                Qui troverai tutti i prodotti acquistati,
-                suddivisi per lotto e con le rispettive quantità disponibili.
+                Ogni registrazione creerà un lotto distinto,
+                conservando il prezzo realmente pagato.
+            </p>
+
+            <form id="purchaseForm">
+
+                <div class="form-group">
+                    <label for="productName">Nome prodotto</label>
+                    <input
+                        type="text"
+                        id="productName"
+                        placeholder="Es. Coca-Cola"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="purchaseType">Tipo di acquisto</label>
+                    <select id="purchaseType" required>
+                        <option value="unit">Prodotti singoli</option>
+                        <option value="pack">Confezione con più pezzi</option>
+                        <option value="weight">Prodotto a peso</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchaseQuantity">Quantità acquistata</label>
+                    <input
+                        type="number"
+                        id="purchaseQuantity"
+                        min="0.001"
+                        step="0.001"
+                        placeholder="Es. 12"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="purchaseUnit">Unità di misura</label>
+                    <select id="purchaseUnit" required>
+                        <option value="pezzi">Pezzi</option>
+                        <option value="kg">Chilogrammi (kg)</option>
+                        <option value="g">Grammi (g)</option>
+                        <option value="litri">Litri</option>
+                        <option value="ml">Millilitri (ml)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="unitsPerPackGroup" hidden>
+                    <label for="unitsPerPack">
+                        Numero di pezzi per confezione
+                    </label>
+                    <input
+                        type="number"
+                        id="unitsPerPack"
+                        min="1"
+                        step="1"
+                        placeholder="Es. 12"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="totalPurchaseCost">
+                        Prezzo totale effettivamente pagato (€)
+                    </label>
+                    <input
+                        type="number"
+                        id="totalPurchaseCost"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Es. 6.60"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="supplier">
+                        Fornitore (facoltativo)
+                    </label>
+                    <input
+                        type="text"
+                        id="supplier"
+                        placeholder="Nome del negozio o fornitore"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="purchaseDate">Data di acquisto</label>
+                    <input
+                        type="date"
+                        id="purchaseDate"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="lotLabel">
+                        Identificativo del lotto (facoltativo)
+                    </label>
+                    <input
+                        type="text"
+                        id="lotLabel"
+                        placeholder="Es. Primo acquisto, promozione..."
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="purchaseNotes">
+                        Note (facoltative)
+                    </label>
+                    <textarea
+                        id="purchaseNotes"
+                        rows="3"
+                        placeholder="Informazioni aggiuntive"
+                    ></textarea>
+                </div>
+
+                <button type="submit" id="savePurchaseButton">
+                    Registra acquisto
+                </button>
+
+            </form>
+
+            <div id="purchaseFormMessage"></div>
+
+        </section>
+
+        <!-- MAGAZZINO -->
+
+        <section class="purchase-section">
+
+            <h2>Magazzino generale</h2>
+
+            <p>
+                Qui compariranno tutti i lotti registrati,
+                le quantità disponibili e i relativi costi.
             </p>
 
             <div id="purchaseMessage"></div>
 
             <div id="purchaseContent">
-                Il magazzino è pronto per essere configurato.
+                Caricamento magazzino...
             </div>
+
         </section>
 
+        <!-- ASSEGNAZIONE ALLE SAGRE -->
+
         <section class="purchase-section">
+
             <h2>Assegnazione alle sagre</h2>
 
             <p>
-                Da questa sezione potrai scegliere un lotto,
-                indicare la quantità da utilizzare e assegnarla
-                alla sagra desiderata.
+                Potrai scegliere un lotto, indicare la quantità
+                da utilizzare e assegnarla alla sagra desiderata.
             </p>
 
             <div id="lotAllocationContent">
                 La gestione delle assegnazioni verrà configurata
                 nel prossimo passaggio.
             </div>
+
         </section>
 
     </main>
