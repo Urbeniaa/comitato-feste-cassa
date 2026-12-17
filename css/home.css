@@ -1,261 +1,256 @@
 
 /* =========================================
-   GRUPPO FESTE - PAGINA INIZIALE
+   GRUPPO FESTE - HOME PAGE
    Identità viola / arancione
+   Stili limitati alla pagina iniziale
 ========================================= */
 
-body:not(.cash-page) {
+body.home-page {
     background:
-        radial-gradient(ellipse at 8% 0%, rgba(123, 31, 162, .07), transparent 34%),
-        radial-gradient(ellipse at 95% 15%, rgba(255, 140, 26, .07), transparent 30%),
+        radial-gradient(ellipse at 8% 0%, rgba(123,31,162,.07), transparent 34%),
+        radial-gradient(ellipse at 95% 15%, rgba(255,140,26,.07), transparent 30%),
         var(--background);
 }
 
-body:not(.cash-page) .topbar {
-    max-width: 1500px;
+body.home-page .topbar {
+    width: min(100% - 56px, 1500px);
     margin: 0 auto;
-    padding: 22px 28px;
+    padding: 22px 0;
 }
 
-body:not(.cash-page) .container {
-    max-width: 1500px;
-    padding: 22px 28px 0;
+body.home-page .container {
+    width: min(100% - 56px, 1500px);
+    padding-top: 22px;
 }
 
-body:not(.cash-page) .welcome {
+body.home-page .welcome {
     padding: 35px 0 24px;
 }
 
-body:not(.cash-page) .welcome h2 {
+body.home-page .welcome h2 {
     font-size: clamp(29px, 4vw, 39px);
     letter-spacing: -1.2px;
 }
 
-body:not(.cash-page) .welcome p {
+body.home-page .welcome p {
     max-width: 650px;
     font-size: 14px;
 }
 
-body:not(.cash-page) .actions {
+body.home-page .actions {
     border-radius: 20px;
     padding: 25px 28px;
     box-shadow: var(--shadow);
 }
 
-body:not(.cash-page) .actions h3 {
+body.home-page .actions h3 {
     font-size: 17px;
 }
 
-body:not(.cash-page) .actions p {
+body.home-page .actions p {
     font-size: 12px;
 }
 
-body:not(.cash-page) #newEventButton {
+body.home-page #newEventButton {
     background: var(--orange-gradient);
-    box-shadow: 0 6px 16px rgba(245, 124, 0, .20);
+    box-shadow: 0 6px 16px rgba(245,124,0,.20);
 }
 
-body:not(.cash-page) #newEventButton:hover {
+body.home-page #newEventButton:hover {
     filter: brightness(1.06);
     transform: translateY(-2px);
 }
 
-body:not(.cash-page) .events-list {
+body.home-page .events-list {
     grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
     align-items: stretch;
     gap: 20px;
 }
 
-body:not(.cash-page) .event-card {
+body.home-page .event-card {
     min-width: 0;
     padding: 25px;
     border-radius: 20px;
     border-top: 4px solid var(--orange-main);
 }
 
-body:not(.cash-page) .event-card h3 {
+body.home-page .event-card h3 {
     font-size: 18px;
     overflow-wrap: anywhere;
 }
 
-body:not(.cash-page) .event-meta {
-    color: var(--muted) !important;
-    font-size: 12px !important;
+body.home-page .event-meta {
+    color: var(--muted);
+    font-size: 12px;
 }
 
-body:not(.cash-page) .event-status {
-    background: var(--orange-bg) !important;
-    color: var(--orange-text) !important;
-    border: 1px solid rgba(255, 140, 26, .16);
+body.home-page .event-status {
+    background: var(--orange-bg);
+    color: var(--orange-text);
+    border: 1px solid rgba(255,140,26,.16);
 }
 
-body:not(.cash-page) .empty-state {
+body.home-page .empty-state {
     grid-column: 1 / -1;
     padding: 65px 25px;
     border-radius: 22px;
 }
 
-body:not(.cash-page) .empty-icon {
+body.home-page .empty-icon {
     font-size: 42px;
 }
 
-body:not(.cash-page) footer {
+body.home-page footer {
     max-width: 1500px;
     margin: 55px auto 0;
 }
 
-/* MODALI: ACCESSO E NUOVA SAGRA */
+/* MODALI */
 
-.modal-overlay {
-    background: rgba(25, 12, 43, .66) !important;
+body.home-page .modal-overlay {
+    background: rgba(25,12,43,.66);
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
-    padding: 20px !important;
+    padding: 20px;
 }
 
-.modal-box {
-    width: 100% !important;
-    max-width: 470px !important;
-    padding: 32px !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 23px !important;
-    background: var(--surface) !important;
-    color: var(--text) !important;
-    box-shadow: 0 25px 80px rgba(30, 12, 60, .25) !important;
+body.home-page .modal-box {
+    width: 100%;
+    max-width: 470px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 23px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 25px 80px rgba(30,12,60,.25);
 }
 
-.modal-box h2 {
-    color: var(--text) !important;
+body.home-page .modal-box h2 {
+    color: var(--text);
     font-size: 23px;
     font-weight: 800;
     letter-spacing: -.5px;
 }
 
-.modal-box p {
-    color: var(--muted) !important;
-    font-size: 13px !important;
-    line-height: 1.7 !important;
+body.home-page .modal-box p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
 }
 
-.modal-box label {
-    color: var(--text) !important;
-    font-size: 12px !important;
+body.home-page .modal-box label {
+    color: var(--text);
+    font-size: 12px;
     font-weight: 700;
 }
 
-.modal-box input {
-    width: 100% !important;
+body.home-page .modal-box input {
+    width: 100%;
     min-height: 47px;
-    padding: 12px 14px !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 12px !important;
-    background: var(--surface-secondary) !important;
-    color: var(--text) !important;
-    font-size: 13px !important;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-secondary);
+    color: var(--text);
+    font-size: 13px;
 }
 
-.modal-box input:focus {
-    border-color: var(--primary) !important;
-    outline: 3px solid rgba(123, 31, 162, .10);
+body.home-page .modal-box input:focus {
+    border-color: var(--primary);
+    outline: 3px solid rgba(123,31,162,.10);
 }
 
-.modal-actions {
-    gap: 12px !important;
+body.home-page .modal-actions {
+    gap: 12px;
 }
 
-.modal-actions button {
+body.home-page .modal-actions button {
     min-height: 45px;
-    border-radius: 12px !important;
+    border-radius: 12px;
     font-size: 12px;
     font-weight: 700;
     transition: transform .2s ease, filter .2s ease;
 }
 
-.modal-actions button:hover {
+body.home-page .modal-actions button:hover {
     transform: translateY(-2px);
     filter: brightness(1.06);
 }
 
-.modal-primary {
-    background: var(--orange-gradient) !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 5px 14px rgba(245, 124, 0, .18);
+body.home-page .modal-primary {
+    background: var(--orange-gradient);
+    color: #FFFFFF;
+    box-shadow: 0 5px 14px rgba(245,124,0,.18);
 }
 
-.modal-secondary {
-    background: var(--purple-gradient) !important;
-    color: #FFFFFF !important;
+body.home-page .modal-secondary {
+    background: var(--purple-gradient);
+    color: #FFFFFF;
 }
 
-.modal-error {
-    color: var(--danger) !important;
-    font-size: 12px !important;
+body.home-page .modal-error {
+    color: var(--danger);
+    font-size: 12px;
 }
 
 /* TEMA SCURO */
 
-:root[data-theme="dark"] body:not(.cash-page) {
+:root[data-theme="dark"] body.home-page {
     background:
-        radial-gradient(ellipse at 8% 0%, rgba(123, 31, 162, .14), transparent 34%),
-        radial-gradient(ellipse at 95% 15%, rgba(255, 140, 26, .08), transparent 30%),
+        radial-gradient(ellipse at 8% 0%, rgba(123,31,162,.14), transparent 34%),
+        radial-gradient(ellipse at 95% 15%, rgba(255,140,26,.08), transparent 30%),
         var(--background);
 }
 
-:root[data-theme="dark"] .modal-overlay {
-    background: rgba(5, 3, 12, .78) !important;
-}
-
-:root[data-theme="dark"] .modal-box {
-    border-color: var(--border) !important;
-}
-
-:root[data-theme="dark"] .modal-box input {
-    background: var(--surface-secondary) !important;
+:root[data-theme="dark"] body.home-page .modal-overlay {
+    background: rgba(5,3,12,.78);
 }
 
 /* RESPONSIVE */
 
 @media (max-width: 700px) {
-    body:not(.cash-page) .topbar {
-        padding: 15px 16px;
+    body.home-page .topbar {
+        width: calc(100% - 32px);
+        padding: 15px 0;
     }
 
-    body:not(.cash-page) .container {
-        padding: 12px 16px 0;
+    body.home-page .container {
+        width: calc(100% - 32px);
+        padding-top: 12px;
     }
 
-    body:not(.cash-page) .welcome {
+    body.home-page .welcome {
         padding: 25px 0 18px;
     }
 
-    body:not(.cash-page) .actions {
+    body.home-page .actions {
         padding: 20px;
     }
 
-    body:not(.cash-page) .events-list {
+    body.home-page .events-list {
         grid-template-columns: 1fr;
     }
 
-    .modal-box {
-        padding: 25px 21px !important;
+    body.home-page .modal-box {
+        padding: 25px 21px;
     }
 }
 
 @media (max-width: 420px) {
-    body:not(.cash-page) .brand {
+    body.home-page .brand {
         gap: 9px;
     }
 
-    body:not(.cash-page) .admin-button {
+    body.home-page .admin-button {
         padding: 9px 10px;
         font-size: 10px;
     }
 
-    .modal-actions {
+    body.home-page .modal-actions {
         flex-direction: column-reverse;
     }
 
-    .modal-actions button {
+    body.home-page .modal-actions button {
         width: 100%;
     }
 }
