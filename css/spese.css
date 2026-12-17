@@ -1,40 +1,46 @@
 
 /* =====================================
    GESTIONE SPESE E SERVIZI
+   IDENTITÀ VIOLA / ARANCIONE
 ===================================== */
 
 .expenses-container {
     padding-top: 35px;
     padding-bottom: 60px;
+    color: var(--text);
 }
 
 .expenses-container .welcome {
     margin-bottom: 30px;
 }
 
-/* PANNELLI */
+/* =====================================
+   PANNELLI
+===================================== */
 
 .expense-panel,
 .expense-form {
-    background: #172235;
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     padding: 25px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    box-shadow: var(--shadow);
 }
 
 .expense-panel {
     max-width: 650px;
 }
 
-/* CAMPI */
+/* =====================================
+   MODULO SPESE
+===================================== */
 
 .expense-form {
     margin-top: 20px;
 }
 
 .expense-form h3 {
-    color: #ffffff;
+    color: var(--text);
     font-size: 21px;
     margin-bottom: 24px;
 }
@@ -45,26 +51,42 @@
     gap: 20px;
 }
 
+.expense-form .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.expense-form .form-field label,
+.expense-panel .form-field label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.expense-form .form-field input,
 .expense-form .form-field select,
 .expense-form .form-field textarea,
 .expense-panel .form-field select {
     width: 100%;
     box-sizing: border-box;
-    background: #0c1220;
-    border: 1px solid #34445c;
-    border-radius: 10px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 11px;
     padding: 13px 14px;
-    color: #ffffff;
+    color: var(--text);
     font-size: 15px;
     font-family: inherit;
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+.expense-form .form-field input:focus,
 .expense-form .form-field select:focus,
 .expense-form .form-field textarea:focus,
 .expense-panel .form-field select:focus {
-    border-color: #20a879;
-    box-shadow: 0 0 0 3px rgba(32,168,121,0.12);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(112, 65, 197, 0.12);
 }
 
 .expense-form .form-field textarea {
@@ -74,31 +96,41 @@
 
 .expense-form .form-field select option,
 .expense-panel .form-field select option {
-    background: #172235;
-    color: #ffffff;
+    background: var(--surface);
+    color: var(--text);
 }
 
+.expense-form .form-field input::placeholder,
 .expense-form .form-field textarea::placeholder {
-    color: #718097;
+    color: var(--muted);
 }
 
-/* MESSAGGI */
+.expense-form .form-full {
+    grid-column: 1 / -1;
+}
+
+/* =====================================
+   MESSAGGI
+===================================== */
 
 .expense-message {
-    color: #aab6c8;
+    color: var(--muted);
     font-size: 13px;
     margin-top: 12px;
+    line-height: 1.5;
 }
 
 .expense-message.error {
-    color: #ff7777;
+    color: var(--danger);
 }
 
 .expense-message.success {
-    color: #35d49c;
+    color: var(--success);
 }
 
-/* ELENCO SPESE */
+/* =====================================
+   ELENCO SPESE
+===================================== */
 
 .expenses-list {
     display: flex;
@@ -108,14 +140,21 @@
 }
 
 .expense-item {
-    background: #172235;
-    border: 1px solid rgba(255,255,255,0.07);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 15px;
     padding: 20px;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 20px;
+    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.04);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.expense-item:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow);
 }
 
 .expense-item-info {
@@ -124,26 +163,32 @@
 }
 
 .expense-item-info h3 {
-    color: #ffffff;
+    color: var(--text);
     font-size: 17px;
     margin-bottom: 8px;
     overflow-wrap: anywhere;
 }
 
 .expense-item-info p {
-    color: #aab6c8;
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.6;
     margin-top: 4px;
     overflow-wrap: anywhere;
 }
 
+/* IMPORTO */
+
 .expense-item-amount {
-    color: #ffae42;
-    font-size: 21px;
-    font-weight: 750;
+    color: var(--secondary-dark);
+    font-size: 22px;
+    font-weight: 800;
     white-space: nowrap;
 }
+
+/* =====================================
+   AZIONI SPESE
+===================================== */
 
 .expense-item-actions {
     display: flex;
@@ -154,49 +199,69 @@
 
 .expense-action-button {
     border: none;
-    border-radius: 8px;
-    padding: 9px 13px;
+    border-radius: 9px;
+    padding: 10px 14px;
+    font-family: inherit;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .expense-edit-button {
-    background: #34445c;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.expense-edit-button:hover {
+    background: var(--primary);
     color: #ffffff;
 }
 
 .expense-delete-button {
-    background: rgba(220,65,65,0.15);
-    color: #ff8585;
+    background: rgba(220, 65, 65, 0.12);
+    color: var(--danger);
 }
 
-.expense-action-button:hover {
-    filter: brightness(1.2);
+.expense-delete-button:hover {
+    background: var(--danger);
+    color: #ffffff;
 }
+
+.expense-action-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   STATO VUOTO
+===================================== */
 
 .expense-empty {
-    background: #172235;
-    border: 1px dashed #34445c;
+    background: var(--surface);
+    border: 1px dashed var(--border);
     border-radius: 14px;
-    padding: 25px;
-    color: #aab6c8;
+    padding: 28px;
+    color: var(--muted);
     text-align: center;
     line-height: 1.6;
 }
 
-/* STATO CARICAMENTO */
+/* =====================================
+   STATO CARICAMENTO
+===================================== */
 
 .expenses-loading {
-    color: #aab6c8;
+    color: var(--muted);
     text-align: center;
     padding: 25px;
 }
 
-/* RESPONSIVE */
+/* =====================================
+   RESPONSIVE
+===================================== */
 
 @media (max-width: 700px) {
-
     .expenses-container {
         padding-top: 22px;
     }
