@@ -12,9 +12,7 @@ import {
 // CONFIGURAZIONE
 // =====================================
 
-const eventId = new URLSearchParams(
-  window.location.search
-).get("id");
+const eventId = new URLSearchParams(window.location.search).get("id");
 
 const cashEventName = document.getElementById("cashEventName");
 const cashEventStatus = document.getElementById("cashEventStatus");
@@ -33,7 +31,6 @@ const cashPaymentButton = document.getElementById("cashPaymentButton");
 const cardPaymentButton = document.getElementById("cardPaymentButton");
 const cashMessage = document.getElementById("cashMessage");
 
-let currentEvent = null;
 let products = [];
 let cart = [];
 let searchText = "";
@@ -47,6 +44,10 @@ function formatEuro(value) {
     style: "currency",
     currency: "EUR"
   }).format(Number(value) || 0);
+}
+
+function showCashMessage(message) {
+  cashMessage.textContent = message;
 }
 
 function showError(message) {
@@ -67,48 +68,6 @@ function showError(message) {
   cardPaymentButton.disabled = true;
 }
 
-function showCashMessage(message) {
-  cashMessage.textContent = message;
-}
-
-// =====================================
-// ORDINE DELLE CATEGORIE
-// =====================================
-
-function normalizeCategoryName(name) {
-  return String(name || "")
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
-function getCategoryPriority(name) {
-  const normalized = normalizeCategoryName(name);
-
-  if (normalized === "cibo") return 0;
-
-  if (
-    normalized === "bibite" ||
-    normalized === "bevande"
-  ) {
-    return 1;
-  }
-
-  return 2;
-}
-
-function compareCategories(a, b) {
-  const priorityA = getCategoryPriority(a.name);
-  const priorityB = getCategoryPriority(b.name);
-
-  if (priorityA !== priorityB) {
-    return priorityA - priorityB;
-  }
-
-  return a.name.localeCompare(b.name, "it");
-}
-
 // =====================================
 // NAVIGAZIONE
 // =====================================
@@ -118,7 +77,7 @@ backHomeButton.addEventListener("click", () => {
 });
 
 // =====================================
-// CARICAMENTO SAGRA PUBBLICA
+// CARICAMENTO SAGRA
 // =====================================
 
 async function loadEvent() {
@@ -130,19 +89,17 @@ async function loadEvent() {
   const eventSnapshot = await getDoc(eventRef);
 
   if (!eventSnapshot.exists()) {
-    throw new Error(
-      "La sagra selezionata non esiste oppure non è disponibile."
-    );
+    throw new Error("La sagra selezionata non esiste.");
   }
 
-  currentEvent = eventSnapshot.data();
+  const currentEvent = eventSnapshot.data();
+
+  cashEventName.textContent =
+    currentEvent.name || "Sagra senza nome";
 
   const isOpen =
     currentEvent.status === "open" ||
     currentEvent.status === "attiva";
-
-  cashEventName.textContent =
-    currentEvent.name || "Sagra senza nome";
 
   cashEventStatus.textContent = isOpen
     ? "Evento aperto"
@@ -156,7 +113,7 @@ async function loadEvent() {
 }
 
 // =====================================
-// CARICAMENTO PRODOTTI PUBBLICI
+// CARICAMENTO PRODOTTI
 // =====================================
 
 async function loadProducts() {
@@ -180,7 +137,7 @@ async function loadProducts() {
 
     if (!Number.isFinite(price) || price < 0) {
       console.warn(
-        "Prodotto con prezzo non valido:",
+        "Prezzo non valido per il prodotto:",
         productDocument.id
       );
       return;
@@ -190,7 +147,7 @@ async function loadProducts() {
       id: productDocument.id,
       name: data.name || "Prodotto senza nome",
       categoryId: data.categoryId || "",
-      categoryName: String(data.categoryName || "").trim(),
+      categoryName: data.categoryName || "",
       price,
       imageUrl: data.imageUrl || ""
     });
@@ -204,8 +161,23 @@ async function loadProducts() {
 }
 
 // =====================================
-// ORGANIZZAZIONE PER CATEGORIA
+// ORDINE DELLE CATEGORIE
 // =====================================
+
+function getCategoryPriority(name) {
+  const normalized = name.trim().toLowerCase();
+
+  if (normalized === "cibo") return 0;
+
+  if (
+    normalized === "bibite" ||
+    normalized === "bevande"
+  ) {
+    return 1;
+  }
+
+  return 2;
+}
 
 function getGroupedProducts() {
   const groups = new Map();
@@ -213,7 +185,7 @@ function getGroupedProducts() {
   products.forEach(product => {
     if (
       !product.categoryId ||
-      !product.categoryName
+      !product.categoryName.trim()
     ) {
       return;
     }
@@ -234,7 +206,17 @@ function getGroupedProducts() {
     groups.get(product.categoryId).products.push(product);
   });
 
-  return [...groups.values()].sort(compareCategories);
+  return [...groups.values()].sort((a, b) => {
+    const priorityDifference =
+      getCategoryPriority(a.name) -
+      getCategoryPriority(b.name);
+
+    if (priorityDifference !== 0) {
+      return priorityDifference;
+    }
+
+    return a.name.localeCompare(b.name, "it");
+  });
 }
 
 // =====================================
@@ -247,63 +229,79 @@ productSearch.addEventListener("input", () => {
 });
 
 // =====================================
-// IMMAGINI DEI PRODOTTI
+// CREAZIONE SCHEDA PRODOTTO
 // =====================================
 
-function createProductImage(product) {
-  const frame = document.createElement("div");
-  frame.className = "product-image-frame";
+function createProductCard(product) {
+  const button = document.createElement("button");
 
-  const placeholder = document.createElement("div");
-  placeholder.className = "product-image-placeholder";
-  placeholder.textContent = "Immagine non disponibile";
+  button.type = "button";
+  button.className = "product-card";
+  button.setAttribute(
+    "aria-label",
+    `Aggiungi ${product.name}, ${formatEuro(product.price)}`
+  );
 
-  frame.appendChild(placeholder);
+  const imageFrame = document.createElement("div");
+  imageFrame.className = "product-image-frame";
 
-  if (!product.imageUrl) {
-    return frame;
-  }
-
-  try {
-    const imageURL = new URL(
-      product.imageUrl,
-      window.location.href
-    );
-
-    if (
-      imageURL.protocol !== "https:" &&
-      imageURL.protocol !== "http:"
-    ) {
-      return frame;
-    }
-
+  if (product.imageUrl) {
     const image = document.createElement("img");
 
     image.className = "product-image";
+    image.src = product.imageUrl;
     image.alt = product.name;
     image.loading = "lazy";
-    image.decoding = "async";
-    image.src = imageURL.href;
 
-    image.addEventListener("load", () => {
-      placeholder.remove();
-    });
-
-    image.addEventListener("error", () => {
+    image.onerror = () => {
       image.remove();
-      placeholder.textContent = "Immagine non disponibile";
-    });
 
-    frame.appendChild(image);
+      const fallback = document.createElement("div");
+      fallback.className = "product-image-placeholder";
+      fallback.textContent = "Immagine non disponibile";
 
-  } catch (error) {
-    console.warn(
-      "Indirizzo immagine non valido:",
-      product.name
-    );
+      imageFrame.appendChild(fallback);
+    };
+
+    imageFrame.appendChild(image);
+  } else {
+    const fallback = document.createElement("div");
+
+    fallback.className = "product-image-placeholder";
+    fallback.textContent = "Immagine non disponibile";
+
+    imageFrame.appendChild(fallback);
   }
 
-  return frame;
+  const content = document.createElement("div");
+  content.className = "product-card-content";
+
+  const name = document.createElement("strong");
+  name.className = "product-name";
+  name.textContent = product.name;
+
+  const footer = document.createElement("div");
+  footer.className = "product-card-footer";
+
+  const price = document.createElement("span");
+  price.className = "product-price";
+  price.textContent = formatEuro(product.price);
+
+  const addIcon = document.createElement("span");
+  addIcon.className = "product-add-icon";
+  addIcon.textContent = "+";
+  addIcon.setAttribute("aria-hidden", "true");
+
+  footer.append(price, addIcon);
+  content.append(name, footer);
+
+  button.append(imageFrame, content);
+
+  button.addEventListener("click", () => {
+    addToCart(product);
+  });
+
+  return button;
 }
 
 // =====================================
@@ -313,7 +311,6 @@ function createProductImage(product) {
 function renderProducts() {
   productsGrid.innerHTML = "";
 
-  // Compatibilità con eventuali vecchie versioni HTML.
   if (categoryTabs) {
     categoryTabs.innerHTML = "";
     categoryTabs.hidden = true;
@@ -326,15 +323,13 @@ function renderProducts() {
     empty.className = "empty-state";
 
     empty.textContent = products.length === 0
-      ? "Non ci sono ancora prodotti attivi per questa sagra. Inseriscili dalla Gestione prodotti."
+      ? "Non ci sono ancora prodotti attivi per questa sagra."
       : "Nessun prodotto trovato. Controlla la ricerca o le categorie.";
 
     productsGrid.appendChild(empty);
     return;
   }
 
-  // Ogni categoria genera una sezione autonoma.
-  // Tutte le sezioni vengono inserite nello stesso schermo.
   groupedProducts.forEach(group => {
     const section = document.createElement("section");
     section.className = "product-category-section";
@@ -347,46 +342,7 @@ function renderProducts() {
     grid.className = "product-category-grid";
 
     group.products.forEach(product => {
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className = "product-card";
-      button.setAttribute(
-        "aria-label",
-        `Aggiungi ${product.name}, ${formatEuro(product.price)}`
-      );
-
-      const imageFrame = createProductImage(product);
-
-      const content = document.createElement("div");
-      content.className = "product-card-content";
-
-      const name = document.createElement("strong");
-      name.className = "product-name";
-      name.textContent = product.name;
-
-      const footer = document.createElement("div");
-      footer.className = "product-card-footer";
-
-      const price = document.createElement("span");
-      price.className = "product-price";
-      price.textContent = formatEuro(product.price);
-
-      const addIcon = document.createElement("span");
-      addIcon.className = "product-add-icon";
-      addIcon.textContent = "+";
-      addIcon.setAttribute("aria-hidden", "true");
-
-      footer.append(price, addIcon);
-      content.append(name, footer);
-
-      button.append(imageFrame, content);
-
-      button.addEventListener("click", () => {
-        addToCart(product);
-      });
-
-      grid.appendChild(button);
+      grid.appendChild(createProductCard(product));
     });
 
     section.append(heading, grid);
@@ -394,15 +350,14 @@ function renderProducts() {
   });
 
   const uncategorizedCount = products.filter(product =>
-    !product.categoryId || !product.categoryName
+    !product.categoryId || !product.categoryName.trim()
   ).length;
 
   if (uncategorizedCount > 0) {
     const warning = document.createElement("p");
     warning.className = "cash-message";
-
     warning.textContent =
-      `${uncategorizedCount} prodotti non visualizzati perché privi di categoria. Contatta l'amministratore.`;
+      `${uncategorizedCount} prodotti non visualizzati perché privi di categoria.`;
 
     productsGrid.appendChild(warning);
   }
@@ -487,7 +442,7 @@ function renderCart() {
     empty.className = "cart-empty";
 
     const icon = document.createElement("span");
-    icon.textContent = "▤";
+    icon.textContent = "🧾";
 
     const title = document.createElement("p");
     title.textContent = "Lo scontrino è vuoto.";
@@ -505,7 +460,6 @@ function renderCart() {
     row.className = "cart-item";
 
     const details = document.createElement("div");
-    details.className = "cart-item-details";
 
     const name = document.createElement("div");
     name.className = "cart-item-name";
@@ -522,10 +476,7 @@ function renderCart() {
     const decrease = document.createElement("button");
     decrease.type = "button";
     decrease.textContent = "−";
-    decrease.setAttribute(
-      "aria-label",
-      "Diminuisci quantità"
-    );
+    decrease.setAttribute("aria-label", "Diminuisci quantità");
 
     decrease.addEventListener("click", () => {
       decreaseQuantity(item.productId);
@@ -537,30 +488,22 @@ function renderCart() {
     const increase = document.createElement("button");
     increase.type = "button";
     increase.textContent = "+";
-    increase.setAttribute(
-      "aria-label",
-      "Aumenta quantità"
-    );
+    increase.setAttribute("aria-label", "Aumenta quantità");
 
     increase.addEventListener("click", () => {
       increaseQuantity(item.productId);
     });
 
-    controls.append(decrease, quantity, increase);
-
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "×";
-    remove.setAttribute(
-      "aria-label",
-      "Rimuovi prodotto"
-    );
+    remove.setAttribute("aria-label", "Rimuovi prodotto");
 
     remove.addEventListener("click", () => {
       removeFromCart(item.productId);
     });
 
-    controls.appendChild(remove);
+    controls.append(decrease, quantity, increase, remove);
     details.append(name, price, controls);
 
     const subtotal = document.createElement("div");
@@ -579,8 +522,8 @@ function renderCart() {
 
   clearCartButton.disabled = !hasItems;
 
-  // I pagamenti restano disabilitati fino alla realizzazione
-  // del sistema ordini, magazzino e conferma dei pagamenti.
+  // I pagamenti saranno attivati dopo la realizzazione
+  // del sistema ordini e delle conferme sicure.
   cashPaymentButton.disabled = true;
   cardPaymentButton.disabled = true;
 
@@ -614,15 +557,13 @@ clearCartButton.addEventListener("click", () => {
 
 cashPaymentButton.addEventListener("click", () => {
   showCashMessage(
-    "La registrazione dei pagamenti in contanti sarà attivata " +
-    "dopo il collegamento degli ordini e del magazzino."
+    "La registrazione dei pagamenti sarà attivata dopo il collegamento sicuro degli ordini."
   );
 });
 
 cardPaymentButton.addEventListener("click", () => {
   showCashMessage(
-    "Il pagamento POS sarà attivato dopo il collegamento " +
-    "sicuro con il terminale."
+    "Il pagamento POS sarà attivato dopo il collegamento sicuro con il terminale."
   );
 });
 
@@ -648,9 +589,5 @@ async function initializeCash() {
     );
   }
 }
-
-// =====================================
-// AVVIO PUBBLICO DELLA CASSA
-// =====================================
 
 initializeCash();
