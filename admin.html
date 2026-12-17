@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#f7f5fc">
     <title>Area Amministratore | Gruppo Feste</title>
 
     <link rel="stylesheet" href="css/style.css">
@@ -19,9 +20,20 @@
             <span>Area amministratore</span>
         </div>
 
-        <button id="logoutButton" class="primary-button">
-            Esci
-        </button>
+        <div class="topbar-actions">
+            <button
+                class="theme-toggle"
+                id="themeToggle"
+                type="button"
+                aria-label="Attiva tema scuro"
+                title="Cambia tema">
+                <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+            </button>
+
+            <button id="logoutButton" class="primary-button">
+                Esci
+            </button>
+        </div>
     </header>
 
     <main class="container admin-container">
@@ -224,8 +236,6 @@
                     <strong>Gestione spese</strong>
                     <small>Registra e consulta le spese</small>
                 </button>
-
-                <!-- GESTIONE ACQUISTI -->
 
                 <button class="admin-menu-button" id="managePurchasesButton">
                     <span>🛒</span>
