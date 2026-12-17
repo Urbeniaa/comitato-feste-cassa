@@ -9,9 +9,9 @@ import {
 import {
     collection,
     doc,
+    getDoc,
     getDocs,
     addDoc,
-    updateDoc,
     orderBy,
     query,
     serverTimestamp,
@@ -107,10 +107,6 @@ function getCatalogCollection() {
     return collection(db, "productCatalog");
 }
 
-function getPublicProductsCollection() {
-    return collection(db, "publicEvents", selectedEventId, "products");
-}
-
 function getPublicProductRef(productId) {
     return doc(
         db,
@@ -126,17 +122,19 @@ function getPublicProductRef(productId) {
 // =====================================
 
 function createPublicProductData(product) {
+
     return {
         productId: product.id,
         name: product.name || "Prodotto senza nome",
         categoryId: product.categoryId || "",
         categoryName: product.categoryName || "Senza categoria",
-        price: Number(product.price),
+        price: Number(product.price) || 0,
         imageUrl: product.imageUrl || "",
         active: product.active !== false,
         createdAt: product.createdAt || null,
         updatedAt: serverTimestamp()
     };
+
 }
 
 // =====================================
@@ -145,7 +143,7 @@ function createPublicProductData(product) {
 
 async function synchronizePublicProducts(products) {
 
-    if (!selectedEventId) {
+    if (!selectedEventId || products.length === 0) {
         return;
     }
 
@@ -174,7 +172,9 @@ async function synchronizePublicProducts(products) {
         });
 
         await batch.commit();
+
     }
+
 }
 
 // =====================================
@@ -184,8 +184,10 @@ async function synchronizePublicProducts(products) {
 onAuthStateChanged(auth, async (user) => {
 
     if (!user || user.uid !== ADMIN_UID) {
+
         window.location.replace("index.html");
         return;
+
     }
 
     currentAdmin = user;
@@ -219,10 +221,13 @@ async function loadEvents() {
         `;
 
         if (snapshot.empty) {
+
             eventSelect.innerHTML = `
                 <option value="">Nessuna sagra disponibile</option>
             `;
+
             return;
+
         }
 
         snapshot.forEach((eventDocument) => {
@@ -358,15 +363,19 @@ catalogDataForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
+
         catalogError.textContent = "Accesso non autorizzato.";
         return;
+
     }
 
     const name = catalogProductName.value.trim();
 
     if (!name) {
+
         catalogError.textContent = "Inserisci il nome del prodotto.";
         return;
+
     }
 
     const alreadyExists = catalogItems.some((item) =>
@@ -374,8 +383,12 @@ catalogDataForm.addEventListener("submit", async (event) => {
     );
 
     if (alreadyExists) {
-        catalogError.textContent = "Questo prodotto è già presente nel catalogo.";
+
+        catalogError.textContent =
+            "Questo prodotto è già presente nel catalogo.";
+
         return;
+
     }
 
     saveCatalogButton.disabled = true;
@@ -534,20 +547,26 @@ categoryDataForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
+
         categoryError.textContent = "Accesso non autorizzato.";
         return;
+
     }
 
     if (!selectedEventId) {
+
         categoryError.textContent = "Seleziona prima una sagra.";
         return;
+
     }
 
     const name = categoryName.value.trim();
 
     if (!name) {
+
         categoryError.textContent = "Inserisci il nome della categoria.";
         return;
+
     }
 
     const alreadyExists = categoryItems.some((category) =>
@@ -555,8 +574,10 @@ categoryDataForm.addEventListener("submit", async (event) => {
     );
 
     if (alreadyExists) {
+
         categoryError.textContent = "Questa categoria esiste già.";
         return;
+
     }
 
     saveCategoryButton.disabled = true;
@@ -662,8 +683,8 @@ async function loadProducts() {
             ...item.data()
         }));
 
-        // Pubblica una copia con soli dati necessari alla cassa.
-        // La raccolta originale rimane privata.
+        // Sincronizzazione dei prodotti già esistenti
+        // nella raccolta pubblica della cassa.
 
         await synchronizePublicProducts(products);
 
@@ -681,8 +702,6 @@ async function loadProducts() {
             return;
 
         }
-
-        // Raggruppamento per categoria.
 
         categoryItems.forEach((category) => {
 
@@ -714,8 +733,6 @@ async function loadProducts() {
             productsList.appendChild(section);
 
         });
-
-        // Prodotti senza categoria o con categoria non più presente.
 
         const uncategorized = products.filter((product) =>
             !categoryItems.some((category) =>
@@ -825,12 +842,14 @@ function createProductCard(id, product, container) {
     price.className = "product-price";
     price.textContent = formatEuro(product.price);
 
+    const isActive = product.active !== false;
+
     const status = document.createElement("span");
-    status.className = product.active
+    status.className = isActive
         ? "product-status"
         : "product-status inactive";
 
-    status.textContent = product.active
+    status.textContent = isActive
         ? "● PRODOTTO ATTIVO"
         : "● PRODOTTO DISATTIVATO";
 
@@ -849,12 +868,12 @@ function createProductCard(id, product, container) {
     const toggleButton = document.createElement("button");
     toggleButton.type = "button";
     toggleButton.className = "toggle-product-button";
-    toggleButton.textContent = product.active
+    toggleButton.textContent = isActive
         ? "Disattiva"
         : "Attiva";
 
     toggleButton.addEventListener("click", async () => {
-        await toggleProduct(id, product.active);
+        await toggleProduct(id, isActive);
     });
 
     actions.appendChild(editButton);
@@ -884,13 +903,17 @@ addProductButton.addEventListener("click", () => {
     }
 
     if (catalogItems.length === 0) {
+
         alert("Il catalogo non contiene prodotti.");
         return;
+
     }
 
     if (categoryItems.length === 0) {
+
         alert("Crea prima almeno una categoria.");
         return;
+
     }
 
     editingProductId = null;
@@ -961,7 +984,7 @@ function closeProductForm() {
 cancelProductButton.addEventListener("click", closeProductForm);
 
 // =====================================
-// SALVATAGGIO PRODOTTO DELLA SAGRA
+// SALVATAGGIO PRODOTTO
 // =====================================
 
 productDataForm.addEventListener("submit", async (event) => {
@@ -969,14 +992,20 @@ productDataForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
+
         productError.textContent = "Accesso non autorizzato.";
         return;
+
     }
 
     if (!selectedEventId) {
+
         productError.textContent = "Seleziona prima una sagra.";
         return;
+
     }
+
+    const wasEditing = Boolean(editingProductId);
 
     const catalogProductId = productName.value;
     const categoryId = productCategory.value;
@@ -990,13 +1019,21 @@ productDataForm.addEventListener("submit", async (event) => {
     );
 
     if (!selectedCatalogItem) {
-        productError.textContent = "Seleziona un prodotto dal catalogo.";
+
+        productError.textContent =
+            "Seleziona un prodotto dal catalogo.";
+
         return;
+
     }
 
     if (!selectedCategory) {
-        productError.textContent = "Seleziona una categoria.";
+
+        productError.textContent =
+            "Seleziona una categoria.";
+
         return;
+
     }
 
     const name = selectedCatalogItem.name;
@@ -1004,8 +1041,10 @@ productDataForm.addEventListener("submit", async (event) => {
     const imageUrl = productImage.value.trim();
 
     if (!Number.isFinite(price) || price < 0) {
+
         productError.textContent = "Inserisci un prezzo valido.";
         return;
+
     }
 
     if (imageUrl) {
@@ -1049,27 +1088,27 @@ productDataForm.addEventListener("submit", async (event) => {
 
         const batch = writeBatch(db);
 
-        if (editingProductId) {
+        if (wasEditing) {
+
+            const productId = editingProductId;
 
             const privateProductRef = doc(
                 db,
                 "events",
                 selectedEventId,
                 "products",
-                editingProductId
+                productId
             );
 
-            const publicProductRef = getPublicProductRef(
-                editingProductId
-            );
+            const publicProductRef = getPublicProductRef(productId);
 
-            const existingProduct = (
-                await getDocs(getProductsCollection())
-            ).docs.find(item => item.id === editingProductId);
+            const existingSnapshot = await getDoc(privateProductRef);
 
-            const createdAt = existingProduct
-                ? existingProduct.data().createdAt || null
-                : null;
+            if (!existingSnapshot.exists()) {
+                throw new Error("Prodotto non trovato.");
+            }
+
+            const existingProduct = existingSnapshot.data();
 
             batch.update(
                 privateProductRef,
@@ -1079,12 +1118,11 @@ productDataForm.addEventListener("submit", async (event) => {
             batch.set(
                 publicProductRef,
                 createPublicProductData({
-                    id: editingProductId,
+                    id: productId,
+                    ...existingProduct,
                     ...productData,
-                    active: existingProduct
-                        ? existingProduct.data().active !== false
-                        : true,
-                    createdAt
+                    active: existingProduct.active !== false,
+                    createdAt: existingProduct.createdAt || null
                 })
             );
 
@@ -1145,8 +1183,7 @@ productDataForm.addEventListener("submit", async (event) => {
 
         }
 
-        // Salva prodotto privato e copia pubblica
-        // nella stessa operazione atomica.
+        // Le due copie vengono salvate insieme.
 
         await batch.commit();
 
@@ -1165,7 +1202,7 @@ productDataForm.addEventListener("submit", async (event) => {
 
         saveProductButton.disabled = false;
 
-        saveProductButton.textContent = editingProductId
+        saveProductButton.textContent = wasEditing
             ? "Salva modifiche"
             : "Salva prodotto";
 
@@ -1180,6 +1217,10 @@ productDataForm.addEventListener("submit", async (event) => {
 async function toggleProduct(id, currentlyActive) {
 
     if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
+        return;
+    }
+
+    if (!selectedEventId) {
         return;
     }
 
@@ -1232,7 +1273,9 @@ async function toggleProduct(id, currentlyActive) {
 
         console.error("Errore modifica stato prodotto:", error);
 
-        alert("Non è stato possibile modificare il prodotto.");
+        alert(
+            "Non è stato possibile modificare il prodotto."
+        );
 
     }
 
@@ -1254,7 +1297,9 @@ logoutButton.addEventListener("click", async () => {
 
         console.error("Errore durante la disconnessione:", error);
 
-        alert("Non è stato possibile uscire. Riprova.");
+        alert(
+            "Non è stato possibile uscire. Riprova."
+        );
 
     }
 
