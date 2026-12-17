@@ -1,9 +1,5 @@
 
-import { auth, db } from "./firebase.js";
-
-import {
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { db } from "./firebase.js";
 
 import {
   doc,
@@ -15,8 +11,6 @@ import {
 // =====================================
 // CONFIGURAZIONE
 // =====================================
-
-const ADMIN_UID = "7eQuK3ypfkfljgB2G8YdPZlYoei1";
 
 const eventId = new URLSearchParams(
   window.location.search
@@ -39,7 +33,6 @@ const cashPaymentButton = document.getElementById("cashPaymentButton");
 const cardPaymentButton = document.getElementById("cardPaymentButton");
 const cashMessage = document.getElementById("cashMessage");
 
-let currentUser = null;
 let currentEvent = null;
 
 let products = [];
@@ -67,6 +60,10 @@ function showError(message) {
   error.textContent = message;
 
   productsGrid.appendChild(error);
+
+  categoryTabs.innerHTML = "";
+  cashPaymentButton.disabled = true;
+  cardPaymentButton.disabled = true;
 }
 
 function showCashMessage(message) {
@@ -82,7 +79,7 @@ backHomeButton.addEventListener("click", () => {
 });
 
 // =====================================
-// CARICAMENTO SAGRA
+// CARICAMENTO SAGRA PUBBLICA
 // =====================================
 
 async function loadEvent() {
@@ -90,11 +87,14 @@ async function loadEvent() {
     throw new Error("Nessuna sagra selezionata.");
   }
 
-  const eventRef = doc(db, "events", eventId);
+  // La cassa legge soltanto la scheda pubblica.
+  const eventRef = doc(db, "publicEvents", eventId);
   const eventSnapshot = await getDoc(eventRef);
 
   if (!eventSnapshot.exists()) {
-    throw new Error("La sagra selezionata non esiste.");
+    throw new Error(
+      "La sagra selezionata non esiste oppure non è disponibile."
+    );
   }
 
   currentEvent = eventSnapshot.data();
@@ -122,6 +122,7 @@ async function loadEvent() {
 // =====================================
 
 async function loadProducts() {
+  // I prodotti restano collegati all'evento originale.
   const productsRef = collection(
     db,
     "events",
@@ -169,7 +170,6 @@ async function loadProducts() {
       "Inseriscili dalla Gestione prodotti."
     );
 
-    categoryTabs.innerHTML = "";
     return;
   }
 
@@ -437,8 +437,8 @@ function renderCart() {
 
   clearCartButton.disabled = !hasItems;
 
-  // Il pagamento sarà abilitato soltanto quando
-  // saranno pronti ordini, magazzino e conferme POS.
+  // I pagamenti restano disabilitati fino alla realizzazione
+  // del sistema ordini, magazzino e conferma dei pagamenti.
   cashPaymentButton.disabled = true;
   cardPaymentButton.disabled = true;
 
@@ -507,13 +507,10 @@ async function initializeCash() {
   }
 }
 
-onAuthStateChanged(auth, async user => {
-  if (!user || user.uid !== ADMIN_UID) {
-    window.location.href = "index.html";
-    return;
-  }
+// =====================================
+// AVVIO PUBBLICO DELLA CASSA
+// =====================================
 
-  currentUser = user;
-
-  await initializeCash();
-});
+// Non viene più richiesto l'accesso amministratore.
+// Le autorizzazioni effettive saranno gestite da Firestore.
+initializeCash();
