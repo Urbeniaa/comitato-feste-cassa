@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f7f5fc">
 
     <title>Magazzino generale | Gruppo Feste</title>
 
@@ -14,9 +15,23 @@
 <body>
 
     <header class="topbar">
-        <a href="admin.html" class="back-link">
-            ← Torna all'amministrazione
-        </a>
+        <div class="topbar-actions">
+
+            <a href="admin.html" class="back-link">
+                ← Torna all'amministrazione
+            </a>
+
+            <button
+                class="theme-toggle"
+                id="themeToggle"
+                type="button"
+                aria-label="Attiva tema scuro"
+                title="Cambia tema"
+            >
+                <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+            </button>
+
+        </div>
     </header>
 
     <main class="purchases-container">
