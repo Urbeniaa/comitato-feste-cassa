@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f7f5fc">
+    <meta name="theme-color" content="#F6F5FA">
 
     <title>Gestione spese | Gruppo Feste</title>
 
@@ -24,225 +24,342 @@
 </head>
 
 <body>
+    <div class="app-layout">
 
-    <header class="topbar">
-        <div class="brand">
-            <h2>GRUPPO FESTE</h2>
-            <span>Gestione spese e servizi</span>
+        <!-- MENU LATERALE -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon">GF</div>
+                <div class="sidebar-brand-text">
+                    <strong>GRUPPO FESTE</strong>
+                    <span>Gestionale amministrativo</span>
+                </div>
+            </div>
+
+            <div class="sidebar-label">Menu principale</div>
+
+            <nav class="sidebar-nav">
+                <a href="admin.html" class="sidebar-link">
+                    <span class="sidebar-link-icon">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="admin.html" class="sidebar-link">
+                    <span class="sidebar-link-icon">▣</span>
+                    <span>Gestione sagre</span>
+                </a>
+
+                <a href="prodotti.html" class="sidebar-link">
+                    <span class="sidebar-link-icon">▦</span>
+                    <span>Gestione prodotti</span>
+                </a>
+
+                <a href="spese.html" class="sidebar-link active"
+                   aria-current="page">
+                    <span class="sidebar-link-icon">€</span>
+                    <span>Gestione spese</span>
+                </a>
+
+                <a href="acquisti.html" class="sidebar-link">
+                    <span class="sidebar-link-icon">▤</span>
+                    <span>Gestione acquisti</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-label">Altre sezioni</div>
+
+            <nav class="sidebar-nav">
+                <span class="sidebar-link disabled">
+                    <span class="sidebar-link-icon">▣</span>
+                    <span>Registratore di cassa</span>
+                </span>
+
+                <span class="sidebar-link disabled">
+                    <span class="sidebar-link-icon">▤</span>
+                    <span>Rendiconti</span>
+                </span>
+
+                <span class="sidebar-link disabled">
+                    <span class="sidebar-link-icon">⚙</span>
+                    <span>Impostazioni</span>
+                </span>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="admin.html" class="sidebar-logout">
+                    ← Torna all'amministrazione
+                </a>
+            </div>
+        </aside>
+
+        <!-- AREA PRINCIPALE -->
+        <div class="app-main">
+            <div class="page-content">
+
+                <header class="topbar">
+                    <div class="brand">
+                        <div class="brand-icon">GF</div>
+                        <div>
+                            <h2>Gestione spese</h2>
+                            <span>Controllo economico delle manifestazioni</span>
+                        </div>
+                    </div>
+
+                    <div class="topbar-actions">
+                        <button
+                            class="theme-toggle"
+                            id="themeToggle"
+                            type="button"
+                            aria-label="Attiva tema scuro"
+                            title="Cambia tema"
+                        >
+                            <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+                        </button>
+                    </div>
+                </header>
+
+                <main class="container expenses-container">
+
+                    <!-- INTRODUZIONE -->
+                    <section class="welcome">
+                        <span class="eyebrow">GESTIONE ECONOMICA</span>
+                        <h1>Spese e servizi</h1>
+                        <p>
+                            Registra, organizza e controlla tutte le spese
+                            sostenute per ciascuna manifestazione.
+                        </p>
+                    </section>
+
+                    <!-- SELEZIONE SAGRA -->
+                    <section class="admin-section expense-section">
+                        <div class="admin-section-heading">
+                            <div>
+                                <span class="section-step">01</span>
+                                <h2>Seleziona manifestazione</h2>
+                                <p>
+                                    Scegli la sagra per consultare e gestire
+                                    le relative spese.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="expense-panel">
+                            <div class="form-field">
+                                <label for="expenseEventSelect">
+                                    Sagra da gestire
+                                </label>
+
+                                <select id="expenseEventSelect" required>
+                                    <option value="">
+                                        Caricamento sagre...
+                                    </option>
+                                </select>
+                            </div>
+
+                            <p id="eventSelectionMessage"
+                               class="expense-message"
+                               aria-live="polite"></p>
+                        </div>
+                    </section>
+
+                    <!-- RIEPILOGO -->
+                    <section class="admin-section expense-section">
+                        <div class="admin-section-heading">
+                            <div>
+                                <span class="section-step">02</span>
+                                <h2>Riepilogo spese</h2>
+                                <p>
+                                    Una panoramica delle registrazioni
+                                    della manifestazione selezionata.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="admin-stats expense-stats">
+                            <div class="admin-card expense-stat-card">
+                                <div class="expense-stat-icon">€</div>
+                                <span>Totale spese</span>
+                                <strong id="expensesTotal">€ 0,00</strong>
+                            </div>
+
+                            <div class="admin-card expense-stat-card">
+                                <div class="expense-stat-icon">#</div>
+                                <span>Numero registrazioni</span>
+                                <strong id="expensesCount">0</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- REGISTRAZIONE SPESA -->
+                    <section class="admin-section expense-section">
+                        <div class="admin-section-heading">
+                            <div>
+                                <span class="section-step">03</span>
+                                <h2>Registra una spesa</h2>
+                                <p>
+                                    Inserisci i costi sostenuti per la
+                                    manifestazione selezionata.
+                                </p>
+                            </div>
+                        </div>
+
+                        <form id="expenseForm" class="expense-form">
+
+                            <div class="expense-form-heading">
+                                <div class="expense-form-icon">+</div>
+                                <h3 id="expenseFormTitle">Nuova spesa</h3>
+                            </div>
+
+                            <div class="form-grid">
+
+                                <div class="form-field form-full">
+                                    <label for="expenseDescription">
+                                        Descrizione della spesa
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="expenseDescription"
+                                        maxlength="150"
+                                        placeholder="Es. Noleggio bagni chimici"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="expenseCategory">
+                                        Categoria
+                                    </label>
+
+                                    <select id="expenseCategory" required>
+                                        <option value="">
+                                            Seleziona categoria
+                                        </option>
+                                        <option value="SIAE">SIAE</option>
+                                        <option value="Bagni chimici">
+                                            Bagni chimici
+                                        </option>
+                                        <option value="Energia elettrica">
+                                            Energia elettrica
+                                        </option>
+                                        <option value="Noleggi">Noleggi</option>
+                                        <option value="Service e audio">
+                                            Service e audio
+                                        </option>
+                                        <option value="Trasporti">
+                                            Trasporti
+                                        </option>
+                                        <option value="Materiali">
+                                            Materiali
+                                        </option>
+                                        <option value="Personale e servizi">
+                                            Personale e servizi
+                                        </option>
+                                        <option value="Altre spese">
+                                            Altre spese
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="expenseAmount">
+                                        Importo (€)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        id="expenseAmount"
+                                        min="0.01"
+                                        step="0.01"
+                                        placeholder="0,00"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="expenseDate">
+                                        Data della spesa
+                                    </label>
+
+                                    <input
+                                        type="date"
+                                        id="expenseDate"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-field form-full">
+                                    <label for="expenseNotes">
+                                        Note aggiuntive (facoltative)
+                                    </label>
+
+                                    <textarea
+                                        id="expenseNotes"
+                                        rows="3"
+                                        maxlength="1000"
+                                        placeholder="Inserisci eventuali dettagli..."
+                                    ></textarea>
+                                </div>
+
+                            </div>
+
+                            <p id="expenseError"
+                               class="form-error"
+                               role="alert"></p>
+
+                            <div class="form-actions">
+                                <button
+                                    type="button"
+                                    id="cancelExpenseEdit"
+                                    class="secondary-button"
+                                    hidden
+                                >
+                                    Annulla modifica
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    id="saveExpenseButton"
+                                    class="primary-button"
+                                >
+                                    Registra spesa
+                                </button>
+                            </div>
+
+                        </form>
+                    </section>
+
+                    <!-- STORICO -->
+                    <section class="admin-section expense-section">
+                        <div class="admin-section-heading">
+                            <div>
+                                <span class="section-step">04</span>
+                                <h2>Storico delle spese</h2>
+                                <p>
+                                    Consulta le registrazioni e modifica
+                                    o elimina quelle necessarie.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="expensesList" class="expenses-list">
+                            <div class="expense-empty">
+                                Seleziona una sagra per visualizzare le spese.
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+
+                <footer class="admin-footer">
+                    <p>Gruppo Feste · Gestione economica</p>
+                </footer>
+
+            </div>
         </div>
-
-        <div class="topbar-actions">
-            <button
-                class="theme-toggle"
-                id="themeToggle"
-                type="button"
-                aria-label="Attiva tema scuro"
-                title="Cambia tema"
-            >
-                <span id="themeToggleIcon" aria-hidden="true">🌙</span>
-            </button>
-
-            <a href="admin.html" class="secondary-button">
-                Torna all'amministrazione
-            </a>
-        </div>
-    </header>
-
-    <main class="container expenses-container">
-
-        <section class="welcome">
-            <h1>Gestione spese e servizi</h1>
-            <p>
-                Registra e controlla tutte le spese sostenute
-                per ciascuna manifestazione.
-            </p>
-        </section>
-
-        <!-- SELEZIONE SAGRA -->
-
-        <section class="admin-section">
-            <h2>Seleziona manifestazione</h2>
-
-            <div class="expense-panel">
-
-                <div class="form-field">
-                    <label for="expenseEventSelect">
-                        Sagra da gestire
-                    </label>
-
-                    <select id="expenseEventSelect" required>
-                        <option value="">
-                            Caricamento sagre...
-                        </option>
-                    </select>
-                </div>
-
-                <p id="eventSelectionMessage" class="expense-message"></p>
-
-            </div>
-        </section>
-
-        <!-- RIEPILOGO -->
-
-        <section class="admin-section">
-
-            <h2>Riepilogo spese</h2>
-
-            <div class="admin-stats">
-
-                <div class="admin-card">
-                    <span>Totale spese</span>
-                    <strong id="expensesTotal">€ 0,00</strong>
-                </div>
-
-                <div class="admin-card">
-                    <span>Numero registrazioni</span>
-                    <strong id="expensesCount">0</strong>
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- NUOVA SPESA -->
-
-        <section class="admin-section">
-
-            <div class="admin-section-heading">
-                <div>
-                    <h2>Registra una spesa</h2>
-                    <p>
-                        Inserisci i costi sostenuti per la manifestazione.
-                    </p>
-                </div>
-            </div>
-
-            <form id="expenseForm" class="expense-form">
-
-                <h3 id="expenseFormTitle">Nuova spesa</h3>
-
-                <div class="form-grid">
-
-                    <div class="form-field form-full">
-                        <label for="expenseDescription">
-                            Descrizione della spesa
-                        </label>
-
-                        <input
-                            type="text"
-                            id="expenseDescription"
-                            maxlength="150"
-                            placeholder="Es. Noleggio bagni chimici"
-                            required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="expenseCategory">
-                            Categoria
-                        </label>
-
-                        <select id="expenseCategory" required>
-                            <option value="">Seleziona categoria</option>
-                            <option value="SIAE">SIAE</option>
-                            <option value="Bagni chimici">Bagni chimici</option>
-                            <option value="Energia elettrica">Energia elettrica</option>
-                            <option value="Noleggi">Noleggi</option>
-                            <option value="Service e audio">Service e audio</option>
-                            <option value="Trasporti">Trasporti</option>
-                            <option value="Materiali">Materiali</option>
-                            <option value="Personale e servizi">Personale e servizi</option>
-                            <option value="Altre spese">Altre spese</option>
-                        </select>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="expenseAmount">
-                            Importo (€)
-                        </label>
-
-                        <input
-                            type="number"
-                            id="expenseAmount"
-                            min="0.01"
-                            step="0.01"
-                            placeholder="0,00"
-                            required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="expenseDate">
-                            Data della spesa
-                        </label>
-
-                        <input
-                            type="date"
-                            id="expenseDate"
-                            required>
-                    </div>
-
-                    <div class="form-field form-full">
-                        <label for="expenseNotes">
-                            Note aggiuntive (facoltative)
-                        </label>
-
-                        <textarea
-                            id="expenseNotes"
-                            rows="3"
-                            maxlength="1000"
-                            placeholder="Inserisci eventuali dettagli..."></textarea>
-                    </div>
-
-                </div>
-
-                <p id="expenseError" class="form-error" role="alert"></p>
-
-                <div class="form-actions">
-
-                    <button
-                        type="button"
-                        id="cancelExpenseEdit"
-                        class="secondary-button"
-                        hidden>
-                        Annulla modifica
-                    </button>
-
-                    <button
-                        type="submit"
-                        id="saveExpenseButton"
-                        class="primary-button">
-                        Registra spesa
-                    </button>
-
-                </div>
-
-            </form>
-
-        </section>
-
-        <!-- ELENCO SPESE -->
-
-        <section class="admin-section">
-
-            <h2>Storico delle spese</h2>
-
-            <div id="expensesList" class="expenses-list">
-
-                <div class="empty-state">
-                    Seleziona una sagra per visualizzare le spese.
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
-
-    <footer class="admin-footer">
-        <p>Gruppo Feste · Gestione economica</p>
-    </footer>
+    </div>
 
     <script type="module" src="js/theme.js"></script>
     <script type="module" src="js/spese.js"></script>
-
 </body>
 </html>
