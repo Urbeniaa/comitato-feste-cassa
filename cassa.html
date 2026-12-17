@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f5fc">
   <title>Registratore di cassa | Gruppo Feste</title>
-
   <script>
     try {
       const savedTheme = localStorage.getItem("gf-theme");
@@ -35,7 +34,6 @@
       <span id="cashEventStatus" class="cash-status">
         Cassa
       </span>
-
       <button
         class="theme-toggle"
         id="themeToggle"
@@ -65,7 +63,6 @@
             Seleziona i prodotti per aggiungerli allo scontrino.
           </p>
         </div>
-
         <div class="cash-search-wrapper">
           <span class="cash-search-icon" aria-hidden="true">⌕</span>
           <input
@@ -111,7 +108,6 @@
           <span>TOTALE</span>
           <strong id="cartTotal">€ 0,00</strong>
         </div>
-
         <div class="payment-actions">
           <button
             id="cashPaymentButton"
@@ -137,7 +133,7 @@
   </main>
 
   <script type="module" src="js/theme.js"></script>
-  <script type="module" src="js/cassa-entry.js"></script>
+  <script type="module" src="js/cassa.js"></script>
 
 </body>
 </html>
