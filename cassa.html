@@ -22,7 +22,6 @@
 </head>
 
 <body class="cash-page">
-
   <header class="cash-topbar">
     <div class="cash-brand">
       <div class="cash-brand-mark">GF</div>
@@ -57,9 +56,7 @@
 
   <main class="cash-layout">
 
-    <!-- CATALOGO PRODOTTI -->
     <section class="products-panel">
-
       <div class="panel-heading">
         <div class="panel-heading-text">
           <span class="cash-eyebrow">PUNTO VENDITA</span>
@@ -79,20 +76,12 @@
         </div>
       </div>
 
-      <!--
-        Tutte le categorie vengono mostrate contemporaneamente.
-        Il JavaScript crea automaticamente una sezione per ogni
-        categoria e inserisce al suo interno i relativi prodotti.
-      -->
       <div id="productsGrid" class="products-grid">
         <p>Caricamento prodotti...</p>
       </div>
-
     </section>
 
-    <!-- CARRELLO / SCONTRINO -->
     <aside class="receipt-panel">
-
       <div class="receipt-heading">
         <div>
           <span class="cash-eyebrow">RIEPILOGO VENDITA</span>
@@ -118,7 +107,6 @@
       </div>
 
       <div class="receipt-summary">
-
         <div class="receipt-total">
           <span>TOTALE</span>
           <strong id="cartTotal">€ 0,00</strong>
@@ -143,15 +131,13 @@
         </div>
 
         <p id="cashMessage" class="cash-message"></p>
-
       </div>
-
     </aside>
 
   </main>
 
   <script type="module" src="js/theme.js"></script>
-  <script type="module" src="js/cassa.js"></script>
+  <script type="module" src="js/cassa-entry.js"></script>
 
 </body>
 </html>
