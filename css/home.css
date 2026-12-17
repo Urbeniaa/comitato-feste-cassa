@@ -1,0 +1,261 @@
+
+/* =========================================
+   GRUPPO FESTE - PAGINA INIZIALE
+   Identità viola / arancione
+========================================= */
+
+body:not(.cash-page) {
+    background:
+        radial-gradient(ellipse at 8% 0%, rgba(123, 31, 162, .07), transparent 34%),
+        radial-gradient(ellipse at 95% 15%, rgba(255, 140, 26, .07), transparent 30%),
+        var(--background);
+}
+
+body:not(.cash-page) .topbar {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 22px 28px;
+}
+
+body:not(.cash-page) .container {
+    max-width: 1500px;
+    padding: 22px 28px 0;
+}
+
+body:not(.cash-page) .welcome {
+    padding: 35px 0 24px;
+}
+
+body:not(.cash-page) .welcome h2 {
+    font-size: clamp(29px, 4vw, 39px);
+    letter-spacing: -1.2px;
+}
+
+body:not(.cash-page) .welcome p {
+    max-width: 650px;
+    font-size: 14px;
+}
+
+body:not(.cash-page) .actions {
+    border-radius: 20px;
+    padding: 25px 28px;
+    box-shadow: var(--shadow);
+}
+
+body:not(.cash-page) .actions h3 {
+    font-size: 17px;
+}
+
+body:not(.cash-page) .actions p {
+    font-size: 12px;
+}
+
+body:not(.cash-page) #newEventButton {
+    background: var(--orange-gradient);
+    box-shadow: 0 6px 16px rgba(245, 124, 0, .20);
+}
+
+body:not(.cash-page) #newEventButton:hover {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+}
+
+body:not(.cash-page) .events-list {
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    align-items: stretch;
+    gap: 20px;
+}
+
+body:not(.cash-page) .event-card {
+    min-width: 0;
+    padding: 25px;
+    border-radius: 20px;
+    border-top: 4px solid var(--orange-main);
+}
+
+body:not(.cash-page) .event-card h3 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+body:not(.cash-page) .event-meta {
+    color: var(--muted) !important;
+    font-size: 12px !important;
+}
+
+body:not(.cash-page) .event-status {
+    background: var(--orange-bg) !important;
+    color: var(--orange-text) !important;
+    border: 1px solid rgba(255, 140, 26, .16);
+}
+
+body:not(.cash-page) .empty-state {
+    grid-column: 1 / -1;
+    padding: 65px 25px;
+    border-radius: 22px;
+}
+
+body:not(.cash-page) .empty-icon {
+    font-size: 42px;
+}
+
+body:not(.cash-page) footer {
+    max-width: 1500px;
+    margin: 55px auto 0;
+}
+
+/* MODALI: ACCESSO E NUOVA SAGRA */
+
+.modal-overlay {
+    background: rgba(25, 12, 43, .66) !important;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    padding: 20px !important;
+}
+
+.modal-box {
+    width: 100% !important;
+    max-width: 470px !important;
+    padding: 32px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 23px !important;
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    box-shadow: 0 25px 80px rgba(30, 12, 60, .25) !important;
+}
+
+.modal-box h2 {
+    color: var(--text) !important;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.modal-box p {
+    color: var(--muted) !important;
+    font-size: 13px !important;
+    line-height: 1.7 !important;
+}
+
+.modal-box label {
+    color: var(--text) !important;
+    font-size: 12px !important;
+    font-weight: 700;
+}
+
+.modal-box input {
+    width: 100% !important;
+    min-height: 47px;
+    padding: 12px 14px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    background: var(--surface-secondary) !important;
+    color: var(--text) !important;
+    font-size: 13px !important;
+}
+
+.modal-box input:focus {
+    border-color: var(--primary) !important;
+    outline: 3px solid rgba(123, 31, 162, .10);
+}
+
+.modal-actions {
+    gap: 12px !important;
+}
+
+.modal-actions button {
+    min-height: 45px;
+    border-radius: 12px !important;
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform .2s ease, filter .2s ease;
+}
+
+.modal-actions button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+}
+
+.modal-primary {
+    background: var(--orange-gradient) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 5px 14px rgba(245, 124, 0, .18);
+}
+
+.modal-secondary {
+    background: var(--purple-gradient) !important;
+    color: #FFFFFF !important;
+}
+
+.modal-error {
+    color: var(--danger) !important;
+    font-size: 12px !important;
+}
+
+/* TEMA SCURO */
+
+:root[data-theme="dark"] body:not(.cash-page) {
+    background:
+        radial-gradient(ellipse at 8% 0%, rgba(123, 31, 162, .14), transparent 34%),
+        radial-gradient(ellipse at 95% 15%, rgba(255, 140, 26, .08), transparent 30%),
+        var(--background);
+}
+
+:root[data-theme="dark"] .modal-overlay {
+    background: rgba(5, 3, 12, .78) !important;
+}
+
+:root[data-theme="dark"] .modal-box {
+    border-color: var(--border) !important;
+}
+
+:root[data-theme="dark"] .modal-box input {
+    background: var(--surface-secondary) !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    body:not(.cash-page) .topbar {
+        padding: 15px 16px;
+    }
+
+    body:not(.cash-page) .container {
+        padding: 12px 16px 0;
+    }
+
+    body:not(.cash-page) .welcome {
+        padding: 25px 0 18px;
+    }
+
+    body:not(.cash-page) .actions {
+        padding: 20px;
+    }
+
+    body:not(.cash-page) .events-list {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-box {
+        padding: 25px 21px !important;
+    }
+}
+
+@media (max-width: 420px) {
+    body:not(.cash-page) .brand {
+        gap: 9px;
+    }
+
+    body:not(.cash-page) .admin-button {
+        padding: 9px 10px;
+        font-size: 10px;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+}
