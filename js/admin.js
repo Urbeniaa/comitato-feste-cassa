@@ -8,7 +8,6 @@ import {
 
 import {
     collection,
-    addDoc,
     getDocs,
     query,
     orderBy,
@@ -25,6 +24,7 @@ import {
 const ADMIN_UID = "7eQuK3ypfkfljgB2G8YdPZlYoei1";
 
 // ELEMENTI HTML
+
 const logoutButton = document.getElementById("logoutButton");
 const adminEventsList = document.getElementById("adminEventsList");
 
@@ -94,10 +94,22 @@ function closeEventForm() {
 }
 
 newEventAdminButton.addEventListener("click", openEventForm);
-
 manageEventsButton.addEventListener("click", openEventForm);
-
 cancelNewEvent.addEventListener("click", closeEventForm);
+
+// =====================================
+// APERTURA DETTAGLIO SAGRA
+// =====================================
+
+function openEventDetails(eventId) {
+    if (!eventId) {
+        alert("Non è stato possibile identificare questa sagra.");
+        return;
+    }
+
+    window.location.href =
+        "event.html?id=" + encodeURIComponent(eventId);
+}
 
 // =====================================
 // CREAZIONE SCHEDA PUBBLICA
@@ -232,10 +244,8 @@ newEventAdminForm.addEventListener("submit", async (event) => {
     saveNewEvent.textContent = "Salvataggio in corso...";
 
     try {
-        // Genera prima l'ID della sagra.
         const eventRef = doc(collection(db, "events"));
 
-        // La scheda pubblica avrà esattamente lo stesso ID.
         const publicEventRef = doc(
             db,
             "publicEvents",
@@ -263,7 +273,6 @@ newEventAdminForm.addEventListener("submit", async (event) => {
             createdAt: serverTimestamp()
         };
 
-        // Entrambi i documenti vengono salvati insieme.
         await runTransaction(db, async (transaction) => {
             transaction.set(eventRef, eventData);
             transaction.set(publicEventRef, publicData);
@@ -310,8 +319,6 @@ async function loadAdminEvents() {
 
         const snapshot = await getDocs(eventsQuery);
 
-        // Aggiorna anche le schede pubbliche delle sagre
-        // già presenti prima di questa modifica.
         await synchronizePublicEvents(snapshot);
 
         adminEventsList.innerHTML = "";
@@ -327,6 +334,7 @@ async function loadAdminEvents() {
         } else {
             snapshot.forEach((documentSnapshot) => {
                 const event = documentSnapshot.data();
+                const eventId = documentSnapshot.id;
 
                 const eventName =
                     event.name || "Sagra senza nome";
@@ -370,11 +378,27 @@ async function loadAdminEvents() {
                     status.style.color = "#aab6c8";
                 }
 
+                // Pulsante per aprire il dettaglio della sagra
+
+                const openButton = document.createElement("button");
+
+                openButton.type = "button";
+                openButton.className =
+                    "primary-button event-open-button";
+
+                openButton.textContent = "Apri sagra →";
+
+                openButton.addEventListener("click", (clickEvent) => {
+                    clickEvent.stopPropagation();
+                    openEventDetails(eventId);
+                });
+
                 card.appendChild(title);
                 card.appendChild(dates);
                 card.appendChild(mainFloat);
                 card.appendChild(drinksFloat);
                 card.appendChild(status);
+                card.appendChild(openButton);
 
                 adminEventsList.appendChild(card);
             });
