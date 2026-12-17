@@ -12,7 +12,10 @@ import {
     getDocs,
     query,
     orderBy,
-    serverTimestamp
+    serverTimestamp,
+    doc,
+    runTransaction,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // =====================================
@@ -53,6 +56,13 @@ const managePurchasesButton =
     document.getElementById("managePurchasesButton");
 
 // =====================================
+// STATO
+// =====================================
+
+let currentAdmin = null;
+let isSavingEvent = false;
+
+// =====================================
 // FORMATTAZIONE EURO
 // =====================================
 
@@ -90,13 +100,54 @@ manageEventsButton.addEventListener("click", openEventForm);
 cancelNewEvent.addEventListener("click", closeEventForm);
 
 // =====================================
+// CREAZIONE SCHEDA PUBBLICA
+// =====================================
+
+function createPublicEventData(eventData, eventId) {
+    return {
+        eventId: eventId,
+        name: eventData.name,
+        startDate: eventData.startDate,
+        endDate: eventData.endDate,
+        status: eventData.status,
+        createdAt: eventData.createdAt
+    };
+}
+
+// =====================================
+// SINCRONIZZAZIONE SAGRE ESISTENTI
+// =====================================
+
+async function synchronizePublicEvents(snapshot) {
+    if (snapshot.empty) return;
+
+    const batch = writeBatch(db);
+
+    snapshot.forEach((documentSnapshot) => {
+        const eventData = documentSnapshot.data();
+
+        const publicEventRef = doc(
+            db,
+            "publicEvents",
+            documentSnapshot.id
+        );
+
+        const publicData = createPublicEventData(
+            eventData,
+            documentSnapshot.id
+        );
+
+        batch.set(publicEventRef, publicData);
+    });
+
+    await batch.commit();
+}
+
+// =====================================
 // PROTEZIONE ACCESSO AMMINISTRATORE
 // =====================================
 
-let currentAdmin = null;
-
 onAuthStateChanged(auth, async (user) => {
-
     if (!user || user.uid !== ADMIN_UID) {
         window.location.replace("index.html");
         return;
@@ -107,7 +158,6 @@ onAuthStateChanged(auth, async (user) => {
     console.log("Accesso amministratore autorizzato.");
 
     await loadAdminEvents();
-
 });
 
 // =====================================
@@ -115,10 +165,11 @@ onAuthStateChanged(auth, async (user) => {
 // =====================================
 
 newEventAdminForm.addEventListener("submit", async (event) => {
-
     event.preventDefault();
 
     newEventError.textContent = "";
+
+    if (isSavingEvent) return;
 
     if (!currentAdmin || currentAdmin.uid !== ADMIN_UID) {
         newEventError.textContent =
@@ -176,27 +227,47 @@ newEventAdminForm.addEventListener("submit", async (event) => {
         return;
     }
 
+    isSavingEvent = true;
     saveNewEvent.disabled = true;
     saveNewEvent.textContent = "Salvataggio in corso...";
 
     try {
+        // Genera prima l'ID della sagra.
+        const eventRef = doc(collection(db, "events"));
+
+        // La scheda pubblica avrà esattamente lo stesso ID.
+        const publicEventRef = doc(
+            db,
+            "publicEvents",
+            eventRef.id
+        );
 
         const eventData = {
-            name: name,
-            startDate: startDate,
-            endDate: endDate,
-            initialFloatMain: initialFloatMain,
-            initialFloatDrinks: initialFloatDrinks,
+            name,
+            startDate,
+            endDate,
+            initialFloatMain,
+            initialFloatDrinks,
             initialFloat: initialFloatMain + initialFloatDrinks,
             status: "open",
             createdAt: serverTimestamp(),
             createdBy: currentAdmin.uid
         };
 
-        await addDoc(
-            collection(db, "events"),
-            eventData
-        );
+        const publicData = {
+            eventId: eventRef.id,
+            name,
+            startDate,
+            endDate,
+            status: "open",
+            createdAt: serverTimestamp()
+        };
+
+        // Entrambi i documenti vengono salvati insieme.
+        await runTransaction(db, async (transaction) => {
+            transaction.set(eventRef, eventData);
+            transaction.set(publicEventRef, publicData);
+        });
 
         alert("Sagra creata e salvata correttamente!");
 
@@ -205,19 +276,19 @@ newEventAdminForm.addEventListener("submit", async (event) => {
         await loadAdminEvents();
 
     } catch (error) {
-
-        console.error("Errore durante la creazione della sagra:", error);
+        console.error(
+            "Errore durante la creazione della sagra:",
+            error
+        );
 
         newEventError.textContent =
             "Non è stato possibile salvare la sagra. Controlla Firebase e riprova.";
 
     } finally {
-
+        isSavingEvent = false;
         saveNewEvent.disabled = false;
         saveNewEvent.textContent = "Crea e salva sagra";
-
     }
-
 });
 
 // =====================================
@@ -225,7 +296,6 @@ newEventAdminForm.addEventListener("submit", async (event) => {
 // =====================================
 
 async function loadAdminEvents() {
-
     adminEventsList.innerHTML = `
         <div class="empty-state">
             Caricamento delle sagre...
@@ -233,7 +303,6 @@ async function loadAdminEvents() {
     `;
 
     try {
-
         const eventsQuery = query(
             collection(db, "events"),
             orderBy("createdAt", "asc")
@@ -241,22 +310,22 @@ async function loadAdminEvents() {
 
         const snapshot = await getDocs(eventsQuery);
 
+        // Aggiorna anche le schede pubbliche delle sagre
+        // già presenti prima di questa modifica.
+        await synchronizePublicEvents(snapshot);
+
         adminEventsList.innerHTML = "";
 
         let totalInitialFloat = 0;
 
         if (snapshot.empty) {
-
             adminEventsList.innerHTML = `
                 <div class="empty-state">
                     Non hai ancora creato nessuna sagra.
                 </div>
             `;
-
         } else {
-
             snapshot.forEach((documentSnapshot) => {
-
                 const event = documentSnapshot.data();
 
                 const eventName =
@@ -290,7 +359,10 @@ async function loadAdminEvents() {
 
                 const status = document.createElement("p");
 
-                if (event.status === "open") {
+                if (
+                    event.status === "open" ||
+                    event.status === "attiva"
+                ) {
                     status.textContent = "● SAGRA APERTA";
                     status.style.color = "#35d49c";
                 } else {
@@ -305,9 +377,7 @@ async function loadAdminEvents() {
                 card.appendChild(status);
 
                 adminEventsList.appendChild(card);
-
             });
-
         }
 
         document.getElementById("totalInitialFloat").textContent =
@@ -320,8 +390,10 @@ async function loadAdminEvents() {
         document.getElementById("drinksRegisterRevenue").textContent = "—";
 
     } catch (error) {
-
-        console.error("Errore nel caricamento delle sagre:", error);
+        console.error(
+            "Errore nel caricamento delle sagre:",
+            error
+        );
 
         adminEventsList.innerHTML = `
             <div class="empty-state">
@@ -329,9 +401,7 @@ async function loadAdminEvents() {
                 Controlla la connessione e le autorizzazioni Firebase.
             </div>
         `;
-
     }
-
 }
 
 // =====================================
@@ -339,9 +409,7 @@ async function loadAdminEvents() {
 // =====================================
 
 manageProductsButton.addEventListener("click", () => {
-
     window.location.href = "prodotti.html";
-
 });
 
 // =====================================
@@ -349,9 +417,7 @@ manageProductsButton.addEventListener("click", () => {
 // =====================================
 
 manageExpensesButton.addEventListener("click", () => {
-
     window.location.href = "spese.html";
-
 });
 
 // =====================================
@@ -359,9 +425,7 @@ manageExpensesButton.addEventListener("click", () => {
 // =====================================
 
 managePurchasesButton.addEventListener("click", () => {
-
     window.location.href = "acquisti.html";
-
 });
 
 // =====================================
@@ -369,21 +433,18 @@ managePurchasesButton.addEventListener("click", () => {
 // =====================================
 
 logoutButton.addEventListener("click", async () => {
-
     try {
-
         await signOut(auth);
-
         window.location.replace("index.html");
 
     } catch (error) {
-
-        console.error("Errore durante la disconnessione:", error);
+        console.error(
+            "Errore durante la disconnessione:",
+            error
+        );
 
         alert("Non è stato possibile uscire. Riprova.");
-
     }
-
 });
 
 // =====================================
@@ -396,12 +457,10 @@ const futureButtons = [
 ];
 
 futureButtons.forEach((id) => {
-
     const button = document.getElementById(id);
 
     if (button) {
         button.disabled = true;
         button.title = "Funzione in fase di realizzazione";
     }
-
 });
