@@ -2,10 +2,10 @@
 import { db } from "./firebase.js";
 
 import {
-  doc,
-  getDoc,
-  collection,
-  getDocs
+    doc,
+    getDoc,
+    collection,
+    getDocs
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // =====================================
@@ -13,7 +13,7 @@ import {
 // =====================================
 
 const eventId = new URLSearchParams(
-  window.location.search
+    window.location.search
 ).get("id");
 
 const cashEventName = document.getElementById("cashEventName");
@@ -34,7 +34,6 @@ const cardPaymentButton = document.getElementById("cardPaymentButton");
 const cashMessage = document.getElementById("cashMessage");
 
 let currentEvent = null;
-
 let products = [];
 let cart = [];
 
@@ -46,28 +45,33 @@ let searchText = "";
 // =====================================
 
 function formatEuro(value) {
-  return new Intl.NumberFormat("it-IT", {
-    style: "currency",
-    currency: "EUR"
-  }).format(Number(value) || 0);
+
+    return new Intl.NumberFormat("it-IT", {
+        style: "currency",
+        currency: "EUR"
+    }).format(Number(value) || 0);
+
 }
 
 function showError(message) {
-  productsGrid.innerHTML = "";
 
-  const error = document.createElement("div");
-  error.className = "empty-state";
-  error.textContent = message;
+    productsGrid.innerHTML = "";
 
-  productsGrid.appendChild(error);
+    const error = document.createElement("div");
+    error.className = "empty-state";
+    error.textContent = message;
 
-  categoryTabs.innerHTML = "";
-  cashPaymentButton.disabled = true;
-  cardPaymentButton.disabled = true;
+    productsGrid.appendChild(error);
+
+    categoryTabs.innerHTML = "";
+
+    cashPaymentButton.disabled = true;
+    cardPaymentButton.disabled = true;
+
 }
 
 function showCashMessage(message) {
-  cashMessage.textContent = message;
+    cashMessage.textContent = message;
 }
 
 // =====================================
@@ -75,7 +79,9 @@ function showCashMessage(message) {
 // =====================================
 
 backHomeButton.addEventListener("click", () => {
-  window.location.href = "index.html";
+
+    window.location.href = "index.html";
+
 });
 
 // =====================================
@@ -83,98 +89,131 @@ backHomeButton.addEventListener("click", () => {
 // =====================================
 
 async function loadEvent() {
-  if (!eventId) {
-    throw new Error("Nessuna sagra selezionata.");
-  }
 
-  // La cassa legge soltanto la scheda pubblica.
-  const eventRef = doc(db, "publicEvents", eventId);
-  const eventSnapshot = await getDoc(eventRef);
+    if (!eventId) {
+        throw new Error("Nessuna sagra selezionata.");
+    }
 
-  if (!eventSnapshot.exists()) {
-    throw new Error(
-      "La sagra selezionata non esiste oppure non è disponibile."
+    // La cassa legge esclusivamente la scheda pubblica.
+
+    const eventRef = doc(
+        db,
+        "publicEvents",
+        eventId
     );
-  }
 
-  currentEvent = eventSnapshot.data();
+    const eventSnapshot = await getDoc(eventRef);
 
-  const isOpen =
-    currentEvent.status === "open" ||
-    currentEvent.status === "attiva";
+    if (!eventSnapshot.exists()) {
 
-  cashEventName.textContent =
-    currentEvent.name || "Sagra senza nome";
+        throw new Error(
+            "La sagra selezionata non esiste oppure non è disponibile."
+        );
 
-  cashEventStatus.textContent = isOpen
-    ? "Evento aperto"
-    : "Evento chiuso";
+    }
 
-  if (!isOpen) {
-    throw new Error(
-      "Questa sagra è chiusa. Non è possibile utilizzare la cassa."
-    );
-  }
+    currentEvent = eventSnapshot.data();
+
+    const isOpen =
+        currentEvent.status === "open" ||
+        currentEvent.status === "attiva";
+
+    cashEventName.textContent =
+        currentEvent.name || "Sagra senza nome";
+
+    cashEventStatus.textContent = isOpen
+        ? "Evento aperto"
+        : "Evento chiuso";
+
+    if (!isOpen) {
+
+        throw new Error(
+            "Questa sagra è chiusa. Non è possibile utilizzare la cassa."
+        );
+
+    }
+
 }
 
 // =====================================
-// CARICAMENTO PRODOTTI
+// CARICAMENTO PRODOTTI PUBBLICI
 // =====================================
 
 async function loadProducts() {
-  // I prodotti restano collegati all'evento originale.
-  const productsRef = collection(
-    db,
-    "events",
-    eventId,
-    "products"
-  );
 
-  const snapshot = await getDocs(productsRef);
+    // La cassa legge la copia pubblica dei prodotti.
+    // Non accede alla raccolta privata events.
 
-  products = [];
-
-  snapshot.forEach(productDocument => {
-    const data = productDocument.data();
-
-    if (data.active === false) return;
-
-    const price = Number(data.price);
-
-    if (!Number.isFinite(price) || price < 0) {
-      console.warn(
-        "Prodotto con prezzo non valido:",
-        productDocument.id
-      );
-
-      return;
-    }
-
-    products.push({
-      id: productDocument.id,
-      name: data.name || "Prodotto senza nome",
-      categoryId: data.categoryId || "",
-      categoryName: data.categoryName || "Senza categoria",
-      price,
-      imageUrl: data.imageUrl || ""
-    });
-  });
-
-  products.sort((a, b) =>
-    a.name.localeCompare(b.name, "it")
-  );
-
-  if (products.length === 0) {
-    showError(
-      "Non ci sono ancora prodotti attivi per questa sagra. " +
-      "Inseriscili dalla Gestione prodotti."
+    const productsRef = collection(
+        db,
+        "publicEvents",
+        eventId,
+        "products"
     );
 
-    return;
-  }
+    const snapshot = await getDocs(productsRef);
 
-  renderCategories();
-  renderProducts();
+    products = [];
+
+    snapshot.forEach(productDocument => {
+
+        const data = productDocument.data();
+
+        // I prodotti disattivati non vengono mostrati.
+
+        if (data.active === false) {
+            return;
+        }
+
+        const price = Number(data.price);
+
+        if (!Number.isFinite(price) || price < 0) {
+
+            console.warn(
+                "Prodotto con prezzo non valido:",
+                productDocument.id
+            );
+
+            return;
+
+        }
+
+        products.push({
+
+            id: productDocument.id,
+
+            name: data.name || "Prodotto senza nome",
+
+            categoryId: data.categoryId || "",
+
+            categoryName: data.categoryName || "Senza categoria",
+
+            price,
+
+            imageUrl: data.imageUrl || ""
+
+        });
+
+    });
+
+    products.sort((a, b) =>
+        a.name.localeCompare(b.name, "it")
+    );
+
+    if (products.length === 0) {
+
+        showError(
+            "Non ci sono ancora prodotti attivi per questa sagra. " +
+            "Inseriscili dalla Gestione prodotti."
+        );
+
+        return;
+
+    }
+
+    renderCategories();
+    renderProducts();
+
 }
 
 // =====================================
@@ -182,40 +221,52 @@ async function loadProducts() {
 // =====================================
 
 function getCategories() {
-  const names = [
-    ...new Set(
-      products.map(product => product.categoryName)
-    )
-  ];
 
-  return ["Tutti", ...names.sort((a, b) =>
-    a.localeCompare(b, "it")
-  )];
+    const names = [
+        ...new Set(
+            products.map(product => product.categoryName)
+        )
+    ];
+
+    return [
+        "Tutti",
+        ...names.sort((a, b) =>
+            a.localeCompare(b, "it")
+        )
+    ];
+
 }
 
 function renderCategories() {
-  categoryTabs.innerHTML = "";
 
-  getCategories().forEach(category => {
-    const button = document.createElement("button");
+    categoryTabs.innerHTML = "";
 
-    button.type = "button";
-    button.className = "category-tab";
+    getCategories().forEach(category => {
 
-    if (category === selectedCategory) {
-      button.classList.add("active");
-    }
+        const button = document.createElement("button");
 
-    button.textContent = category;
+        button.type = "button";
+        button.className = "category-tab";
 
-    button.addEventListener("click", () => {
-      selectedCategory = category;
-      renderCategories();
-      renderProducts();
+        if (category === selectedCategory) {
+            button.classList.add("active");
+        }
+
+        button.textContent = category;
+
+        button.addEventListener("click", () => {
+
+            selectedCategory = category;
+
+            renderCategories();
+            renderProducts();
+
+        });
+
+        categoryTabs.appendChild(button);
+
     });
 
-    categoryTabs.appendChild(button);
-  });
 }
 
 // =====================================
@@ -223,56 +274,72 @@ function renderCategories() {
 // =====================================
 
 productSearch.addEventListener("input", () => {
-  searchText = productSearch.value.trim().toLowerCase();
-  renderProducts();
+
+    searchText = productSearch.value.trim().toLowerCase();
+
+    renderProducts();
+
 });
 
 function renderProducts() {
-  productsGrid.innerHTML = "";
 
-  const filteredProducts = products.filter(product => {
-    const matchesCategory =
-      selectedCategory === "Tutti" ||
-      product.categoryName === selectedCategory;
+    productsGrid.innerHTML = "";
 
-    const matchesSearch =
-      product.name.toLowerCase().includes(searchText);
+    const filteredProducts = products.filter(product => {
 
-    return matchesCategory && matchesSearch;
-  });
+        const matchesCategory =
+            selectedCategory === "Tutti" ||
+            product.categoryName === selectedCategory;
 
-  if (filteredProducts.length === 0) {
-    const empty = document.createElement("p");
-    empty.textContent = "Nessun prodotto trovato.";
-    productsGrid.appendChild(empty);
-    return;
-  }
+        const matchesSearch =
+            product.name.toLowerCase().includes(searchText);
 
-  filteredProducts.forEach(product => {
-    const button = document.createElement("button");
+        return matchesCategory && matchesSearch;
 
-    button.type = "button";
-    button.className = "product-card";
-
-    const name = document.createElement("strong");
-    name.textContent = product.name;
-
-    const category = document.createElement("span");
-    category.className = "product-category";
-    category.textContent = product.categoryName;
-
-    const price = document.createElement("span");
-    price.className = "product-price";
-    price.textContent = formatEuro(product.price);
-
-    button.append(name, category, price);
-
-    button.addEventListener("click", () => {
-      addToCart(product);
     });
 
-    productsGrid.appendChild(button);
-  });
+    if (filteredProducts.length === 0) {
+
+        const empty = document.createElement("p");
+
+        empty.textContent = "Nessun prodotto trovato.";
+
+        productsGrid.appendChild(empty);
+
+        return;
+
+    }
+
+    filteredProducts.forEach(product => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "product-card";
+
+        const name = document.createElement("strong");
+        name.textContent = product.name;
+
+        const category = document.createElement("span");
+        category.className = "product-category";
+        category.textContent = product.categoryName;
+
+        const price = document.createElement("span");
+        price.className = "product-price";
+        price.textContent = formatEuro(product.price);
+
+        button.append(name, category, price);
+
+        button.addEventListener("click", () => {
+
+            addToCart(product);
+
+        });
+
+        productsGrid.appendChild(button);
+
+    });
+
 }
 
 // =====================================
@@ -280,66 +347,95 @@ function renderProducts() {
 // =====================================
 
 function addToCart(product) {
-  const existing = cart.find(item =>
-    item.productId === product.id
-  );
 
-  if (existing) {
-    existing.quantity += 1;
-  } else {
-    cart.push({
-      productId: product.id,
-      name: product.name,
-      categoryName: product.categoryName,
-      price: product.price,
-      quantity: 1
-    });
-  }
+    const existing = cart.find(item =>
+        item.productId === product.id
+    );
 
-  renderCart();
+    if (existing) {
+
+        existing.quantity += 1;
+
+    } else {
+
+        cart.push({
+
+            productId: product.id,
+
+            name: product.name,
+
+            categoryName: product.categoryName,
+
+            price: product.price,
+
+            quantity: 1
+
+        });
+
+    }
+
+    renderCart();
+
 }
 
 function increaseQuantity(productId) {
-  const item = cart.find(item =>
-    item.productId === productId
-  );
 
-  if (!item) return;
+    const item = cart.find(item =>
+        item.productId === productId
+    );
 
-  item.quantity += 1;
-  renderCart();
+    if (!item) {
+        return;
+    }
+
+    item.quantity += 1;
+
+    renderCart();
+
 }
 
 function decreaseQuantity(productId) {
-  const item = cart.find(item =>
-    item.productId === productId
-  );
 
-  if (!item) return;
-
-  item.quantity -= 1;
-
-  if (item.quantity <= 0) {
-    cart = cart.filter(item =>
-      item.productId !== productId
+    const item = cart.find(item =>
+        item.productId === productId
     );
-  }
 
-  renderCart();
+    if (!item) {
+        return;
+    }
+
+    item.quantity -= 1;
+
+    if (item.quantity <= 0) {
+
+        cart = cart.filter(item =>
+            item.productId !== productId
+        );
+
+    }
+
+    renderCart();
+
 }
 
 function removeFromCart(productId) {
-  cart = cart.filter(item =>
-    item.productId !== productId
-  );
 
-  renderCart();
+    cart = cart.filter(item =>
+        item.productId !== productId
+    );
+
+    renderCart();
+
 }
 
 function calculateTotal() {
-  return cart.reduce((total, item) => {
-    return total + item.price * item.quantity;
-  }, 0);
+
+    return cart.reduce((total, item) => {
+
+        return total + item.price * item.quantity;
+
+    }, 0);
+
 }
 
 // =====================================
@@ -347,106 +443,150 @@ function calculateTotal() {
 // =====================================
 
 function renderCart() {
-  cartItems.innerHTML = "";
 
-  if (cart.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "cart-empty";
+    cartItems.innerHTML = "";
 
-    const icon = document.createElement("span");
-    icon.textContent = "🧾";
+    if (cart.length === 0) {
 
-    const title = document.createElement("p");
-    title.textContent = "Lo scontrino è vuoto.";
+        const empty = document.createElement("div");
+        empty.className = "cart-empty";
 
-    const description = document.createElement("small");
-    description.textContent =
-      "Seleziona un prodotto per iniziare.";
+        const icon = document.createElement("span");
+        icon.textContent = "🧾";
 
-    empty.append(icon, title, description);
-    cartItems.appendChild(empty);
-  }
+        const title = document.createElement("p");
+        title.textContent = "Lo scontrino è vuoto.";
 
-  cart.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "cart-item";
+        const description = document.createElement("small");
+        description.textContent =
+            "Seleziona un prodotto per iniziare.";
 
-    const details = document.createElement("div");
+        empty.append(icon, title, description);
 
-    const name = document.createElement("div");
-    name.className = "cart-item-name";
-    name.textContent = item.name;
+        cartItems.appendChild(empty);
 
-    const price = document.createElement("div");
-    price.className = "cart-item-price";
-    price.textContent =
-      `${formatEuro(item.price)} × ${item.quantity}`;
+    }
 
-    const controls = document.createElement("div");
-    controls.className = "cart-item-controls";
+    cart.forEach(item => {
 
-    const decrease = document.createElement("button");
-    decrease.type = "button";
-    decrease.textContent = "−";
-    decrease.setAttribute("aria-label", "Diminuisci quantità");
+        const row = document.createElement("div");
+        row.className = "cart-item";
 
-    decrease.addEventListener("click", () => {
-      decreaseQuantity(item.productId);
+        const details = document.createElement("div");
+
+        const name = document.createElement("div");
+        name.className = "cart-item-name";
+        name.textContent = item.name;
+
+        const price = document.createElement("div");
+        price.className = "cart-item-price";
+
+        price.textContent =
+            `${formatEuro(item.price)} × ${item.quantity}`;
+
+        const controls = document.createElement("div");
+        controls.className = "cart-item-controls";
+
+        const decrease = document.createElement("button");
+
+        decrease.type = "button";
+        decrease.textContent = "−";
+
+        decrease.setAttribute(
+            "aria-label",
+            "Diminuisci quantità"
+        );
+
+        decrease.addEventListener("click", () => {
+
+            decreaseQuantity(item.productId);
+
+        });
+
+        const quantity = document.createElement("span");
+        quantity.textContent = item.quantity;
+
+        const increase = document.createElement("button");
+
+        increase.type = "button";
+        increase.textContent = "+";
+
+        increase.setAttribute(
+            "aria-label",
+            "Aumenta quantità"
+        );
+
+        increase.addEventListener("click", () => {
+
+            increaseQuantity(item.productId);
+
+        });
+
+        controls.append(
+            decrease,
+            quantity,
+            increase
+        );
+
+        const remove = document.createElement("button");
+
+        remove.type = "button";
+        remove.textContent = "×";
+
+        remove.setAttribute(
+            "aria-label",
+            "Rimuovi prodotto"
+        );
+
+        remove.addEventListener("click", () => {
+
+            removeFromCart(item.productId);
+
+        });
+
+        controls.appendChild(remove);
+
+        details.append(
+            name,
+            price,
+            controls
+        );
+
+        const subtotal = document.createElement("div");
+
+        subtotal.className = "cart-item-subtotal";
+
+        subtotal.textContent = formatEuro(
+            item.price * item.quantity
+        );
+
+        row.append(
+            details,
+            subtotal
+        );
+
+        cartItems.appendChild(row);
+
     });
 
-    const quantity = document.createElement("span");
-    quantity.textContent = item.quantity;
+    cartTotal.textContent = formatEuro(calculateTotal());
 
-    const increase = document.createElement("button");
-    increase.type = "button";
-    increase.textContent = "+";
-    increase.setAttribute("aria-label", "Aumenta quantità");
+    const hasItems = cart.length > 0;
 
-    increase.addEventListener("click", () => {
-      increaseQuantity(item.productId);
-    });
+    clearCartButton.disabled = !hasItems;
 
-    controls.append(decrease, quantity, increase);
+    // I pagamenti restano disabilitati fino alla realizzazione
+    // del sistema ordini, magazzino e conferma dei pagamenti.
 
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.textContent = "×";
-    remove.setAttribute("aria-label", "Rimuovi prodotto");
+    cashPaymentButton.disabled = true;
+    cardPaymentButton.disabled = true;
 
-    remove.addEventListener("click", () => {
-      removeFromCart(item.productId);
-    });
-
-    controls.appendChild(remove);
-
-    details.append(name, price, controls);
-
-    const subtotal = document.createElement("div");
-    subtotal.className = "cart-item-subtotal";
-    subtotal.textContent = formatEuro(
-      item.price * item.quantity
+    showCashMessage(
+        hasItems
+            ? "Scontrino in preparazione. Pagamenti non ancora attivi."
+            : ""
     );
 
-    row.append(details, subtotal);
-    cartItems.appendChild(row);
-  });
-
-  cartTotal.textContent = formatEuro(calculateTotal());
-
-  const hasItems = cart.length > 0;
-
-  clearCartButton.disabled = !hasItems;
-
-  // I pagamenti restano disabilitati fino alla realizzazione
-  // del sistema ordini, magazzino e conferma dei pagamenti.
-  cashPaymentButton.disabled = true;
-  cardPaymentButton.disabled = true;
-
-  showCashMessage(
-    hasItems
-      ? "Scontrino in preparazione. Pagamenti non ancora attivi."
-      : ""
-  );
 }
 
 // =====================================
@@ -454,16 +594,23 @@ function renderCart() {
 // =====================================
 
 clearCartButton.addEventListener("click", () => {
-  if (cart.length === 0) return;
 
-  const confirmed = confirm(
-    "Vuoi rimuovere tutti i prodotti dallo scontrino?"
-  );
+    if (cart.length === 0) {
+        return;
+    }
 
-  if (!confirmed) return;
+    const confirmed = confirm(
+        "Vuoi rimuovere tutti i prodotti dallo scontrino?"
+    );
 
-  cart = [];
-  renderCart();
+    if (!confirmed) {
+        return;
+    }
+
+    cart = [];
+
+    renderCart();
+
 });
 
 // =====================================
@@ -471,17 +618,21 @@ clearCartButton.addEventListener("click", () => {
 // =====================================
 
 cashPaymentButton.addEventListener("click", () => {
-  showCashMessage(
-    "La registrazione dei pagamenti in contanti sarà attivata " +
-    "dopo il collegamento degli ordini e del magazzino."
-  );
+
+    showCashMessage(
+        "La registrazione dei pagamenti in contanti sarà attivata " +
+        "dopo il collegamento degli ordini e del magazzino."
+    );
+
 });
 
 cardPaymentButton.addEventListener("click", () => {
-  showCashMessage(
-    "Il pagamento POS sarà attivato dopo il collegamento " +
-    "sicuro con il terminale."
-  );
+
+    showCashMessage(
+        "Il pagamento POS sarà attivato dopo il collegamento " +
+        "sicuro con il terminale."
+    );
+
 });
 
 // =====================================
@@ -489,28 +640,39 @@ cardPaymentButton.addEventListener("click", () => {
 // =====================================
 
 async function initializeCash() {
-  try {
-    await loadEvent();
-    await loadProducts();
 
-    receiptOrderNumber.textContent = "Nuovo ordine";
-    renderCart();
+    try {
 
-  } catch (error) {
-    console.error("Errore inizializzazione cassa:", error);
+        await loadEvent();
 
-    cashEventName.textContent = "Cassa non disponibile";
+        await loadProducts();
 
-    showError(
-      error.message || "Impossibile caricare la cassa."
-    );
-  }
+        receiptOrderNumber.textContent = "Nuovo ordine";
+
+        renderCart();
+
+    } catch (error) {
+
+        console.error(
+            "Errore inizializzazione cassa:",
+            error
+        );
+
+        cashEventName.textContent = "Cassa non disponibile";
+
+        showError(
+            error.message || "Impossibile caricare la cassa."
+        );
+
+    }
+
 }
 
 // =====================================
 // AVVIO PUBBLICO DELLA CASSA
 // =====================================
 
-// Non viene più richiesto l'accesso amministratore.
-// Le autorizzazioni effettive saranno gestite da Firestore.
+// Non viene richiesto l'accesso amministratore.
+// Le autorizzazioni effettive sono gestite da Firestore.
+
 initializeCash();
