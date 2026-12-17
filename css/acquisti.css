@@ -1,8 +1,8 @@
 
-/* =====================================
-   MAGAZZINO GENERALE
-   IDENTITÀ VIOLA / ARANCIONE
-===================================== */
+/* =========================================================
+   GRUPPO FESTE CASSA
+   MAGAZZINO GENERALE - IDENTITÀ VIOLA / ARANCIONE
+   ========================================================= */
 
 .purchases-container {
     max-width: 1200px;
@@ -149,8 +149,8 @@
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(112, 65, 197, 0.12);
+    border-color: var(--purple-light);
+    box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.12);
 }
 
 .form-group input::placeholder,
@@ -178,7 +178,7 @@
     display: none !important;
 }
 
-/* PULSANTI */
+/* PULSANTI PRINCIPALI */
 
 #savePurchaseButton,
 #saveConsumptionButton {
@@ -188,21 +188,20 @@
     padding: 14px 20px;
     border: none;
     border-radius: 13px;
-    background: linear-gradient(115deg, var(--primary), var(--primary-dark));
-    color: #ffffff;
+    background: var(--purple-gradient);
+    color: #FFFFFF;
     font-family: inherit;
     font-size: 14px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(112, 65, 197, 0.18);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 6px 16px rgba(74, 20, 140, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 #savePurchaseButton:hover,
 #saveConsumptionButton:hover:not(:disabled) {
     transform: translateY(-2px);
-    filter: brightness(1.07);
-    box-shadow: 0 9px 20px rgba(112, 65, 197, 0.25);
+    box-shadow: 0 9px 20px rgba(74, 20, 140, 0.25);
 }
 
 #savePurchaseButton:disabled,
@@ -238,7 +237,7 @@
     margin-top: 17px;
     padding: 22px;
     border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
+    border-left: 4px solid var(--purple-main);
     border-radius: 15px;
     background: var(--surface);
     box-shadow: 0 4px 15px rgba(49, 31, 83, 0.04);
@@ -246,13 +245,14 @@
 }
 
 .purchase-lot-card:hover {
-    border-color: var(--primary);
+    border-color: var(--purple-main);
     box-shadow: var(--shadow);
 }
 
-.purchase-lot-card h3 {
+.purchase-lot-card h3,
+.purchase-lot-card h4 {
     margin: 0 0 15px;
-    color: var(--primary);
+    color: var(--purple-main);
     font-size: 17px;
     font-weight: 800;
 }
@@ -270,23 +270,23 @@
 .purchase-lot-card select,
 .purchase-lot-card input {
     font-family: inherit;
-    border-radius: 10px;
+    border-radius: 11px;
 }
 
 .purchase-lot-card input,
 .purchase-lot-card select {
     max-width: 100%;
     padding: 11px 13px;
-    color: var(--text);
-    background: var(--background);
-    border: 1px solid var(--border);
+    color: var(--purple-dark);
+    background: #F3E5F5;
+    border: 1px solid #DCC8EE;
 }
 
 .purchase-lot-card input:focus,
 .purchase-lot-card select:focus {
     outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(112, 65, 197, 0.12);
+    border-color: var(--purple-light);
+    box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.12);
 }
 
 /* SELEZIONE LOTTI PER SAGRA */
@@ -299,19 +299,104 @@
     margin-bottom: 17px;
 }
 
+#lotAllocationContent form {
+    display: grid;
+    gap: 14px;
+    max-width: 650px;
+    margin-top: 20px;
+}
+
+#lotAllocationContent form label {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+#lotAllocationContent form select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 15px;
+    border: 1px solid #DCC8EE;
+    border-radius: 12px;
+    background: #F3E5F5;
+    color: #4A148C;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#lotAllocationContent form select:focus {
+    border-color: var(--purple-light);
+    box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.12);
+}
+
+#lotAllocationContent form select option {
+    background: #FFFFFF;
+    color: #2E0C5B;
+}
+
+/* PULSANTE SELEZIONA LOTTO PER LA SAGRA */
+
+#lotAllocationContent form > button {
+    width: 100%;
+    min-height: 49px;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 13px;
+    background: var(--purple-gradient);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(74, 20, 140, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#lotAllocationContent form > button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px rgba(74, 20, 140, 0.25);
+}
+
+#lotAllocationContent form > button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
 /* INFORMAZIONI LOTTO E DISPONIBILITÀ */
 
 #consumptionLotInfo {
     grid-column: 1 / -1;
     padding: 17px 20px;
     margin-top: 2px;
-    border: 1px solid rgba(112, 65, 197, 0.2);
+    border: 1px solid rgba(123, 31, 162, 0.2);
     border-radius: 14px;
-    background: var(--primary-light);
-    color: var(--text);
+    background: #F3E5F5;
+    color: #4A148C;
     font-size: 13px;
     line-height: 1.8;
     text-align: center;
+}
+
+/* SELECT CONSUMI INTERNI */
+
+#internalConsumptionForm select {
+    background: #F3E5F5;
+    border-color: #DCC8EE;
+    color: #4A148C;
+    font-weight: 650;
+}
+
+#internalConsumptionForm select:focus {
+    border-color: var(--purple-light);
+    box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.12);
 }
 
 /* STORICO CONSUMI */
@@ -322,6 +407,189 @@
 
 #internalConsumptionHistory > div {
     margin-bottom: 13px;
+}
+
+/* =========================================================
+   PULSANTI MODIFICA / ELIMINA / ANNULLA
+   NESSUNA EMOJI: SOLO TESTO
+   ========================================================= */
+
+#purchaseContent .purchase-card-actions,
+#lotAllocationContent .purchase-card-actions,
+#internalConsumptionHistory .purchase-card-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* Aspetto comune */
+
+#purchaseContent .purchase-card-actions button,
+#lotAllocationContent .purchase-card-actions button,
+#internalConsumptionHistory .purchase-card-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    padding: 9px 16px;
+    border: 1px solid #DCC8EE;
+    border-radius: 11px;
+    background: #F3E5F5;
+    color: #4A148C;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease,
+                color 0.2s ease, transform 0.2s ease;
+}
+
+/* Nasconde le vecchie etichette con emoji.
+   Le scritte vengono ricreate in modo pulito. */
+
+#purchaseContent .purchase-card-actions button,
+#lotAllocationContent .purchase-card-actions button,
+#internalConsumptionHistory .purchase-card-actions button {
+    font-size: 0 !important;
+    color: transparent !important;
+}
+
+#purchaseContent .purchase-card-actions button::after,
+#lotAllocationContent .purchase-card-actions button::after,
+#internalConsumptionHistory .purchase-card-actions button::after {
+    font-size: 12px;
+    line-height: 1.2;
+    color: #4A148C;
+    font-family: inherit;
+    font-weight: 750;
+}
+
+/* Magazzino: Modifica ed Elimina */
+
+#purchaseContent .purchase-card-actions button:first-child::after {
+    content: "Modifica";
+}
+
+#purchaseContent .purchase-card-actions button:last-child::after {
+    content: "Elimina";
+}
+
+/* Selezioni: Modifica selezione e Annulla selezione */
+
+#lotAllocationContent .purchase-card-actions button:first-child::after {
+    content: "Modifica selezione";
+}
+
+#lotAllocationContent .purchase-card-actions button:last-child::after {
+    content: "Annulla selezione";
+}
+
+/* Storico consumi */
+
+#internalConsumptionHistory .purchase-card-actions button:first-child::after {
+    content: "Modifica";
+}
+
+#internalConsumptionHistory .purchase-card-actions button:last-child::after {
+    content: "Annulla consumo";
+}
+
+/* Hover */
+
+#purchaseContent .purchase-card-actions button:hover:not(:disabled),
+#lotAllocationContent .purchase-card-actions button:hover:not(:disabled),
+#internalConsumptionHistory .purchase-card-actions button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: var(--purple-gradient);
+    border-color: var(--purple-main);
+    color: transparent !important;
+}
+
+#purchaseContent .purchase-card-actions button:hover:not(:disabled)::after,
+#lotAllocationContent .purchase-card-actions button:hover:not(:disabled)::after,
+#internalConsumptionHistory .purchase-card-actions button:hover:not(:disabled)::after {
+    color: #FFFFFF;
+}
+
+/* Pulsanti disabilitati */
+
+#purchaseContent .purchase-card-actions button:disabled,
+#lotAllocationContent .purchase-card-actions button:disabled,
+#internalConsumptionHistory .purchase-card-actions button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* TEMA SCURO */
+
+:root[data-theme="dark"] .purchase-stat-card,
+:root[data-theme="dark"] .purchase-section,
+:root[data-theme="dark"] .purchase-lot-card {
+    background: #1E1733;
+    border-color: #352849;
+}
+
+:root[data-theme="dark"] .purchase-lot-card h3,
+:root[data-theme="dark"] .purchase-lot-card h4 {
+    color: #D9B8FF;
+}
+
+:root[data-theme="dark"] .form-group input,
+:root[data-theme="dark"] .form-group select,
+:root[data-theme="dark"] .form-group textarea {
+    background: #130F21;
+    border-color: #403354;
+    color: #F5F0FF;
+}
+
+:root[data-theme="dark"] .purchase-lot-card input,
+:root[data-theme="dark"] .purchase-lot-card select,
+:root[data-theme="dark"] #lotAllocationContent form select,
+:root[data-theme="dark"] #internalConsumptionForm select {
+    background: #2B2042;
+    border-color: #594075;
+    color: #E8D5FF;
+}
+
+:root[data-theme="dark"] #lotAllocationContent form select option {
+    background: #1E1733;
+    color: #F5F0FF;
+}
+
+:root[data-theme="dark"] #consumptionLotInfo {
+    background: #2B2042;
+    border-color: #594075;
+    color: #E8D5FF;
+}
+
+:root[data-theme="dark"] #purchaseContent .purchase-card-actions button,
+:root[data-theme="dark"] #lotAllocationContent .purchase-card-actions button,
+:root[data-theme="dark"] #internalConsumptionHistory .purchase-card-actions button {
+    background: #2B2042;
+    border-color: #594075;
+    color: transparent !important;
+}
+
+:root[data-theme="dark"] #purchaseContent .purchase-card-actions button::after,
+:root[data-theme="dark"] #lotAllocationContent .purchase-card-actions button::after,
+:root[data-theme="dark"] #internalConsumptionHistory .purchase-card-actions button::after {
+    color: #E8D5FF;
+}
+
+:root[data-theme="dark"] #purchaseContent .purchase-card-actions button:hover:not(:disabled),
+:root[data-theme="dark"] #lotAllocationContent .purchase-card-actions button:hover:not(:disabled),
+:root[data-theme="dark"] #internalConsumptionHistory .purchase-card-actions button:hover:not(:disabled) {
+    background: var(--purple-gradient);
+    border-color: var(--purple-light);
+}
+
+:root[data-theme="dark"] #purchaseContent .purchase-card-actions button:hover:not(:disabled)::after,
+:root[data-theme="dark"] #lotAllocationContent .purchase-card-actions button:hover:not(:disabled)::after,
+:root[data-theme="dark"] #internalConsumptionHistory .purchase-card-actions button:hover:not(:disabled)::after {
+    color: #FFFFFF;
 }
 
 /* RESPONSIVE */
@@ -357,5 +625,11 @@
 
     #consumptionLotInfo {
         grid-column: 1;
+    }
+
+    #purchaseContent .purchase-card-actions button,
+    #lotAllocationContent .purchase-card-actions button,
+    #internalConsumptionHistory .purchase-card-actions button {
+        flex: 1 1 auto;
     }
 }
