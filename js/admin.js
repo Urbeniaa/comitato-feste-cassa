@@ -46,6 +46,9 @@ const manageEventsButton =
 const manageProductsButton =
     document.getElementById("manageProductsButton");
 
+const manageExpensesButton =
+    document.getElementById("manageExpensesButton");
+
 // =====================================
 // FORMATTAZIONE EURO
 // =====================================
@@ -339,6 +342,16 @@ manageProductsButton.addEventListener("click", () => {
 });
 
 // =====================================
+// GESTIONE SPESE
+// =====================================
+
+manageExpensesButton.addEventListener("click", () => {
+
+    window.location.href = "spese.html";
+
+});
+
+// =====================================
 // USCITA AMMINISTRATORE
 // =====================================
 
@@ -365,7 +378,6 @@ logoutButton.addEventListener("click", async () => {
 // =====================================
 
 const futureButtons = [
-    "manageExpensesButton",
     "manageRegistersButton",
     "archiveButton"
 ];
