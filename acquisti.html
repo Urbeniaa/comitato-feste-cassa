@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acquisti e costi | Gruppo Feste</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/acquisti.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <a href="admin.html" class="back-link">← Torna all'amministrazione</a>
+    </header>
+
+    <main class="purchases-container">
+
+        <section class="page-heading">
+            <h1>Gestione acquisti e costi</h1>
+            <p>
+                Gestisci gli acquisti, i costi unitari e le materie prime
+                utilizzate durante la sagra.
+            </p>
+        </section>
+
+        <section class="purchase-stats">
+
+            <article class="purchase-stat-card">
+                <span>Acquisti registrati</span>
+                <strong id="purchasesCount">0</strong>
+            </article>
+
+            <article class="purchase-stat-card">
+                <span>Totale acquisti</span>
+                <strong id="purchasesTotal">€ 0,00</strong>
+            </article>
+
+            <article class="purchase-stat-card">
+                <span>Prodotti gestiti</span>
+                <strong id="managedProductsCount">0</strong>
+            </article>
+
+        </section>
+
+        <section class="purchase-section">
+            <h2>Seleziona la sagra</h2>
+
+            <select id="eventSelect">
+                <option value="">Caricamento sagre...</option>
+            </select>
+        </section>
+
+        <section class="purchase-section">
+            <h2>Gestione acquisti</h2>
+
+            <p>
+                Qui potrai registrare acquisti a confezione,
+                singoli oppure a peso.
+            </p>
+
+            <div id="purchaseMessage"></div>
+
+            <div id="purchaseContent">
+                La gestione degli acquisti verrà configurata nel prossimo passaggio.
+            </div>
+        </section>
+
+    </main>
+
+    <script type="module" src="js/acquisti.js"></script>
+
+</body>
+</html>
