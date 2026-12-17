@@ -1,4 +1,3 @@
-
 import { auth, db } from "./firebase.js";
 
 import {
@@ -1332,12 +1331,8 @@ function renderLotAllocations() {
             quantity.textContent =
                 `Quantità iniziale del lotto: ${selection.initialQuantitySnapshot} ${selection.baseUnit}`;
 
-            /*
-             * NUOVO:
-             * Recuperiamo il lotto originale dal magazzino.
-             * Non utilizziamo la quantità salvata al momento
-             * della selezione, perché potrebbe essere cambiata.
-             */
+            // Recupera sempre la disponibilità reale dal magazzino.
+            // Non utilizza la quantità registrata al momento della selezione.
 
             const currentLot = currentLots.find(
                 item => item.id === selection.lotId
@@ -1386,66 +1381,6 @@ function renderLotAllocations() {
             container.appendChild(card);
         });
     }
-
-    /* VECCHIO STORICO ASSEGNAZIONI */
-
-    const legacyAllocations = currentAllocations.filter(
-        allocation => allocation.status === "active"
-    );
-
-    if (legacyAllocations.length > 0) {
-        const legacyHeading = document.createElement("h3");
-
-        legacyHeading.textContent =
-            "Storico delle assegnazioni precedenti";
-
-        legacyHeading.style.marginTop = "30px";
-
-        container.appendChild(legacyHeading);
-
-        const legacyNotice = document.createElement("p");
-
-        legacyNotice.textContent =
-            "Queste sono assegnazioni create con la precedente modalità manuale. Sono conservate nello storico e non vengono convertite automaticamente.";
-
-        container.appendChild(legacyNotice);
-
-        legacyAllocations.forEach(allocation => {
-            const card = document.createElement("article");
-
-            card.className = "purchase-lot-card";
-
-            const product = document.createElement("h4");
-
-            product.textContent =
-                allocation.productNameSnapshot || "Prodotto";
-
-            const festival = document.createElement("p");
-
-            festival.textContent =
-                `Sagra: ${allocation.eventNameSnapshot || "Non indicata"}`;
-
-            const quantity = document.createElement("p");
-
-            quantity.textContent =
-                `Quantità assegnata in precedenza: ${allocation.quantityAllocated} ${allocation.baseUnit}`;
-
-            const cost = document.createElement("p");
-
-            cost.textContent =
-                `Costo attribuito in precedenza: ${formatEuro(allocation.allocatedCostCents)}`;
-
-            card.append(
-                product,
-                festival,
-                quantity,
-                cost
-            );
-
-            container.appendChild(card);
-        });
-    }
-}
 
     /* VECCHIO STORICO ASSEGNAZIONI */
 
