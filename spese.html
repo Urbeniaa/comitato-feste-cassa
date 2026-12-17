@@ -86,9 +86,9 @@
             </nav>
 
             <div class="sidebar-bottom">
-                <a href="admin.html" class="sidebar-logout">
-                    ← Torna all'amministrazione
-                </a>
+                <button class="sidebar-logout" id="logoutButton" type="button">
+                    ↪ Esci dal gestionale
+                </button>
             </div>
         </aside>
 
@@ -101,7 +101,7 @@
                         <div class="brand-icon">GF</div>
                         <div>
                             <h2>Gestione spese</h2>
-                            <span>Controllo economico delle manifestazioni</span>
+                            <span>Controllo dei costi delle manifestazioni</span>
                         </div>
                     </div>
 
@@ -125,20 +125,20 @@
                         <span class="eyebrow">GESTIONE ECONOMICA</span>
                         <h1>Spese e servizi</h1>
                         <p>
-                            Registra, organizza e controlla tutte le spese
-                            sostenute per ciascuna manifestazione.
+                            Registra e controlla tutte le spese sostenute
+                            per ciascuna manifestazione, mantenendo uno
+                            storico ordinato e consultabile.
                         </p>
                     </section>
 
                     <!-- SELEZIONE SAGRA -->
-                    <section class="admin-section expense-section">
+                    <section class="admin-section">
                         <div class="admin-section-heading">
                             <div>
-                                <span class="section-step">01</span>
                                 <h2>Seleziona manifestazione</h2>
                                 <p>
-                                    Scegli la sagra per consultare e gestire
-                                    le relative spese.
+                                    Scegli la sagra per visualizzarne
+                                    e gestirne le spese.
                                 </p>
                             </div>
                         </div>
@@ -157,16 +157,14 @@
                             </div>
 
                             <p id="eventSelectionMessage"
-                               class="expense-message"
-                               aria-live="polite"></p>
+                               class="expense-message"></p>
                         </div>
                     </section>
 
                     <!-- RIEPILOGO -->
-                    <section class="admin-section expense-section">
+                    <section class="admin-section">
                         <div class="admin-section-heading">
                             <div>
-                                <span class="section-step">02</span>
                                 <h2>Riepilogo spese</h2>
                                 <p>
                                     Una panoramica delle registrazioni
@@ -175,40 +173,34 @@
                             </div>
                         </div>
 
-                        <div class="admin-stats expense-stats">
-                            <div class="admin-card expense-stat-card">
-                                <div class="expense-stat-icon">€</div>
+                        <div class="admin-stats">
+                            <div class="admin-card">
                                 <span>Totale spese</span>
                                 <strong id="expensesTotal">€ 0,00</strong>
                             </div>
 
-                            <div class="admin-card expense-stat-card">
-                                <div class="expense-stat-icon">#</div>
+                            <div class="admin-card">
                                 <span>Numero registrazioni</span>
                                 <strong id="expensesCount">0</strong>
                             </div>
                         </div>
                     </section>
 
-                    <!-- REGISTRAZIONE SPESA -->
-                    <section class="admin-section expense-section">
+                    <!-- NUOVA SPESA -->
+                    <section class="admin-section">
                         <div class="admin-section-heading">
                             <div>
-                                <span class="section-step">03</span>
                                 <h2>Registra una spesa</h2>
                                 <p>
-                                    Inserisci i costi sostenuti per la
-                                    manifestazione selezionata.
+                                    Inserisci i costi sostenuti
+                                    per la manifestazione.
                                 </p>
                             </div>
                         </div>
 
                         <form id="expenseForm" class="expense-form">
 
-                            <div class="expense-form-heading">
-                                <div class="expense-form-icon">+</div>
-                                <h3 id="expenseFormTitle">Nuova spesa</h3>
-                            </div>
+                            <h3 id="expenseFormTitle">Nuova spesa</h3>
 
                             <div class="form-grid">
 
@@ -221,7 +213,7 @@
                                         type="text"
                                         id="expenseDescription"
                                         maxlength="150"
-                                        placeholder="Es. Noleggio bagni chimici"
+                                        placeholder="Es. Noleggio attrezzature"
                                         required
                                     >
                                 </div>
@@ -236,28 +228,14 @@
                                             Seleziona categoria
                                         </option>
                                         <option value="SIAE">SIAE</option>
-                                        <option value="Bagni chimici">
-                                            Bagni chimici
-                                        </option>
-                                        <option value="Energia elettrica">
-                                            Energia elettrica
-                                        </option>
+                                        <option value="Bagni chimici">Bagni chimici</option>
+                                        <option value="Energia elettrica">Energia elettrica</option>
                                         <option value="Noleggi">Noleggi</option>
-                                        <option value="Service e audio">
-                                            Service e audio
-                                        </option>
-                                        <option value="Trasporti">
-                                            Trasporti
-                                        </option>
-                                        <option value="Materiali">
-                                            Materiali
-                                        </option>
-                                        <option value="Personale e servizi">
-                                            Personale e servizi
-                                        </option>
-                                        <option value="Altre spese">
-                                            Altre spese
-                                        </option>
+                                        <option value="Service e audio">Service e audio</option>
+                                        <option value="Trasporti">Trasporti</option>
+                                        <option value="Materiali">Materiali</option>
+                                        <option value="Personale e servizi">Personale e servizi</option>
+                                        <option value="Altre spese">Altre spese</option>
                                     </select>
                                 </div>
 
@@ -308,6 +286,7 @@
                                role="alert"></p>
 
                             <div class="form-actions">
+
                                 <button
                                     type="button"
                                     id="cancelExpenseEdit"
@@ -324,20 +303,20 @@
                                 >
                                     Registra spesa
                                 </button>
+
                             </div>
 
                         </form>
                     </section>
 
-                    <!-- STORICO -->
-                    <section class="admin-section expense-section">
+                    <!-- STORICO SPESE -->
+                    <section class="admin-section">
                         <div class="admin-section-heading">
                             <div>
-                                <span class="section-step">04</span>
                                 <h2>Storico delle spese</h2>
                                 <p>
-                                    Consulta le registrazioni e modifica
-                                    o elimina quelle necessarie.
+                                    Consulta le registrazioni e gestisci
+                                    eventuali modifiche.
                                 </p>
                             </div>
                         </div>
@@ -361,5 +340,6 @@
 
     <script type="module" src="js/theme.js"></script>
     <script type="module" src="js/spese.js"></script>
+
 </body>
 </html>
