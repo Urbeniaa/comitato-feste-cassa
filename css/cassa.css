@@ -70,6 +70,10 @@ button:disabled {
   border-radius: 8px;
 }
 
+#backHomeButton:hover {
+  background: rgba(255,255,255,.1);
+}
+
 /* LAYOUT */
 
 .cash-layout {
@@ -131,78 +135,136 @@ button:disabled {
   border: 1px solid #d8deea;
   border-radius: 9px;
   outline: none;
+  background: #fff;
 }
 
 #productSearch:focus {
   border-color: #7652c9;
+  box-shadow: 0 0 0 3px rgba(118, 82, 201, .1);
 }
 
 /* CATEGORIE */
 
 .category-tabs {
+  display: none !important;
+}
+
+#productsGrid.products-grid {
   display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin: 24px 0;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 25px;
 }
 
-.category-tab {
-  padding: 10px 16px;
-  border: 1px solid #dce2ed;
-  border-radius: 9px;
-  background: #f7f8fb;
-  color: #334155;
+/* SINGOLA SEZIONE CATEGORIA */
+
+.product-category-section {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e8ebf2;
 }
 
-.category-tab.active {
+.product-category-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.product-category-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 17px;
+  padding: 0 0 12px;
+  border-bottom: 2px solid #7652c9;
+  color: #26334a;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+
+.product-category-title::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 23px;
+  flex-shrink: 0;
+  border-radius: 5px;
   background: #7652c9;
-  color: white;
-  border-color: #7652c9;
 }
 
-/* PRODOTTI */
+/* GRIGLIA PRODOTTI */
 
-.products-grid {
+.product-category-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  gap: 14px;
+  gap: 13px;
+  width: 100%;
 }
 
 .product-card {
-  min-height: 145px;
+  min-height: 125px;
   border: 1px solid #e0e5ee;
   border-radius: 12px;
   background: white;
-  padding: 14px;
+  padding: 16px 13px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  align-items: flex-start;
   text-align: left;
   transition: .15s ease;
 }
 
 .product-card:hover {
   border-color: #7652c9;
+  background: #faf8ff;
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(60, 40, 100, .1);
 }
 
+.product-card:active {
+  transform: scale(.98);
+}
+
 .product-card strong {
   font-size: 15px;
+  line-height: 1.4;
   color: #172235;
 }
 
 .product-card .product-price {
   color: #7652c9;
   font-weight: bold;
-  font-size: 18px;
-  margin-top: 15px;
+  font-size: 19px;
+  margin-top: 16px;
 }
 
 .product-card .product-category {
   color: #8792a3;
   font-size: 11px;
   margin-top: 6px;
+}
+
+/* STATI VUOTI E AVVISI */
+
+.empty-state {
+  padding: 35px 20px;
+  text-align: center;
+  border: 1px dashed #cbd3e0;
+  border-radius: 12px;
+  color: #667287;
+  background: #fafbfc;
+  line-height: 1.6;
+}
+
+.cash-message {
+  min-height: 18px;
+  color: #667287;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 12px;
 }
 
 /* SCONTRINO */
@@ -218,6 +280,10 @@ button:disabled {
   background: #fff7f7;
   padding: 9px 12px;
   border-radius: 8px;
+}
+
+#clearCartButton:hover:not(:disabled) {
+  background: #ffecec;
 }
 
 .cart-items {
@@ -279,6 +345,11 @@ button:disabled {
   background: #f7f8fb;
 }
 
+.cart-item-controls button:hover {
+  border-color: #7652c9;
+  color: #7652c9;
+}
+
 .cart-item-controls span {
   min-width: 20px;
   text-align: center;
@@ -335,14 +406,6 @@ button:disabled {
   background: #7652c9;
 }
 
-.cash-message {
-  min-height: 18px;
-  color: #667287;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 12px;
-}
-
 /* RESPONSIVE */
 
 @media (max-width: 950px) {
@@ -385,7 +448,29 @@ button:disabled {
     width: 100%;
   }
 
-  .products-grid {
+  #productsGrid.products-grid {
+    gap: 22px;
+  }
+
+  .product-category-title {
+    font-size: 17px;
+  }
+
+  .product-category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .product-card {
+    min-height: 110px;
+    padding: 12px 10px;
+  }
+
+  .product-card strong {
+    font-size: 14px;
+  }
+
+  .product-card .product-price {
+    font-size: 17px;
   }
 }
