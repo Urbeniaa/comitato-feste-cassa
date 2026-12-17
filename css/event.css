@@ -1,0 +1,397 @@
+
+/* =========================================
+   GRUPPO FESTE - DETTAGLIO SAGRA
+   Identità visiva viola / arancione
+========================================= */
+
+.event-container {
+  --event-purple: #7046d8;
+  --event-purple-dark: #5530b5;
+  --event-orange: #f28a32;
+  --event-orange-light: #fff0df;
+
+  --event-bg: #f6f5fa;
+  --event-card: #ffffff;
+  --event-text: #29243a;
+  --event-muted: #817c91;
+  --event-border: #eae7f1;
+
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 28px 34px;
+  color: var(--event-text);
+}
+
+:root[data-theme="dark"] .event-container {
+  --event-bg: #171522;
+  --event-card: #242132;
+  --event-text: #f3efff;
+  --event-muted: #aaa3bd;
+  --event-border: #393449;
+  --event-orange-light: #493324;
+}
+
+body:has(.event-container) {
+  background: var(--event-bg);
+}
+
+/* Intestazione */
+
+.event-container .topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--event-border);
+  background: transparent;
+  box-shadow: none;
+}
+
+.event-container .topbar h2 {
+  margin: 0;
+  color: var(--event-text);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.event-container .topbar .brand span {
+  display: block;
+  margin-top: 5px;
+  color: var(--event-muted);
+  font-size: 13px;
+}
+
+.event-container .theme-toggle {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--event-border);
+  border-radius: 14px;
+  background: var(--event-card);
+  color: var(--event-text);
+  font-size: 19px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.event-container .theme-toggle:hover {
+  border-color: var(--event-purple);
+  transform: translateY(-2px);
+}
+
+/* Link indietro */
+
+.event-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 24px;
+  color: var(--event-purple);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.event-back-link:hover {
+  color: var(--event-orange);
+  transform: translateX(-3px);
+}
+
+.event-back-link span {
+  font-size: 20px;
+}
+
+/* Scheda principale sagra */
+
+.event-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  padding: 36px;
+  margin-bottom: 34px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #5530b5 0%, #8055e5 65%, #a178ed 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 35px rgba(94, 58, 181, 0.20);
+}
+
+.event-hero::after {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  right: -75px;
+  top: -110px;
+  border: 35px solid rgba(255,255,255,0.09);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.event-hero-icon {
+  flex-shrink: 0;
+  width: 82px;
+  height: 82px;
+  display: grid;
+  place-items: center;
+  border-radius: 23px;
+  background: rgba(255,255,255,0.16);
+  font-size: 39px;
+}
+
+.event-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.event-eyebrow {
+  display: inline-block;
+  margin-bottom: 9px;
+  color: var(--event-orange);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.event-hero .event-eyebrow {
+  color: #ffd5a9;
+}
+
+.event-hero h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.event-hero p {
+  margin: 10px 0 13px;
+  color: rgba(255,255,255,0.83);
+  font-size: 14px;
+}
+
+.event-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 5px 13px;
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 30px;
+  background: rgba(255,255,255,0.15);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Sezioni */
+
+.event-section {
+  margin-bottom: 34px;
+}
+
+.event-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 19px;
+}
+
+.event-section-heading h2 {
+  margin: 0;
+  color: var(--event-text);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.event-section-heading p {
+  margin: 7px 0 0;
+  color: var(--event-muted);
+  font-size: 13px;
+}
+
+.event-section-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--event-orange-light);
+  font-size: 23px;
+}
+
+/* Riquadri fondi */
+
+.event-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.event-info-card {
+  position: relative;
+  min-width: 0;
+  padding: 25px;
+  overflow: hidden;
+  border: 1px solid var(--event-border);
+  border-radius: 20px;
+  background: var(--event-card);
+  box-shadow: 0 5px 18px rgba(39, 27, 74, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-info-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(39, 27, 74, 0.09);
+}
+
+.event-info-icon {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 19px;
+  border-radius: 14px;
+  font-size: 21px;
+}
+
+.event-info-icon.purple {
+  background: rgba(112, 70, 216, 0.12);
+}
+
+.event-info-icon.orange {
+  background: var(--event-orange-light);
+}
+
+.event-info-card > span {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--event-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.event-info-card strong {
+  display: block;
+  color: var(--event-text);
+  font-size: clamp(22px, 3vw, 29px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.event-info-card small {
+  display: block;
+  margin-top: 9px;
+  color: var(--event-muted);
+  font-size: 12px;
+}
+
+.event-total-card {
+  border-color: rgba(112, 70, 216, 0.25);
+  background: linear-gradient(
+    145deg,
+    var(--event-card),
+    rgba(112, 70, 216, 0.055)
+  );
+}
+
+.event-error {
+  display: none;
+  margin: 20px 0;
+  padding: 14px 17px;
+  border: 1px solid #efb6b6;
+  border-radius: 12px;
+  background: #fff0f0;
+  color: #a52e2e;
+  font-size: 13px;
+}
+
+.event-error:not(:empty) {
+  display: block;
+}
+
+.event-footer {
+  margin-top: 45px;
+  padding: 22px 0 8px;
+  border-top: 1px solid var(--event-border);
+  color: var(--event-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Responsive */
+
+@media (max-width: 950px) {
+  .event-container {
+    padding: 24px;
+  }
+
+  .event-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .event-total-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .event-container {
+    padding: 18px 14px;
+  }
+
+  .event-container .topbar {
+    align-items: flex-start;
+  }
+
+  .event-container .topbar h2 {
+    font-size: 21px;
+  }
+
+  .event-hero {
+    align-items: flex-start;
+    gap: 15px;
+    padding: 23px 18px;
+    border-radius: 19px;
+  }
+
+  .event-hero-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 16px;
+    font-size: 27px;
+  }
+
+  .event-hero h1 {
+    font-size: 24px;
+  }
+
+  .event-info-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .event-total-card {
+    grid-column: auto;
+  }
+
+  .event-info-card {
+    padding: 20px;
+  }
+
+  .event-section-heading h2 {
+    font-size: 19px;
+  }
+
+  .event-section-icon {
+    width: 42px;
+    height: 42px;
+  }
+}
