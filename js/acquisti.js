@@ -1170,7 +1170,7 @@ function renderLotAllocations() {
                 getPurchaseUnitPrice(selectedLot);
 
             availability.textContent =
-                `Disponibilità attuale: ${remaining} ${selectedLot.baseUnit}. ` +
+                `Disponibilità attuale condivisa: ${remaining} ${selectedLot.baseUnit}. ` +
                 `Costo originale: ${formatEuro(selectedLot.totalCostCents)}. ` +
                 `${purchasePriceData.description}: ${formatEuro(purchasePriceData.priceCents)}.`;
         });
@@ -1332,6 +1332,34 @@ function renderLotAllocations() {
             quantity.textContent =
                 `Quantità iniziale del lotto: ${selection.initialQuantitySnapshot} ${selection.baseUnit}`;
 
+            /*
+             * NUOVO:
+             * Recuperiamo il lotto originale dal magazzino.
+             * Non utilizziamo la quantità salvata al momento
+             * della selezione, perché potrebbe essere cambiata.
+             */
+
+            const currentLot = currentLots.find(
+                item => item.id === selection.lotId
+            );
+
+            const currentRemaining = currentLot
+                ? Number(
+                    currentLot.remainingQuantity ??
+                    currentLot.initialQuantity
+                )
+                : null;
+
+            const currentAvailability = document.createElement("p");
+
+            if (currentRemaining !== null) {
+                currentAvailability.textContent =
+                    `Disponibilità condivisa attuale: ${currentRemaining} ${currentLot.baseUnit}`;
+            } else {
+                currentAvailability.textContent =
+                    "Disponibilità condivisa attuale: lotto non trovato nel magazzino.";
+            }
+
             const cost = document.createElement("p");
 
             cost.textContent =
@@ -1340,7 +1368,9 @@ function renderLotAllocations() {
             const status = document.createElement("p");
 
             status.textContent =
-                "Stato: selezionato. Nessuna quantità è stata ancora scalata per questa selezione.";
+                currentRemaining !== null
+                    ? "Stato: lotto selezionato. La disponibilità viene aggiornata in base ai movimenti effettivi del magazzino."
+                    : "Stato: lotto non disponibile.";
 
             card.append(
                 product,
@@ -1348,6 +1378,7 @@ function renderLotAllocations() {
                 lot,
                 priority,
                 quantity,
+                currentAvailability,
                 cost,
                 status
             );
@@ -1355,6 +1386,66 @@ function renderLotAllocations() {
             container.appendChild(card);
         });
     }
+
+    /* VECCHIO STORICO ASSEGNAZIONI */
+
+    const legacyAllocations = currentAllocations.filter(
+        allocation => allocation.status === "active"
+    );
+
+    if (legacyAllocations.length > 0) {
+        const legacyHeading = document.createElement("h3");
+
+        legacyHeading.textContent =
+            "Storico delle assegnazioni precedenti";
+
+        legacyHeading.style.marginTop = "30px";
+
+        container.appendChild(legacyHeading);
+
+        const legacyNotice = document.createElement("p");
+
+        legacyNotice.textContent =
+            "Queste sono assegnazioni create con la precedente modalità manuale. Sono conservate nello storico e non vengono convertite automaticamente.";
+
+        container.appendChild(legacyNotice);
+
+        legacyAllocations.forEach(allocation => {
+            const card = document.createElement("article");
+
+            card.className = "purchase-lot-card";
+
+            const product = document.createElement("h4");
+
+            product.textContent =
+                allocation.productNameSnapshot || "Prodotto";
+
+            const festival = document.createElement("p");
+
+            festival.textContent =
+                `Sagra: ${allocation.eventNameSnapshot || "Non indicata"}`;
+
+            const quantity = document.createElement("p");
+
+            quantity.textContent =
+                `Quantità assegnata in precedenza: ${allocation.quantityAllocated} ${allocation.baseUnit}`;
+
+            const cost = document.createElement("p");
+
+            cost.textContent =
+                `Costo attribuito in precedenza: ${formatEuro(allocation.allocatedCostCents)}`;
+
+            card.append(
+                product,
+                festival,
+                quantity,
+                cost
+            );
+
+            container.appendChild(card);
+        });
+    }
+}
 
     /* VECCHIO STORICO ASSEGNAZIONI */
 
