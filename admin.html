@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#f7f5fc">
-    <title>Area Amministratore | Gruppo Feste</title>
+    <meta name="theme-color" content="#F6F5FA">
+    <title>Dashboard | Gruppo Feste Cassa</title>
 
     <script>
         try {
@@ -24,258 +24,435 @@
 
 <body>
 
-    <header class="topbar">
-        <div class="brand">
-            <h2>GRUPPO FESTE</h2>
-            <span>Area amministratore</span>
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="app-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">GF</div>
+
+            <div class="sidebar-brand-text">
+                <strong>GRUPPO FESTE</strong>
+                <span>GESTIONALE COMITATO</span>
+            </div>
         </div>
 
-        <div class="topbar-actions">
-            <button
-                class="theme-toggle"
-                id="themeToggle"
-                type="button"
-                aria-label="Attiva tema scuro"
-                title="Cambia tema">
-                <span id="themeToggleIcon" aria-hidden="true">🌙</span>
-            </button>
+        <div class="sidebar-label">MENU PRINCIPALE</div>
 
-            <button id="logoutButton" class="primary-button">
-                Esci
+        <nav class="sidebar-nav">
+
+            <a href="admin.html" class="sidebar-link active">
+                <span class="sidebar-link-icon">▦</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#gestione-sagre" class="sidebar-link">
+                <span class="sidebar-link-icon">🎪</span>
+                <span>Gestione sagre</span>
+            </a>
+
+            <a href="prodotti.html" class="sidebar-link">
+                <span class="sidebar-link-icon">🍽️</span>
+                <span>Gestione prodotti</span>
+            </a>
+
+            <a href="spese.html" class="sidebar-link">
+                <span class="sidebar-link-icon">€</span>
+                <span>Gestione spese</span>
+            </a>
+
+            <a href="acquisti.html" class="sidebar-link">
+                <span class="sidebar-link-icon">🛒</span>
+                <span>Gestione acquisti</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-label">ALTRE FUNZIONI</div>
+
+        <nav class="sidebar-nav">
+
+            <span class="sidebar-link disabled"
+                  title="Funzione non ancora disponibile">
+                <span class="sidebar-link-icon">🧾</span>
+                <span>Gestione casse</span>
+            </span>
+
+            <span class="sidebar-link disabled"
+                  title="Funzione non ancora disponibile">
+                <span class="sidebar-link-icon">📚</span>
+                <span>Archivio storico</span>
+            </span>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button id="logoutButton" class="sidebar-logout" type="button">
+                <span class="sidebar-link-icon">↪</span>
+                Esci dal gestionale
             </button>
         </div>
-    </header>
 
-    <main class="container admin-container">
+    </aside>
 
-        <section class="welcome">
-            <h1>Dashboard amministratore</h1>
-            <p>
-                Benvenuto nell'area di gestione del Comitato Feste.
-                Da qui potrai controllare sagre, casse, incassi e spese.
-            </p>
-        </section>
+    <!-- CONTENUTO PRINCIPALE -->
 
-        <section class="admin-section">
-            <h2>Riepilogo generale</h2>
+    <main class="app-main">
 
-            <div class="admin-stats">
+        <div class="page-content admin-container">
 
-                <div class="admin-card">
-                    <span>Incasso complessivo</span>
-                    <strong id="totalRevenue">€ 0,00</strong>
+            <!-- HEADER -->
+
+            <header class="topbar">
+
+                <div class="brand">
+                    <div>
+                        <h2>Dashboard</h2>
+                        <span>Area amministratore · Comitato Feste</span>
+                    </div>
                 </div>
 
-                <div class="admin-card">
-                    <span>Totale spese</span>
-                    <strong id="totalExpenses">€ 0,00</strong>
+                <div class="topbar-actions">
+
+                    <button
+                        class="theme-toggle"
+                        id="themeToggle"
+                        type="button"
+                        aria-label="Attiva tema scuro"
+                        title="Cambia tema">
+                        <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+                    </button>
+
                 </div>
 
-                <div class="admin-card">
-                    <span>Guadagno netto</span>
-                    <strong id="netRevenue">€ 0,00</strong>
+            </header>
+
+            <!-- BENVENUTO -->
+
+            <section class="welcome" id="dashboard">
+
+                <span class="eyebrow">PANORAMICA GENERALE</span>
+
+                <h1>Benvenuto nel gestionale!</h1>
+
+                <p>
+                    Da qui puoi controllare le attività del Comitato,
+                    gestire le manifestazioni e monitorare la situazione economica.
+                </p>
+
+            </section>
+
+            <!-- RIEPILOGO GENERALE -->
+
+            <section class="admin-section">
+
+                <div class="admin-section-title">
+                    <div>
+                        <span class="section-eyebrow">ANDAMENTO ECONOMICO</span>
+                        <h2>Riepilogo generale</h2>
+                    </div>
                 </div>
 
-                <div class="admin-card">
-                    <span>Fondo iniziale casse</span>
-                    <strong id="totalInitialFloat">€ 0,00</strong>
-                </div>
+                <div class="admin-stats">
 
-            </div>
-        </section>
-
-        <section class="admin-section">
-            <h2>Situazione delle casse</h2>
-
-            <div class="admin-stats">
-
-                <div class="admin-card">
-                    <span>Cassa principale</span>
-                    <strong id="mainRegisterRevenue">€ 0,00</strong>
-                </div>
-
-                <div class="admin-card">
-                    <span>Cassa bevande analcoliche</span>
-                    <strong id="drinksRegisterRevenue">€ 0,00</strong>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- GESTIONE SAGRE -->
-
-        <section class="admin-section">
-
-            <div class="admin-section-heading">
-                <div>
-                    <h2>Gestione sagre</h2>
-                    <p>
-                        Crea e gestisci le manifestazioni del Comitato.
-                    </p>
-                </div>
-
-                <button
-                    type="button"
-                    id="newEventAdminButton"
-                    class="primary-button">
-                    + Nuova sagra
-                </button>
-            </div>
-
-            <!-- MODULO NUOVA SAGRA -->
-
-            <form id="newEventAdminForm" class="event-form" hidden>
-
-                <h3>Crea una nuova sagra</h3>
-
-                <div class="form-grid">
-
-                    <div class="form-field form-full">
-                        <label for="eventName">Nome della manifestazione</label>
-                        <input
-                            type="text"
-                            id="eventName"
-                            placeholder="Es. Sagra della Porchetta"
-                            maxlength="100"
-                            required>
+                    <div class="admin-card stat-revenue">
+                        <div class="admin-card-icon">€</div>
+                        <span>Incasso complessivo</span>
+                        <strong id="totalRevenue">€ 0,00</strong>
+                        <small>Entrate registrate</small>
                     </div>
 
-                    <div class="form-field">
-                        <label for="eventStartDate">Data di inizio</label>
-                        <input
-                            type="date"
-                            id="eventStartDate"
-                            required>
+                    <div class="admin-card stat-expenses">
+                        <div class="admin-card-icon">↗</div>
+                        <span>Totale spese</span>
+                        <strong id="totalExpenses">€ 0,00</strong>
+                        <small>Costi registrati</small>
                     </div>
 
-                    <div class="form-field">
-                        <label for="eventEndDate">Data di fine</label>
-                        <input
-                            type="date"
-                            id="eventEndDate"
-                            required>
+                    <div class="admin-card stat-profit">
+                        <div class="admin-card-icon">✓</div>
+                        <span>Guadagno netto</span>
+                        <strong id="netRevenue">€ 0,00</strong>
+                        <small>Risultato economico</small>
                     </div>
 
-                    <div class="form-field">
-                        <label for="initialFloatMain">
-                            Fondo iniziale cassa principale (€)
-                        </label>
-                        <input
-                            type="number"
-                            id="initialFloatMain"
-                            min="0"
-                            step="0.01"
-                            value="0.00"
-                            required>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="initialFloatDrinks">
-                            Fondo iniziale cassa bevande analcoliche (€)
-                        </label>
-                        <input
-                            type="number"
-                            id="initialFloatDrinks"
-                            min="0"
-                            step="0.01"
-                            value="0.00"
-                            required>
+                    <div class="admin-card stat-float">
+                        <div class="admin-card-icon">▣</div>
+                        <span>Fondo iniziale casse</span>
+                        <strong id="totalInitialFloat">€ 0,00</strong>
+                        <small>Fondi di apertura</small>
                     </div>
 
                 </div>
 
-                <div class="event-open-info">
-                    <strong>Stato iniziale: APERTA</strong>
-                    <span>
-                        Le casse potranno registrare le vendite
-                        quando la manifestazione sarà avviata.
-                    </span>
+            </section>
+
+            <!-- SITUAZIONE CASSE -->
+
+            <section class="admin-section">
+
+                <div class="admin-section-title">
+                    <div>
+                        <span class="section-eyebrow">POSTAZIONI</span>
+                        <h2>Situazione delle casse</h2>
+                    </div>
                 </div>
 
-                <p id="newEventError" class="form-error" role="alert"></p>
+                <div class="admin-stats admin-register-stats">
 
-                <div class="form-actions">
+                    <div class="admin-card register-card">
+                        <div class="admin-card-icon">🧾</div>
+                        <span>Cassa principale</span>
+                        <strong id="mainRegisterRevenue">€ 0,00</strong>
+                        <small>Incasso postazione principale</small>
+                    </div>
+
+                    <div class="admin-card register-card">
+                        <div class="admin-card-icon">🥤</div>
+                        <span>Cassa bevande analcoliche</span>
+                        <strong id="drinksRegisterRevenue">€ 0,00</strong>
+                        <small>Incasso postazione bevande</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- GESTIONE SAGRE -->
+
+            <section class="admin-section" id="gestione-sagre">
+
+                <div class="admin-section-heading">
+
+                    <div>
+                        <span class="section-eyebrow">MANIFESTAZIONI</span>
+                        <h2>Gestione sagre</h2>
+                        <p>
+                            Crea e gestisci le manifestazioni del Comitato.
+                        </p>
+                    </div>
 
                     <button
                         type="button"
-                        id="cancelNewEvent"
-                        class="secondary-button">
-                        Annulla
+                        id="newEventAdminButton"
+                        class="primary-button">
+                        + Nuova sagra
+                    </button>
+
+                </div>
+
+                <!-- MODULO NUOVA SAGRA -->
+
+                <form id="newEventAdminForm" class="event-form" hidden>
+
+                    <div class="event-form-heading">
+                        <div>
+                            <span class="section-eyebrow">NUOVA MANIFESTAZIONE</span>
+                            <h3>Crea una nuova sagra</h3>
+                        </div>
+                        <span class="form-heading-icon">🎪</span>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-field form-full">
+                            <label for="eventName">
+                                Nome della manifestazione
+                            </label>
+
+                            <input
+                                type="text"
+                                id="eventName"
+                                placeholder="Es. Sagra della Porchetta"
+                                maxlength="100"
+                                required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="eventStartDate">
+                                Data di inizio
+                            </label>
+
+                            <input
+                                type="date"
+                                id="eventStartDate"
+                                required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="eventEndDate">
+                                Data di fine
+                            </label>
+
+                            <input
+                                type="date"
+                                id="eventEndDate"
+                                required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="initialFloatMain">
+                                Fondo iniziale cassa principale (€)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="initialFloatMain"
+                                min="0"
+                                step="0.01"
+                                value="0.00"
+                                required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="initialFloatDrinks">
+                                Fondo iniziale cassa bevande analcoliche (€)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="initialFloatDrinks"
+                                min="0"
+                                step="0.01"
+                                value="0.00"
+                                required>
+                        </div>
+
+                    </div>
+
+                    <div class="event-open-info">
+                        <strong>● Stato iniziale: APERTA</strong>
+                        <span>
+                            Le casse potranno registrare le vendite
+                            quando la manifestazione sarà avviata.
+                        </span>
+                    </div>
+
+                    <p id="newEventError" class="form-error" role="alert"></p>
+
+                    <div class="form-actions">
+
+                        <button
+                            type="button"
+                            id="cancelNewEvent"
+                            class="secondary-button">
+                            Annulla
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="saveNewEvent"
+                            class="primary-button">
+                            Crea e salva sagra
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <!-- ELENCO SAGRE -->
+
+                <div id="adminEventsList" class="events-list">
+
+                    <div class="empty-state">
+                        Caricamento delle sagre...
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- STRUMENTI AMMINISTRATIVI -->
+
+            <section class="admin-section">
+
+                <div class="admin-section-title">
+                    <div>
+                        <span class="section-eyebrow">GESTIONE</span>
+                        <h2>Strumenti amministrativi</h2>
+                    </div>
+                </div>
+
+                <div class="admin-menu">
+
+                    <button
+                        class="admin-menu-button"
+                        id="manageEventsButton"
+                        type="button">
+                        <span class="admin-menu-icon">🎪</span>
+                        <strong>Gestione sagre</strong>
+                        <small>Crea e consulta gli eventi</small>
+                        <span class="admin-menu-arrow">→</span>
                     </button>
 
                     <button
-                        type="submit"
-                        id="saveNewEvent"
-                        class="primary-button">
-                        Crea e salva sagra
+                        class="admin-menu-button"
+                        id="manageProductsButton"
+                        type="button">
+                        <span class="admin-menu-icon">🍽️</span>
+                        <strong>Gestione prodotti</strong>
+                        <small>Modifica prodotti, immagini e prezzi</small>
+                        <span class="admin-menu-arrow">→</span>
+                    </button>
+
+                    <button
+                        class="admin-menu-button"
+                        id="manageExpensesButton"
+                        type="button">
+                        <span class="admin-menu-icon">💶</span>
+                        <strong>Gestione spese</strong>
+                        <small>Registra e consulta le spese</small>
+                        <span class="admin-menu-arrow">→</span>
+                    </button>
+
+                    <button
+                        class="admin-menu-button"
+                        id="managePurchasesButton"
+                        type="button">
+                        <span class="admin-menu-icon">🛒</span>
+                        <strong>Gestione acquisti</strong>
+                        <small>Acquisti, lotti e costi dei prodotti</small>
+                        <span class="admin-menu-arrow">→</span>
+                    </button>
+
+                    <button
+                        class="admin-menu-button"
+                        id="manageRegistersButton"
+                        type="button">
+                        <span class="admin-menu-icon">🧾</span>
+                        <strong>Gestione casse</strong>
+                        <small>Controlla le postazioni</small>
+                        <span class="admin-menu-arrow">→</span>
+                    </button>
+
+                    <button
+                        class="admin-menu-button"
+                        id="archiveButton"
+                        type="button">
+                        <span class="admin-menu-icon">📚</span>
+                        <strong>Archivio storico</strong>
+                        <small>Consulta le sagre precedenti</small>
+                        <span class="admin-menu-arrow">→</span>
                     </button>
 
                 </div>
 
-            </form>
+            </section>
 
-            <div id="adminEventsList" class="events-list">
-                <div class="empty-state">
-                    Caricamento delle sagre...
-                </div>
-            </div>
+            <footer class="admin-footer">
+                <p>Gruppo Feste Cassa · Pannello amministrativo</p>
+            </footer>
 
-        </section>
-
-        <!-- STRUMENTI AMMINISTRATIVI -->
-
-        <section class="admin-section">
-            <h2>Strumenti amministrativi</h2>
-
-            <div class="admin-menu">
-
-                <button class="admin-menu-button" id="manageEventsButton">
-                    <span>🎪</span>
-                    <strong>Gestione sagre</strong>
-                    <small>Crea e consulta gli eventi</small>
-                </button>
-
-                <button class="admin-menu-button" id="manageProductsButton">
-                    <span>🍽️</span>
-                    <strong>Gestione prodotti</strong>
-                    <small>Modifica prodotti, immagini e prezzi</small>
-                </button>
-
-                <button class="admin-menu-button" id="manageExpensesButton">
-                    <span>💶</span>
-                    <strong>Gestione spese</strong>
-                    <small>Registra e consulta le spese</small>
-                </button>
-
-                <button class="admin-menu-button" id="managePurchasesButton">
-                    <span>🛒</span>
-                    <strong>Gestione acquisti</strong>
-                    <small>Registra acquisti, confezioni e costi dei prodotti</small>
-                </button>
-
-                <button class="admin-menu-button" id="manageRegistersButton">
-                    <span>🧾</span>
-                    <strong>Gestione casse</strong>
-                    <small>Controlla le due postazioni</small>
-                </button>
-
-                <button class="admin-menu-button" id="archiveButton">
-                    <span>📚</span>
-                    <strong>Archivio storico</strong>
-                    <small>Consulta le sagre precedenti</small>
-                </button>
-
-            </div>
-        </section>
+        </div>
 
     </main>
 
-    <footer class="admin-footer">
-        <p>Gruppo Feste · Pannello amministrativo</p>
-    </footer>
+</div>
 
-    <script type="module" src="js/theme.js"></script>
-    <script type="module" src="js/admin.js"></script>
+<script type="module" src="js/theme.js"></script>
+<script type="module" src="js/admin.js"></script>
 
 </body>
 </html>
