@@ -24,10 +24,12 @@
         <section class="page-heading">
             <h1>Magazzino generale</h1>
             <p>
-                Registra gli acquisti, gestisci i lotti e assegna
-                le quantità alle diverse sagre.
+                Registra gli acquisti, gestisci i lotti e monitora
+                le disponibilità condivise tra le diverse sagre.
             </p>
         </section>
+
+        <!-- STATISTICHE -->
 
         <section class="purchase-stats">
 
@@ -55,8 +57,9 @@
             <h2>Registra un nuovo acquisto</h2>
 
             <p>
-                Ogni registrazione creerà un lotto distinto,
-                conservando il prezzo realmente pagato.
+                Ogni registrazione crea un lotto distinto e conserva
+                il prezzo realmente pagato, senza fare medie
+                con gli altri acquisti dello stesso prodotto.
             </p>
 
             <form id="purchaseForm">
@@ -87,7 +90,7 @@
                         id="purchaseQuantity"
                         min="0.001"
                         step="0.001"
-                        placeholder="Es. 12"
+                        placeholder="Es. 10"
                         required
                     >
                 </div>
@@ -112,7 +115,7 @@
                         id="unitsPerPack"
                         min="1"
                         step="1"
-                        placeholder="Es. 12"
+                        placeholder="Es. 8"
                     >
                 </div>
 
@@ -125,7 +128,7 @@
                         id="totalPurchaseCost"
                         min="0.01"
                         step="0.01"
-                        placeholder="Es. 6.60"
+                        placeholder="Es. 67.50"
                         required
                     >
                 </div>
@@ -157,7 +160,7 @@
                     <input
                         type="text"
                         id="lotLabel"
-                        placeholder="Es. Primo acquisto, promozione..."
+                        placeholder="Es. Primo acquisto, prezzo promozionale..."
                     >
                 </div>
 
@@ -182,15 +185,16 @@
 
         </section>
 
-        <!-- MAGAZZINO -->
+        <!-- MAGAZZINO GENERALE -->
 
         <section class="purchase-section">
 
             <h2>Magazzino generale</h2>
 
             <p>
-                Qui compariranno tutti i lotti registrati,
-                le quantità disponibili e i relativi costi.
+                Qui trovi tutti gli acquisti registrati, i costi
+                originali e le quantità realmente disponibili.
+                Ogni lotto mantiene il proprio prezzo di acquisto.
             </p>
 
             <div id="purchaseMessage"></div>
@@ -201,20 +205,144 @@
 
         </section>
 
-        <!-- ASSEGNAZIONE ALLE SAGRE -->
+        <!-- SELEZIONE LOTTI PER LE SAGRE -->
 
         <section class="purchase-section">
 
-            <h2>Assegnazione alle sagre</h2>
+            <h2>Selezione dei lotti per le sagre</h2>
 
             <p>
-                Potrai scegliere un lotto, indicare la quantità
-                da utilizzare e assegnarla alla sagra desiderata.
+                Seleziona i lotti che vuoi utilizzare per ciascuna
+                sagra. Non devi assegnare quantità: il magazzino
+                è condiviso tra tutte le sagre e la disponibilità
+                viene aggiornata con i movimenti effettivi.
+            </p>
+
+            <p>
+                Se selezioni più lotti dello stesso prodotto,
+                l'ordine di selezione stabilisce la priorità:
+                il sistema utilizzerà prima il lotto con priorità
+                più alta e passerà automaticamente al successivo
+                quando sarà esaurito.
+            </p>
+
+            <p>
+                Lo stesso lotto può essere selezionato per più sagre.
+                La quantità disponibile mostrata sarà sempre quella
+                realmente rimasta nel magazzino generale.
             </p>
 
             <div id="lotAllocationContent">
-                La gestione delle assegnazioni verrà configurata
-                nel prossimo passaggio.
+                Caricamento delle selezioni dei lotti...
+            </div>
+
+        </section>
+
+        <!-- CONSUMI INTERNI DEL COMITATO -->
+
+        <section class="purchase-section">
+
+            <h2>Consumi interni del comitato</h2>
+
+            <p>
+                Registra i prodotti utilizzati dai volontari
+                durante una sagra. Questi movimenti riducono
+                il magazzino e vengono conteggiati tra i costi
+                della sagra, senza essere considerati vendite
+                o incassi.
+            </p>
+
+            <form id="internalConsumptionForm">
+
+                <div class="form-group">
+                    <label for="consumptionEvent">
+                        Sagra
+                    </label>
+
+                    <select id="consumptionEvent" required>
+                        <option value="">
+                            Seleziona una sagra
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="consumptionLot">
+                        Prodotto e lotto di acquisto
+                    </label>
+
+                    <select
+                        id="consumptionLot"
+                        required
+                        disabled
+                    >
+                        <option value="">
+                            Prima seleziona una sagra
+                        </option>
+                    </select>
+                </div>
+
+                <div id="consumptionLotInfo">
+                    Seleziona una sagra e un lotto per visualizzare
+                    la disponibilità attuale e il costo effettivo.
+                </div>
+
+                <div class="form-group">
+                    <label for="consumptionQuantity">
+                        Quantità consumata
+                    </label>
+
+                    <input
+                        type="number"
+                        id="consumptionQuantity"
+                        min="0.001"
+                        step="0.001"
+                        placeholder="Inserisci la quantità"
+                        required
+                        disabled
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="consumptionReason">
+                        Motivo del consumo
+                    </label>
+
+                    <input
+                        type="text"
+                        id="consumptionReason"
+                        placeholder="Es. Consumo volontari"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="consumptionNotes">
+                        Note (facoltative)
+                    </label>
+
+                    <textarea
+                        id="consumptionNotes"
+                        rows="3"
+                        placeholder="Eventuali informazioni aggiuntive"
+                    ></textarea>
+                </div>
+
+                <button
+                    type="submit"
+                    id="saveConsumptionButton"
+                    disabled
+                >
+                    Registra consumo interno
+                </button>
+
+            </form>
+
+            <div id="consumptionMessage"></div>
+
+            <h3>Storico dei consumi interni</h3>
+
+            <div id="internalConsumptionHistory">
+                Caricamento dello storico...
             </div>
 
         </section>
