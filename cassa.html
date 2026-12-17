@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14243a">
+  <title>Registratore di cassa | Gruppo Feste</title>
+  <link rel="stylesheet" href="css/cassa.css">
+</head>
+
+<body>
+  <header class="cash-topbar">
+    <div>
+      <h1>Gruppo Feste</h1>
+      <p id="cashEventName">Caricamento sagra...</p>
+    </div>
+
+    <div class="cash-header-actions">
+      <span id="cashEventStatus">Cassa</span>
+      <button id="backHomeButton" type="button">Torna alle sagre</button>
+    </div>
+  </header>
+
+  <main class="cash-layout">
+
+    <section class="products-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Prodotti</h2>
+          <p>Seleziona i prodotti da aggiungere allo scontrino.</p>
+        </div>
+        <input
+          type="search"
+          id="productSearch"
+          placeholder="Cerca prodotto..."
+          aria-label="Cerca prodotto">
+      </div>
+
+      <nav id="categoryTabs" class="category-tabs"></nav>
+
+      <div id="productsGrid" class="products-grid">
+        <p>Caricamento prodotti...</p>
+      </div>
+    </section>
+
+    <aside class="receipt-panel">
+      <div class="receipt-heading">
+        <div>
+          <h2>Scontrino</h2>
+          <p id="receiptOrderNumber">Nuovo ordine</p>
+        </div>
+        <button id="clearCartButton" type="button">Svuota</button>
+      </div>
+
+      <div id="cartItems" class="cart-items">
+        <div class="cart-empty">
+          <span>🧾</span>
+          <p>Lo scontrino è vuoto.</p>
+          <small>Seleziona un prodotto per iniziare.</small>
+        </div>
+      </div>
+
+      <div class="receipt-summary">
+        <div class="receipt-total">
+          <span>TOTALE</span>
+          <strong id="cartTotal">€ 0,00</strong>
+        </div>
+
+        <div class="payment-actions">
+          <button id="cashPaymentButton" type="button" disabled>
+            Contanti
+          </button>
+
+          <button id="cardPaymentButton" type="button" disabled>
+            POS
+          </button>
+        </div>
+
+        <p id="cashMessage" class="cash-message"></p>
+      </div>
+    </aside>
+
+  </main>
+
+  <script type="module" src="js/cassa.js"></script>
+</body>
+</html>
