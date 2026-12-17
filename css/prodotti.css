@@ -1,98 +1,107 @@
 
-/* =====================================
-   GESTIONE PRODOTTI
-   IDENTITÀ VIOLA / ARANCIONE
-===================================== */
+/* =====================================================
+   GRUPPO FESTE - GESTIONE PRODOTTI
+   Identità visiva viola / arancione
+===================================================== */
 
 .products-container {
-    padding-top: 30px;
-    padding-bottom: 60px;
-    color: var(--text);
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 28px 30px 60px;
+    box-sizing: border-box;
+    color: var(--text, #1E1B2E);
 }
 
-.back-link {
-    display: inline-block;
-    color: var(--primary);
-    text-decoration: none;
-    margin-bottom: 25px;
-    font-size: 14px;
-    font-weight: 700;
-    transition: color 0.2s ease;
-}
-
-.back-link:hover {
-    color: var(--secondary);
-}
+/* INTRODUZIONE */
 
 .products-container .welcome {
-    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+    padding: 34px;
+    margin-bottom: 28px;
+    border-radius: 24px;
+    background: linear-gradient(120deg, #4A148C 0%, #2E0C5B 100%);
+    color: #FFFFFF;
+    box-shadow: 0 12px 30px rgba(46, 12, 91, 0.13);
+}
+
+.products-container .welcome::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    right: -65px;
+    top: -105px;
+    border: 35px solid rgba(255,255,255,0.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.products-container .welcome .eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #FFD49B;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
 }
 
 .products-container .welcome h1 {
-    font-size: 30px;
-    margin-bottom: 10px;
-    color: var(--text);
+    position: relative;
+    z-index: 1;
+    margin: 0 0 10px;
+    color: #FFFFFF;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+    line-height: 1.2;
 }
 
-/* =====================================
-   PANNELLI
-===================================== */
+.products-container .welcome p {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+    margin: 0;
+    color: rgba(255,255,255,0.84);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* PANNELLI */
 
 .products-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 25px;
-    margin-bottom: 25px;
-    box-shadow: var(--shadow);
+    box-sizing: border-box;
+    width: 100%;
+    padding: 27px;
+    margin-bottom: 24px;
+    background: var(--surface, #FFFFFF);
+    border: 1px solid var(--border, #E8E6F0);
+    border-radius: 22px;
+    box-shadow: 0 5px 20px rgba(35, 18, 65, 0.045);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .products-panel h2 {
-    color: var(--text);
-    font-size: 21px;
-    margin-bottom: 20px;
+    margin: 0 0 10px;
+    color: var(--text, #1E1B2E);
+    font-size: 20px;
+    font-weight: 800;
 }
 
 .products-panel > p,
 .products-heading p {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.6;
+    color: var(--muted, #6C6785);
+    font-size: 13px;
+    line-height: 1.65;
 }
-
-/* =====================================
-   SELEZIONE SAGRA
-===================================== */
-
-.products-panel select {
-    width: 100%;
-    box-sizing: border-box;
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 13px 14px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 15px;
-    outline: none;
-}
-
-.products-panel select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(112, 65, 197, 0.12);
-}
-
-/* =====================================
-   INTESTAZIONI
-===================================== */
 
 .products-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 18px;
     flex-wrap: wrap;
-    margin-bottom: 22px;
+    margin-bottom: 23px;
 }
 
 .products-heading h2 {
@@ -101,29 +110,69 @@
 
 .products-heading p {
     margin: 0;
-}
-
-/* =====================================
-   MODULI DI INSERIMENTO
-===================================== */
-
-.management-form {
-    display: flex;
-    flex-direction: column;
-    gap: 17px;
     max-width: 650px;
 }
+
+.section-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    margin-bottom: 12px;
+    border-radius: 9px;
+    background: #F3E5F5;
+    color: #6A1B9A;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* SELEZIONE SAGRA */
+
+.event-selection-panel {
+    border-left: 4px solid #7B1FA2;
+}
+
+.products-panel select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 15px;
+    border: 1px solid var(--border, #E8E6F0);
+    border-radius: 12px;
+    outline: none;
+    background: var(--surface-secondary, #F6F5FA);
+    color: var(--text, #1E1B2E);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.products-panel select:focus {
+    border-color: #7B1FA2;
+    box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.12);
+}
+
+/* CAMPI E MODULI */
 
 .form-field {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    width: 100%;
 }
 
 .form-field label {
-    color: var(--text);
-    font-size: 14px;
+    color: var(--text, #1E1B2E);
+    font-size: 13px;
     font-weight: 700;
+}
+
+.management-form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    max-width: 680px;
 }
 
 .management-form input,
@@ -133,16 +182,17 @@
 .product-form select,
 .product-form textarea {
     width: 100%;
+    min-height: 47px;
     box-sizing: border-box;
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 13px 14px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 15px;
+    padding: 12px 15px;
+    border: 1px solid var(--border, #E8E6F0);
+    border-radius: 12px;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    background: var(--surface-secondary, #F6F5FA);
+    color: var(--text, #1E1B2E);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .management-form input:focus,
@@ -151,31 +201,80 @@
 .product-form input:focus,
 .product-form select:focus,
 .product-form textarea:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(112, 65, 197, 0.12);
+    border-color: #7B1FA2;
+    box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.12);
 }
 
 .management-form input::placeholder,
 .product-form input::placeholder,
 .management-form textarea::placeholder,
 .product-form textarea::placeholder {
-    color: var(--muted);
+    color: var(--muted, #6C6785);
+    opacity: 0.8;
 }
 
 .management-form button {
     align-self: flex-start;
 }
 
-.form-error {
-    color: var(--danger);
+/* PULSANTI */
+
+.products-container .primary-button,
+.products-container .secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 45px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
     font-size: 13px;
-    line-height: 1.5;
-    margin: 0;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
 
-/* =====================================
-   ELENCHI CATEGORIE E CATALOGO
-===================================== */
+.products-container .primary-button {
+    background: linear-gradient(180deg, #4A148C 0%, #2E0C5B 100%);
+    color: #FFFFFF;
+    box-shadow: 0 5px 13px rgba(74, 20, 140, 0.16);
+}
+
+.products-container .primary-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(74, 20, 140, 0.23);
+}
+
+.products-container .secondary-button {
+    background: #F3E5F5;
+    color: #6A1B9A;
+}
+
+.products-container .secondary-button:hover:not(:disabled) {
+    background: #EAD5EF;
+    transform: translateY(-1px);
+}
+
+.products-container button:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ERRORI */
+
+.form-error {
+    min-height: 0;
+    margin: 0;
+    color: #DC2626;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ELENCHI CATEGORIE E CATALOGO */
 
 .management-list {
     display: flex;
@@ -189,26 +288,28 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 15px 17px;
-    background: var(--surface-secondary);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    color: var(--text);
-    transition: border-color 0.2s ease;
+    min-height: 52px;
+    padding: 13px 17px;
+    box-sizing: border-box;
+    border: 1px solid var(--border, #E8E6F0);
+    border-radius: 13px;
+    background: var(--surface-secondary, #F6F5FA);
+    color: var(--text, #1E1B2E);
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .management-item:hover {
-    border-color: var(--primary);
+    border-color: #B68ACD;
+    transform: translateX(2px);
 }
 
 .management-item strong {
+    color: var(--text, #1E1B2E);
     font-size: 14px;
     font-weight: 700;
 }
 
-/* =====================================
-   NUOVO PRODOTTO
-===================================== */
+/* MODULO PRODOTTO */
 
 #addProductButton {
     margin-bottom: 20px;
@@ -220,16 +321,20 @@
 
 .product-form {
     margin-top: 10px;
-    border-color: var(--primary);
-    border-top: 3px solid var(--primary);
-    background: var(--surface);
-    box-shadow: var(--shadow);
+    border: 1px solid #DCC6E9;
+    border-top: 4px solid #7B1FA2;
+    background: var(--surface, #FFFFFF);
+    box-shadow: 0 8px 25px rgba(46, 12, 91, 0.07);
+}
+
+.product-form h2 {
+    margin-bottom: 22px;
 }
 
 .product-form form {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 19px;
 }
 
 .product-form .form-actions {
@@ -240,12 +345,10 @@
     margin-top: 5px;
 }
 
-/* =====================================
-   SEZIONI PER CATEGORIA
-===================================== */
+/* SEZIONI PER CATEGORIA */
 
 .product-category-section {
-    margin-bottom: 30px;
+    margin-bottom: 32px;
 }
 
 .product-category-section:last-child {
@@ -253,216 +356,307 @@
 }
 
 .product-category-title {
-    color: var(--primary);
-    font-size: 19px;
-    font-weight: 800;
-    margin-bottom: 16px;
-    padding-bottom: 11px;
-    border-bottom: 2px solid var(--primary);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
+    margin: 0 0 17px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border, #E8E6F0);
+    color: #4A148C;
+    font-size: 19px;
+    font-weight: 800;
 }
 
 .product-category-title::before {
     content: "";
+    display: block;
     width: 5px;
-    height: 23px;
+    height: 25px;
+    flex: 0 0 5px;
     border-radius: 5px;
-    background: linear-gradient(
-        180deg,
-        var(--primary),
-        var(--secondary)
-    );
+    background: linear-gradient(180deg, #7B1FA2, #FF8C1A);
 }
 
-/* =====================================
-   GRIGLIA PRODOTTI
-===================================== */
+/* GRIGLIA PRODOTTI */
 
 .products-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    gap: 20px;
 }
 
-/* =====================================
-   SINGOLO PRODOTTO
-===================================== */
+/* SCHEDA PRODOTTO */
 
 .product-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 3px 12px rgba(40, 25, 70, 0.045);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border, #E8E6F0);
+    border-radius: 19px;
+    background: var(--surface, #FFFFFF);
+    box-shadow: 0 4px 15px rgba(35, 18, 65, 0.045);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .product-card:hover {
     transform: translateY(-4px);
-    border-color: var(--primary);
-    box-shadow: var(--shadow-hover);
+    border-color: #C6A7DC;
+    box-shadow: 0 12px 25px rgba(46, 12, 91, 0.10);
 }
 
-/* IMMAGINI PRODOTTI */
+/* IMMAGINI */
 
 .product-image {
-    width: 100%;
-    height: 175px;
-    background: var(--surface-secondary);
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 185px;
     overflow: hidden;
+    background: var(--surface-secondary, #F6F5FA);
 }
 
 .product-image img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
-    transition: transform 0.3s ease;
+    transition: transform 0.35s ease;
 }
 
 .product-card:hover .product-image img {
-    transform: scale(1.04);
+    transform: scale(1.045);
 }
 
 .product-image-placeholder {
-    font-size: 45px;
-    color: var(--muted);
+    font-size: 42px;
+    color: var(--muted, #6C6785);
 }
 
-/* INFORMAZIONI PRODOTTO */
+/* DETTAGLI PRODOTTO */
 
 .product-info {
-    padding: 17px;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
     flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 18px;
 }
 
 .product-info h3 {
-    color: var(--text);
-    font-size: 17px;
     margin: 0;
+    color: var(--text, #1E1B2E);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
 }
 
 .product-category-label {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     width: fit-content;
-    color: var(--primary);
-    background: var(--primary-light);
-    border-radius: 7px;
-    padding: 6px 9px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #F3E5F5;
+    color: #6A1B9A;
     font-size: 11px;
-    font-weight: 700;
-}
-
-.product-price {
-    color: var(--primary);
-    font-size: 22px;
     font-weight: 800;
 }
 
+.product-price {
+    color: #F57C00;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+}
+
 .product-status {
-    color: var(--success);
-    font-size: 12px;
-    font-weight: 700;
+    color: #16A34A;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
 }
 
 .product-status.inactive {
-    color: var(--danger);
+    color: #DC2626;
 }
 
 /* AZIONI PRODOTTO */
 
 .product-actions {
     display: flex;
-    gap: 8px;
+    width: 100%;
+    gap: 9px;
     margin-top: auto;
-    padding-top: 8px;
+    padding-top: 7px;
 }
 
 .product-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: 1;
+    min-height: 39px;
+    padding: 9px 10px;
     border: none;
-    border-radius: 9px;
-    padding: 10px;
-    cursor: pointer;
+    border-radius: 10px;
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    transition: all 0.2s ease;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .edit-product-button {
-    background: var(--primary-light);
-    color: var(--primary);
+    background: #F3E5F5;
+    color: #6A1B9A;
 }
 
 .edit-product-button:hover {
-    background: var(--primary);
-    color: white;
+    background: #6A1B9A;
+    color: #FFFFFF;
 }
 
 .toggle-product-button {
-    background: rgba(255, 146, 46, 0.13);
-    color: var(--secondary-dark);
+    background: #FFF3E0;
+    color: #E65100;
 }
 
 .toggle-product-button:hover {
-    background: var(--secondary);
-    color: #38200b;
+    background: #FF8C1A;
+    color: #FFFFFF;
 }
 
-/* =====================================
-   STATO VUOTO
-===================================== */
+.product-actions button:hover {
+    transform: translateY(-1px);
+}
+
+/* STATO VUOTO */
 
 .products-grid .empty-state,
 .management-list .empty-state {
     grid-column: 1 / -1;
-    background: var(--surface-secondary);
-    border: 1px dashed var(--border);
-    border-radius: 12px;
-    padding: 25px;
-    text-align: center;
-    color: var(--muted);
-    line-height: 1.6;
-}
-
-.management-list .empty-state {
     width: 100%;
     box-sizing: border-box;
+    padding: 28px 22px;
+    border: 1px dashed var(--border, #E8E6F0);
+    border-radius: 15px;
+    background: var(--surface-secondary, #F6F5FA);
+    color: var(--muted, #6C6785);
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
 }
 
-/* =====================================
-   PULSANTI DISABILITATI
-===================================== */
+/* TEMA SCURO */
 
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+:root[data-theme="dark"] .products-container .welcome {
+    background: linear-gradient(120deg, #35105F 0%, #1E1235 100%);
 }
 
-/* =====================================
-   RESPONSIVE
-===================================== */
+:root[data-theme="dark"] .products-panel {
+    background: #1E1733;
+    border-color: #35294D;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.13);
+}
 
-@media (max-width: 900px) {
+:root[data-theme="dark"] .products-panel h2,
+:root[data-theme="dark"] .form-field label,
+:root[data-theme="dark"] .management-item strong,
+:root[data-theme="dark"] .product-info h3 {
+    color: #F4F0FA;
+}
+
+:root[data-theme="dark"] .products-panel select,
+:root[data-theme="dark"] .management-form input,
+:root[data-theme="dark"] .management-form select,
+:root[data-theme="dark"] .management-form textarea,
+:root[data-theme="dark"] .product-form input,
+:root[data-theme="dark"] .product-form select,
+:root[data-theme="dark"] .product-form textarea {
+    background: #171126;
+    border-color: #403354;
+    color: #F4F0FA;
+}
+
+:root[data-theme="dark"] .management-item,
+:root[data-theme="dark"] .products-grid .empty-state,
+:root[data-theme="dark"] .management-list .empty-state {
+    background: #171126;
+    border-color: #403354;
+    color: #C9BEDA;
+}
+
+:root[data-theme="dark"] .product-card {
+    background: #1E1733;
+    border-color: #35294D;
+}
+
+:root[data-theme="dark"] .product-image {
+    background: #171126;
+}
+
+:root[data-theme="dark"] .product-category-title {
+    color: #D8B8F0;
+    border-bottom-color: #403354;
+}
+
+:root[data-theme="dark"] .product-category-label,
+:root[data-theme="dark"] .section-step {
+    background: #38244D;
+    color: #E4C8FA;
+}
+
+:root[data-theme="dark"] .edit-product-button {
+    background: #38244D;
+    color: #E4C8FA;
+}
+
+:root[data-theme="dark"] .edit-product-button:hover {
+    background: #7B1FA2;
+    color: #FFFFFF;
+}
+
+:root[data-theme="dark"] .toggle-product-button {
+    background: #49301F;
+    color: #FFC078;
+}
+
+:root[data-theme="dark"] .toggle-product-button:hover {
+    background: #F57C00;
+    color: #FFFFFF;
+}
+
+:root[data-theme="dark"] .product-form {
+    border-color: #563B70;
+    border-top-color: #A45BC4;
+}
+
+/* RESPONSIVE TABLET */
+
+@media (max-width: 1100px) {
     .products-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .products-container {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
 }
 
-@media (max-width: 550px) {
+/* RESPONSIVE TELEFONO */
+
+@media (max-width: 650px) {
     .products-container {
-        padding-top: 20px;
+        padding: 18px 14px 40px;
+    }
+
+    .products-container .welcome {
+        padding: 25px 22px;
+        border-radius: 19px;
     }
 
     .products-container .welcome h1 {
@@ -470,36 +664,49 @@ button:disabled {
     }
 
     .products-panel {
-        padding: 18px;
+        padding: 19px;
+        margin-bottom: 17px;
+        border-radius: 18px;
     }
 
-    .products-grid {
-        grid-template-columns: 1fr;
+    .products-panel h2 {
+        font-size: 18px;
     }
 
     .products-heading {
         align-items: stretch;
         flex-direction: column;
+        gap: 12px;
     }
 
-    .products-heading button,
+    .products-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .product-image {
+        height: 205px;
+    }
+
+    .management-form {
+        max-width: none;
+    }
+
+    .management-form button,
     #addProductButton {
         width: 100%;
     }
 
-    .management-form button {
-        width: 100%;
-    }
-
-    .product-image {
-        height: 190px;
-    }
-
     .product-form .form-actions {
         flex-direction: column-reverse;
+        align-items: stretch;
     }
 
     .product-form .form-actions button {
         width: 100%;
+    }
+
+    .product-actions button {
+        min-height: 43px;
     }
 }
