@@ -12,7 +12,9 @@ import {
 // CONFIGURAZIONE
 // =====================================
 
-const eventId = new URLSearchParams(window.location.search).get("id");
+const eventId = new URLSearchParams(
+  window.location.search
+).get("id");
 
 const cashEventName = document.getElementById("cashEventName");
 const cashEventStatus = document.getElementById("cashEventStatus");
@@ -21,7 +23,6 @@ const backHomeButton = document.getElementById("backHomeButton");
 const categoryTabs = document.getElementById("categoryTabs");
 const productsGrid = document.getElementById("productsGrid");
 const productSearch = document.getElementById("productSearch");
-
 const cartItems = document.getElementById("cartItems");
 const cartTotal = document.getElementById("cartTotal");
 const receiptOrderNumber = document.getElementById("receiptOrderNumber");
@@ -31,6 +32,7 @@ const cashPaymentButton = document.getElementById("cashPaymentButton");
 const cardPaymentButton = document.getElementById("cardPaymentButton");
 const cashMessage = document.getElementById("cashMessage");
 
+let currentEvent = null;
 let products = [];
 let cart = [];
 let searchText = "";
@@ -46,17 +48,12 @@ function formatEuro(value) {
   }).format(Number(value) || 0);
 }
 
-function showCashMessage(message) {
-  cashMessage.textContent = message;
-}
-
 function showError(message) {
   productsGrid.innerHTML = "";
 
   const error = document.createElement("div");
   error.className = "empty-state";
   error.textContent = message;
-
   productsGrid.appendChild(error);
 
   if (categoryTabs) {
@@ -68,6 +65,48 @@ function showError(message) {
   cardPaymentButton.disabled = true;
 }
 
+function showCashMessage(message) {
+  cashMessage.textContent = message;
+}
+
+// =====================================
+// ORDINE DELLE CATEGORIE
+// =====================================
+
+function normalizeCategoryName(name) {
+  return String(name || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function getCategoryPriority(name) {
+  const normalized = normalizeCategoryName(name);
+
+  if (normalized === "cibo") return 0;
+
+  if (
+    normalized === "bibite" ||
+    normalized === "bevande"
+  ) {
+    return 1;
+  }
+
+  return 2;
+}
+
+function compareCategories(a, b) {
+  const priorityA = getCategoryPriority(a.name);
+  const priorityB = getCategoryPriority(b.name);
+
+  if (priorityA !== priorityB) {
+    return priorityA - priorityB;
+  }
+
+  return a.name.localeCompare(b.name, "it");
+}
+
 // =====================================
 // NAVIGAZIONE
 // =====================================
@@ -77,7 +116,7 @@ backHomeButton.addEventListener("click", () => {
 });
 
 // =====================================
-// CARICAMENTO SAGRA
+// CARICAMENTO SAGRA PUBBLICA
 // =====================================
 
 async function loadEvent() {
@@ -89,17 +128,19 @@ async function loadEvent() {
   const eventSnapshot = await getDoc(eventRef);
 
   if (!eventSnapshot.exists()) {
-    throw new Error("La sagra selezionata non esiste.");
+    throw new Error(
+      "La sagra selezionata non esiste oppure non è disponibile."
+    );
   }
 
-  const currentEvent = eventSnapshot.data();
-
-  cashEventName.textContent =
-    currentEvent.name || "Sagra senza nome";
+  currentEvent = eventSnapshot.data();
 
   const isOpen =
     currentEvent.status === "open" ||
     currentEvent.status === "attiva";
+
+  cashEventName.textContent =
+    currentEvent.name || "Sagra senza nome";
 
   cashEventStatus.textContent = isOpen
     ? "Evento aperto"
@@ -113,7 +154,7 @@ async function loadEvent() {
 }
 
 // =====================================
-// CARICAMENTO PRODOTTI
+// CARICAMENTO PRODOTTI PUBBLICI
 // =====================================
 
 async function loadProducts() {
@@ -137,7 +178,7 @@ async function loadProducts() {
 
     if (!Number.isFinite(price) || price < 0) {
       console.warn(
-        "Prezzo non valido per il prodotto:",
+        "Prodotto con prezzo non valido:",
         productDocument.id
       );
       return;
@@ -147,7 +188,7 @@ async function loadProducts() {
       id: productDocument.id,
       name: data.name || "Prodotto senza nome",
       categoryId: data.categoryId || "",
-      categoryName: data.categoryName || "",
+      categoryName: String(data.categoryName || "").trim(),
       price,
       imageUrl: data.imageUrl || ""
     });
@@ -161,23 +202,8 @@ async function loadProducts() {
 }
 
 // =====================================
-// ORDINE DELLE CATEGORIE
+// ORGANIZZAZIONE PER CATEGORIA
 // =====================================
-
-function getCategoryPriority(name) {
-  const normalized = name.trim().toLowerCase();
-
-  if (normalized === "cibo") return 0;
-
-  if (
-    normalized === "bibite" ||
-    normalized === "bevande"
-  ) {
-    return 1;
-  }
-
-  return 2;
-}
 
 function getGroupedProducts() {
   const groups = new Map();
@@ -185,7 +211,7 @@ function getGroupedProducts() {
   products.forEach(product => {
     if (
       !product.categoryId ||
-      !product.categoryName.trim()
+      !product.categoryName
     ) {
       return;
     }
@@ -206,17 +232,7 @@ function getGroupedProducts() {
     groups.get(product.categoryId).products.push(product);
   });
 
-  return [...groups.values()].sort((a, b) => {
-    const priorityDifference =
-      getCategoryPriority(a.name) -
-      getCategoryPriority(b.name);
-
-    if (priorityDifference !== 0) {
-      return priorityDifference;
-    }
-
-    return a.name.localeCompare(b.name, "it");
-  });
+  return [...groups.values()].sort(compareCategories);
 }
 
 // =====================================
@@ -229,79 +245,63 @@ productSearch.addEventListener("input", () => {
 });
 
 // =====================================
-// CREAZIONE SCHEDA PRODOTTO
+// IMMAGINI DEI PRODOTTI
 // =====================================
 
-function createProductCard(product) {
-  const button = document.createElement("button");
+function createProductImage(product) {
+  const frame = document.createElement("div");
+  frame.className = "product-image-frame";
 
-  button.type = "button";
-  button.className = "product-card";
-  button.setAttribute(
-    "aria-label",
-    `Aggiungi ${product.name}, ${formatEuro(product.price)}`
-  );
+  const placeholder = document.createElement("div");
+  placeholder.className = "product-image-placeholder";
+  placeholder.textContent = "Immagine non disponibile";
 
-  const imageFrame = document.createElement("div");
-  imageFrame.className = "product-image-frame";
+  frame.appendChild(placeholder);
 
-  if (product.imageUrl) {
+  if (!product.imageUrl) {
+    return frame;
+  }
+
+  try {
+    const imageURL = new URL(
+      product.imageUrl,
+      window.location.href
+    );
+
+    if (
+      imageURL.protocol !== "https:" &&
+      imageURL.protocol !== "http:"
+    ) {
+      return frame;
+    }
+
     const image = document.createElement("img");
 
     image.className = "product-image";
-    image.src = product.imageUrl;
     image.alt = product.name;
     image.loading = "lazy";
+    image.decoding = "async";
+    image.src = imageURL.href;
 
-    image.onerror = () => {
+    image.addEventListener("load", () => {
+      placeholder.remove();
+    });
+
+    image.addEventListener("error", () => {
       image.remove();
+      placeholder.textContent = "Immagine non disponibile";
+    });
 
-      const fallback = document.createElement("div");
-      fallback.className = "product-image-placeholder";
-      fallback.textContent = "Immagine non disponibile";
+    frame.appendChild(image);
 
-      imageFrame.appendChild(fallback);
-    };
-
-    imageFrame.appendChild(image);
-  } else {
-    const fallback = document.createElement("div");
-
-    fallback.className = "product-image-placeholder";
-    fallback.textContent = "Immagine non disponibile";
-
-    imageFrame.appendChild(fallback);
+  } catch (error) {
+    console.warn(
+      "Indirizzo immagine non valido:",
+      product.name
+    );
   }
 
-  const content = document.createElement("div");
-  content.className = "product-card-content";
-
-  const name = document.createElement("strong");
-  name.className = "product-name";
-  name.textContent = product.name;
-
-  const footer = document.createElement("div");
-  footer.className = "product-card-footer";
-
-  const price = document.createElement("span");
-  price.className = "product-price";
-  price.textContent = formatEuro(product.price);
-
-  const addIcon = document.createElement("span");
-  addIcon.className = "product-add-icon";
-  addIcon.textContent = "+";
-  addIcon.setAttribute("aria-hidden", "true");
-
-  footer.append(price, addIcon);
-  content.append(name, footer);
-
-  button.append(imageFrame, content);
-
-  button.addEventListener("click", () => {
-    addToCart(product);
-  });
-
-  return button;
+  return frame;
 }
 
 // =====================================
@@ -323,7 +323,7 @@ function renderProducts() {
     empty.className = "empty-state";
 
     empty.textContent = products.length === 0
-      ? "Non ci sono ancora prodotti attivi per questa sagra."
+      ? "Non ci sono ancora prodotti attivi per questa sagra. Inseriscili dalla Gestione prodotti."
       : "Nessun prodotto trovato. Controlla la ricerca o le categorie.";
 
     productsGrid.appendChild(empty);
@@ -342,7 +342,46 @@ function renderProducts() {
     grid.className = "product-category-grid";
 
     group.products.forEach(product => {
-      grid.appendChild(createProductCard(product));
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "product-card";
+
+      button.setAttribute(
+        "aria-label",
+        `Aggiungi ${product.name}, ${formatEuro(product.price)}`
+      );
+
+      const imageFrame = createProductImage(product);
+
+      const content = document.createElement("div");
+      content.className = "product-card-content";
+
+      const name = document.createElement("strong");
+      name.className = "product-name";
+      name.textContent = product.name;
+
+      const footer = document.createElement("div");
+      footer.className = "product-card-footer";
+
+      const price = document.createElement("span");
+      price.className = "product-price";
+      price.textContent = formatEuro(product.price);
+
+      const addIcon = document.createElement("span");
+      addIcon.className = "product-add-icon";
+      addIcon.textContent = "+";
+      addIcon.setAttribute("aria-hidden", "true");
+
+      footer.append(price, addIcon);
+      content.append(name, footer);
+      button.append(imageFrame, content);
+
+      button.addEventListener("click", () => {
+        addToCart(product);
+      });
+
+      grid.appendChild(button);
     });
 
     section.append(heading, grid);
@@ -350,14 +389,15 @@ function renderProducts() {
   });
 
   const uncategorizedCount = products.filter(product =>
-    !product.categoryId || !product.categoryName.trim()
+    !product.categoryId || !product.categoryName
   ).length;
 
   if (uncategorizedCount > 0) {
     const warning = document.createElement("p");
     warning.className = "cash-message";
+
     warning.textContent =
-      `${uncategorizedCount} prodotti non visualizzati perché privi di categoria.`;
+      `${uncategorizedCount} prodotti non visualizzati perché privi di categoria. Contatta l'amministratore.`;
 
     productsGrid.appendChild(warning);
   }
@@ -398,6 +438,7 @@ function increaseQuantity(productId) {
   renderCart();
 }
 
+// Se la quantità è 1, prima di eliminare chiede conferma.
 function decreaseQuantity(productId) {
   const item = cart.find(item =>
     item.productId === productId
@@ -405,18 +446,39 @@ function decreaseQuantity(productId) {
 
   if (!item) return;
 
-  item.quantity -= 1;
+  if (item.quantity <= 1) {
+    const confirmed = confirm(
+      `Vuoi rimuovere "${item.name}" dallo scontrino?`
+    );
 
-  if (item.quantity <= 0) {
+    if (!confirmed) return;
+
     cart = cart.filter(item =>
       item.productId !== productId
     );
+
+    renderCart();
+    return;
   }
 
+  item.quantity -= 1;
   renderCart();
 }
 
+// Anche il pulsante X richiede sempre conferma.
 function removeFromCart(productId) {
+  const item = cart.find(item =>
+    item.productId === productId
+  );
+
+  if (!item) return;
+
+  const confirmed = confirm(
+    `Vuoi rimuovere "${item.name}" dallo scontrino?`
+  );
+
+  if (!confirmed) return;
+
   cart = cart.filter(item =>
     item.productId !== productId
   );
@@ -442,7 +504,7 @@ function renderCart() {
     empty.className = "cart-empty";
 
     const icon = document.createElement("span");
-    icon.textContent = "🧾";
+    icon.textContent = "▤";
 
     const title = document.createElement("p");
     title.textContent = "Lo scontrino è vuoto.";
@@ -460,6 +522,7 @@ function renderCart() {
     row.className = "cart-item";
 
     const details = document.createElement("div");
+    details.className = "cart-item-details";
 
     const name = document.createElement("div");
     name.className = "cart-item-name";
@@ -476,7 +539,11 @@ function renderCart() {
     const decrease = document.createElement("button");
     decrease.type = "button";
     decrease.textContent = "−";
-    decrease.setAttribute("aria-label", "Diminuisci quantità");
+
+    decrease.setAttribute(
+      "aria-label",
+      "Diminuisci quantità"
+    );
 
     decrease.addEventListener("click", () => {
       decreaseQuantity(item.productId);
@@ -488,22 +555,32 @@ function renderCart() {
     const increase = document.createElement("button");
     increase.type = "button";
     increase.textContent = "+";
-    increase.setAttribute("aria-label", "Aumenta quantità");
+
+    increase.setAttribute(
+      "aria-label",
+      "Aumenta quantità"
+    );
 
     increase.addEventListener("click", () => {
       increaseQuantity(item.productId);
     });
 
+    controls.append(decrease, quantity, increase);
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "×";
-    remove.setAttribute("aria-label", "Rimuovi prodotto");
+
+    remove.setAttribute(
+      "aria-label",
+      "Rimuovi prodotto"
+    );
 
     remove.addEventListener("click", () => {
       removeFromCart(item.productId);
     });
 
-    controls.append(decrease, quantity, increase, remove);
+    controls.appendChild(remove);
     details.append(name, price, controls);
 
     const subtotal = document.createElement("div");
@@ -522,8 +599,8 @@ function renderCart() {
 
   clearCartButton.disabled = !hasItems;
 
-  // I pagamenti saranno attivati dopo la realizzazione
-  // del sistema ordini e delle conferme sicure.
+  // I pagamenti restano disabilitati fino alla realizzazione
+  // del sistema ordini, magazzino e conferma dei pagamenti.
   cashPaymentButton.disabled = true;
   cardPaymentButton.disabled = true;
 
@@ -557,13 +634,15 @@ clearCartButton.addEventListener("click", () => {
 
 cashPaymentButton.addEventListener("click", () => {
   showCashMessage(
-    "La registrazione dei pagamenti sarà attivata dopo il collegamento sicuro degli ordini."
+    "La registrazione dei pagamenti in contanti sarà attivata " +
+    "dopo il collegamento degli ordini e del magazzino."
   );
 });
 
 cardPaymentButton.addEventListener("click", () => {
   showCashMessage(
-    "Il pagamento POS sarà attivato dopo il collegamento sicuro con il terminale."
+    "Il pagamento POS sarà attivato dopo il collegamento " +
+    "sicuro con il terminale."
   );
 });
 
@@ -589,5 +668,9 @@ async function initializeCash() {
     );
   }
 }
+
+// =====================================
+// AVVIO PUBBLICO DELLA CASSA
+// =====================================
 
 initializeCash();
