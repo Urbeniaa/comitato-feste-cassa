@@ -16,10 +16,6 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-// =====================================
-// CONFIGURAZIONE
-// =====================================
-
 const ADMIN_UID = "7eQuK3ypfkfljgB2G8YdPZlYoei1";
 
 const eventsList = document.getElementById("eventsList");
@@ -28,10 +24,6 @@ const newEventButton = document.getElementById("newEventButton");
 
 let currentUser = null;
 let isSavingEvent = false;
-
-// =====================================
-// STILI MODALI
-// =====================================
 
 const style = document.createElement("style");
 
@@ -61,9 +53,7 @@ style.textContent = `
   box-shadow: 0 15px 50px #0008;
 }
 
-.modal-box h2 {
-  margin-bottom: 10px;
-}
+.modal-box h2 { margin-bottom: 10px; }
 
 .modal-box p {
   color: #a0aec0;
@@ -150,13 +140,46 @@ style.textContent = `
   font-size: 12px;
   line-height: 1.5;
 }
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.event-card-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.event-open-cash {
+  display: inline-block;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 18px;
+  background: #20a879;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+
+.event-open-cash:hover {
+  filter: brightness(1.1);
+}
+
+.event-closed-label {
+  display: inline-block;
+  margin-top: 14px;
+  color: #a0aec0;
+  font-size: 12px;
+}
 `;
 
 document.head.appendChild(style);
-
-// =====================================
-// FUNZIONI GENERALI
-// =====================================
 
 function getToday() {
   const today = new Date();
@@ -184,10 +207,6 @@ function formatDate(value) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-// =====================================
-// GESTIONE MODALI
-// =====================================
-
 function showModal(content) {
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
@@ -196,17 +215,11 @@ function showModal(content) {
   document.body.appendChild(overlay);
 
   overlay.addEventListener("click", event => {
-    if (event.target === overlay) {
-      overlay.remove();
-    }
+    if (event.target === overlay) overlay.remove();
   });
 
   return overlay;
 }
-
-// =====================================
-// ACCESSO AMMINISTRATORE
-// =====================================
 
 function showLogin() {
   const modal = showModal(`
@@ -215,43 +228,25 @@ function showLogin() {
       <p>Accedi con le credenziali amministrative.</p>
 
       <form id="loginForm">
-
         <label for="loginEmail">Email</label>
-        <input
-          type="email"
-          id="loginEmail"
-          required
-          autocomplete="username">
+        <input type="email" id="loginEmail" required autocomplete="username">
 
         <label for="loginPassword">Password</label>
-        <input
-          type="password"
-          id="loginPassword"
-          required
-          autocomplete="current-password">
+        <input type="password" id="loginPassword" required autocomplete="current-password">
 
         <div class="modal-error" id="loginError"></div>
 
         <div class="modal-actions">
-          <button
-            type="button"
-            class="modal-secondary"
-            id="closeLogin">
+          <button type="button" class="modal-secondary" id="closeLogin">
             Annulla
           </button>
-
-          <button type="submit" class="modal-primary">
-            Accedi
-          </button>
+          <button type="submit" class="modal-primary">Accedi</button>
         </div>
-
       </form>
     </div>
   `);
 
-  modal.querySelector("#closeLogin").onclick = () => {
-    modal.remove();
-  };
+  modal.querySelector("#closeLogin").onclick = () => modal.remove();
 
   modal.querySelector("#loginForm").onsubmit = async event => {
     event.preventDefault();
@@ -261,35 +256,21 @@ function showLogin() {
     const error = modal.querySelector("#loginError");
 
     try {
-      const result = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
+      const result = await signInWithEmailAndPassword(auth, email, password);
 
       if (result.user.uid !== ADMIN_UID) {
         await signOut(auth);
-
-        error.textContent =
-          "Questo account non è autorizzato.";
-
+        error.textContent = "Questo account non è autorizzato.";
         return;
       }
 
       window.location.href = "admin.html";
-
     } catch (err) {
       console.error("Errore accesso:", err);
-
-      error.textContent =
-        "Accesso non riuscito. Controlla email e password.";
+      error.textContent = "Accesso non riuscito. Controlla email e password.";
     }
   };
 }
-
-// =====================================
-// CREAZIONE NUOVA SAGRA
-// =====================================
 
 function showNewEventForm() {
   if (!currentUser || currentUser.uid !== ADMIN_UID) {
@@ -299,68 +280,33 @@ function showNewEventForm() {
 
   const modal = showModal(`
     <div class="modal-box">
-
       <h2>Nuova sagra</h2>
-
       <p>
         Inserisci le date della manifestazione
         e i fondi iniziali delle due casse.
       </p>
 
       <form id="eventForm">
-
-        <label for="eventName">
-          Nome della manifestazione
-        </label>
-
-        <input
-          type="text"
-          id="eventName"
+        <label for="eventName">Nome della manifestazione</label>
+        <input type="text" id="eventName"
           placeholder="Es. Sagra della Porchetta"
-          required
-          maxlength="100">
+          required maxlength="100">
 
-        <label for="eventStartDate">
-          Data di inizio
-        </label>
+        <label for="eventStartDate">Data di inizio</label>
+        <input type="date" id="eventStartDate" required>
 
-        <input
-          type="date"
-          id="eventStartDate"
-          required>
+        <label for="eventEndDate">Data di fine</label>
+        <input type="date" id="eventEndDate" required>
 
-        <label for="eventEndDate">
-          Data di fine
-        </label>
-
-        <input
-          type="date"
-          id="eventEndDate"
-          required>
-
-        <label for="initialFloatMain">
-          Fondo iniziale cassa principale (€)
-        </label>
-
-        <input
-          type="number"
-          id="initialFloatMain"
-          min="0"
-          step="0.01"
-          value="0.00"
-          required>
+        <label for="initialFloatMain">Fondo iniziale cassa principale (€)</label>
+        <input type="number" id="initialFloatMain"
+          min="0" step="0.01" value="0.00" required>
 
         <label for="initialFloatDrinks">
           Fondo iniziale cassa bevande analcoliche (€)
         </label>
-
-        <input
-          type="number"
-          id="initialFloatDrinks"
-          min="0"
-          step="0.01"
-          value="0.00"
-          required>
+        <input type="number" id="initialFloatDrinks"
+          min="0" step="0.01" value="0.00" required>
 
         <div class="modal-info">
           La nuova sagra verrà creata con stato iniziale
@@ -370,23 +316,13 @@ function showNewEventForm() {
         <div class="modal-error" id="eventError"></div>
 
         <div class="modal-actions">
-
-          <button
-            type="button"
-            class="modal-secondary"
-            id="cancelEvent">
+          <button type="button" class="modal-secondary" id="cancelEvent">
             Annulla
           </button>
-
-          <button
-            type="submit"
-            class="modal-primary"
-            id="saveEventButton">
+          <button type="submit" class="modal-primary" id="saveEventButton">
             Crea sagra
           </button>
-
         </div>
-
       </form>
     </div>
   `);
@@ -396,6 +332,7 @@ function showNewEventForm() {
 
   startDateInput.value = getToday();
   endDateInput.value = getToday();
+  endDateInput.min = startDateInput.value;
 
   startDateInput.addEventListener("change", () => {
     endDateInput.min = startDateInput.value;
@@ -405,9 +342,7 @@ function showNewEventForm() {
     }
   });
 
-  modal.querySelector("#cancelEvent").onclick = () => {
-    modal.remove();
-  };
+  modal.querySelector("#cancelEvent").onclick = () => modal.remove();
 
   modal.querySelector("#eventForm").onsubmit = async event => {
     event.preventDefault();
@@ -415,7 +350,6 @@ function showNewEventForm() {
     if (isSavingEvent) return;
 
     const name = modal.querySelector("#eventName").value.trim();
-
     const startDate = startDateInput.value;
     const endDate = endDateInput.value;
 
@@ -436,8 +370,7 @@ function showNewEventForm() {
     }
 
     if (endDate < startDate) {
-      error.textContent =
-        "La data di fine non può precedere quella di inizio.";
+      error.textContent = "La data di fine non può precedere quella di inizio.";
       return;
     }
 
@@ -447,14 +380,12 @@ function showNewEventForm() {
       initialFloatMain < 0 ||
       initialFloatDrinks < 0
     ) {
-      error.textContent =
-        "Inserisci importi validi e non negativi.";
+      error.textContent = "Inserisci importi validi e non negativi.";
       return;
     }
 
     if (!currentUser || currentUser.uid !== ADMIN_UID) {
-      error.textContent =
-        "Non sei autorizzato a creare una sagra.";
+      error.textContent = "Non sei autorizzato a creare una sagra.";
       return;
     }
 
@@ -463,39 +394,25 @@ function showNewEventForm() {
     saveButton.textContent = "Salvataggio in corso...";
 
     try {
-      const eventData = {
+      await addDoc(collection(db, "events"), {
         name,
         startDate,
         endDate,
-
         initialFloatMain,
         initialFloatDrinks,
-
         initialFloat: initialFloatMain + initialFloatDrinks,
-
         status: "open",
-
         createdAt: serverTimestamp(),
         createdBy: currentUser.uid
-      };
-
-      await addDoc(
-        collection(db, "events"),
-        eventData
-      );
+      });
 
       modal.remove();
-
       await loadEvents();
 
       alert("Sagra creata e salvata correttamente!");
-
     } catch (err) {
       console.error("Errore creazione sagra:", err);
-
-      error.textContent =
-        "Non è stato possibile salvare la sagra. Riprova.";
-
+      error.textContent = "Non è stato possibile salvare la sagra. Riprova.";
     } finally {
       isSavingEvent = false;
 
@@ -507,10 +424,6 @@ function showNewEventForm() {
   };
 }
 
-// =====================================
-// CARICAMENTO SAGRE
-// =====================================
-
 async function loadEvents() {
   if (!currentUser || currentUser.uid !== ADMIN_UID) {
     eventsList.innerHTML = `
@@ -520,14 +433,11 @@ async function loadEvents() {
         <p>Accedi per visualizzare gli eventi registrati.</p>
       </div>
     `;
-
     return;
   }
 
   eventsList.innerHTML = `
-    <div class="empty-state">
-      Caricamento delle sagre...
-    </div>
+    <div class="empty-state">Caricamento delle sagre...</div>
   `;
 
   try {
@@ -543,13 +453,9 @@ async function loadEvents() {
         <div class="empty-state">
           <div class="empty-icon">📋</div>
           <h3>Nessuna sagra ancora registrata</h3>
-          <p>
-            Puoi creare il tuo primo evento
-            con il pulsante qui sopra.
-          </p>
+          <p>Puoi creare il tuo primo evento con il pulsante qui sopra.</p>
         </div>
       `;
-
       return;
     }
 
@@ -557,6 +463,7 @@ async function loadEvents() {
 
     snapshot.forEach(documentSnapshot => {
       const event = documentSnapshot.data();
+      const eventId = documentSnapshot.id;
 
       const card = document.createElement("article");
       card.className = "event-card";
@@ -564,7 +471,6 @@ async function loadEvents() {
       const title = document.createElement("h3");
       title.textContent = event.name || "Sagra senza nome";
 
-      // Compatibilità con i vecchi eventi
       const startDate = event.startDate || event.date || null;
       const endDate = event.endDate || event.date || null;
 
@@ -575,17 +481,14 @@ async function loadEvents() {
         dates.textContent =
           `Dal ${formatDate(startDate)} al ${formatDate(endDate)}`;
       } else {
-        dates.textContent =
-          `Data evento: ${formatDate(startDate)}`;
+        dates.textContent = `Data evento: ${formatDate(startDate)}`;
       }
 
       const mainFloat = Number(
         event.initialFloatMain ?? event.initialFloat ?? 0
       );
 
-      const drinksFloat = Number(
-        event.initialFloatDrinks ?? 0
-      );
+      const drinksFloat = Number(event.initialFloatDrinks ?? 0);
 
       const totalFloat = Number(
         event.initialFloat ?? (mainFloat + drinksFloat)
@@ -602,22 +505,43 @@ async function loadEvents() {
           `Fondi iniziali: principale ${formatEuro(mainFloat)} · ` +
           `bevande analcoliche ${formatEuro(drinksFloat)}`;
       } else {
-        float.textContent =
-          `Fondo iniziale: ${formatEuro(totalFloat)}`;
+        float.textContent = `Fondo iniziale: ${formatEuro(totalFloat)}`;
       }
-
-      const status = document.createElement("span");
-      status.className = "event-status";
 
       const isOpen =
         event.status === "open" ||
         event.status === "attiva";
 
+      const status = document.createElement("span");
+      status.className = "event-status";
       status.textContent = isOpen
         ? "Evento aperto"
         : "Evento chiuso / archivio";
 
-      card.append(title, dates, float, status);
+      const actions = document.createElement("div");
+      actions.className = "event-card-actions";
+
+      if (isOpen) {
+        const cashButton = document.createElement("button");
+        cashButton.type = "button";
+        cashButton.className = "event-open-cash";
+        cashButton.textContent = "Entra nella cassa";
+
+        cashButton.addEventListener("click", () => {
+          window.location.href =
+            `cassa.html?id=${encodeURIComponent(eventId)}`;
+        });
+
+        actions.appendChild(cashButton);
+      } else {
+        const closedLabel = document.createElement("span");
+        closedLabel.className = "event-closed-label";
+        closedLabel.textContent =
+          "Cassa non disponibile: evento chiuso.";
+        actions.appendChild(closedLabel);
+      }
+
+      card.append(title, dates, float, status, actions);
       eventsList.appendChild(card);
     });
 
@@ -627,17 +551,11 @@ async function loadEvents() {
     eventsList.innerHTML = `
       <div class="empty-state">
         <h3>Impossibile caricare gli eventi</h3>
-        <p>
-          Controlla la connessione e le autorizzazioni Firebase.
-        </p>
+        <p>Controlla la connessione e le autorizzazioni Firebase.</p>
       </div>
     `;
   }
 }
-
-// =====================================
-// PULSANTI
-// =====================================
 
 adminButton.addEventListener("click", async () => {
   if (currentUser && currentUser.uid === ADMIN_UID) {
@@ -662,19 +580,13 @@ newEventButton.addEventListener("click", () => {
   showNewEventForm();
 });
 
-// =====================================
-// AUTENTICAZIONE
-// =====================================
-
 onAuthStateChanged(auth, async user => {
   if (user && user.uid === ADMIN_UID) {
     currentUser = user;
   } else {
     currentUser = null;
 
-    if (user) {
-      await signOut(auth);
-    }
+    if (user) await signOut(auth);
   }
 
   adminButton.textContent = currentUser
