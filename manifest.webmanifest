@@ -1,0 +1,20 @@
+{
+  "id": "./index.html",
+  "name": "Gruppo Feste - Gestione Cassa",
+  "short_name": "Gruppo Feste",
+  "description": "Gestione sagre e registratori di cassa",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5fc",
+  "theme_color": "#f7f5fc",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
