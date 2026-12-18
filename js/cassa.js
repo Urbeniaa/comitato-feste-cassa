@@ -1,5 +1,5 @@
 
-import { db } from "./firebase.js";
+import { db, auth } from "./firebase.js";
 
 import {
   doc,
@@ -12,21 +12,17 @@ import {
 // CONFIGURAZIONE
 // =====================================
 
-const eventId = new URLSearchParams(
-  window.location.search
-).get("id");
+const eventId = new URLSearchParams(window.location.search).get("id");
 
 const cashEventName = document.getElementById("cashEventName");
 const cashEventStatus = document.getElementById("cashEventStatus");
 const backHomeButton = document.getElementById("backHomeButton");
-
 const categoryTabs = document.getElementById("categoryTabs");
 const productsGrid = document.getElementById("productsGrid");
 const productSearch = document.getElementById("productSearch");
 const cartItems = document.getElementById("cartItems");
 const cartTotal = document.getElementById("cartTotal");
 const receiptOrderNumber = document.getElementById("receiptOrderNumber");
-
 const clearCartButton = document.getElementById("clearCartButton");
 const cashPaymentButton = document.getElementById("cashPaymentButton");
 const cardPaymentButton = document.getElementById("cardPaymentButton");
@@ -46,6 +42,10 @@ function formatEuro(value) {
     style: "currency",
     currency: "EUR"
   }).format(Number(value) || 0);
+}
+
+function roundMoney(value) {
+  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 }
 
 function showError(message) {
@@ -116,7 +116,7 @@ backHomeButton.addEventListener("click", () => {
 });
 
 // =====================================
-// CARICAMENTO SAGRA PUBBLICA
+// CARICAMENTO SAGRA
 // =====================================
 
 async function loadEvent() {
@@ -154,7 +154,7 @@ async function loadEvent() {
 }
 
 // =====================================
-// CARICAMENTO PRODOTTI PUBBLICI
+// CARICAMENTO PRODOTTI
 // =====================================
 
 async function loadProducts() {
@@ -189,7 +189,7 @@ async function loadProducts() {
       name: data.name || "Prodotto senza nome",
       categoryId: data.categoryId || "",
       categoryName: String(data.categoryName || "").trim(),
-      price,
+      price: roundMoney(price),
       imageUrl: data.imageUrl || ""
     });
   });
@@ -209,10 +209,7 @@ function getGroupedProducts() {
   const groups = new Map();
 
   products.forEach(product => {
-    if (
-      !product.categoryId ||
-      !product.categoryName
-    ) {
+    if (!product.categoryId || !product.categoryName) {
       return;
     }
 
@@ -245,7 +242,7 @@ productSearch.addEventListener("input", () => {
 });
 
 // =====================================
-// IMMAGINI DEI PRODOTTI
+// IMMAGINI PRODOTTI
 // =====================================
 
 function createProductImage(product) {
@@ -343,7 +340,6 @@ function renderProducts() {
 
     group.products.forEach(product => {
       const button = document.createElement("button");
-
       button.type = "button";
       button.className = "product-card";
 
@@ -419,8 +415,18 @@ function addToCart(product) {
       productId: product.id,
       name: product.name,
       categoryName: product.categoryName,
+
+      // Prezzo originale del catalogo.
+      originalPrice: product.price,
+
+      // Prezzo effettivo applicato alla riga.
       price: product.price,
-      quantity: 1
+
+      quantity: 1,
+
+      // Dati dell'eventuale prezzo personalizzato.
+      priceCustomized: false,
+      priceOverride: null
     });
   }
 
@@ -438,7 +444,72 @@ function increaseQuantity(productId) {
   renderCart();
 }
 
-// Se la quantità è 1, prima di eliminare chiede conferma.
+// =====================================
+// MODIFICA PREZZO / SCONTO
+// =====================================
+
+function editItemPrice(productId) {
+  const item = cart.find(item =>
+    item.productId === productId
+  );
+
+  if (!item) return;
+
+  const enteredPrice = prompt(
+    `Prodotto: ${item.name}\n` +
+    `Prezzo originale: ${formatEuro(item.originalPrice)}\n\n` +
+    "Inserisci il nuovo prezzo FINALE per singolo pezzo:",
+    item.price.toFixed(2).replace(".", ",")
+  );
+
+  if (enteredPrice === null) return;
+
+  const normalizedPrice = enteredPrice
+    .trim()
+    .replace(/\s/g, "")
+    .replace(",", ".");
+
+  if (
+    normalizedPrice === "" ||
+    !/^\d+(\.\d{1,2})?$/.test(normalizedPrice)
+  ) {
+    alert("Inserisci un prezzo valido, con massimo due decimali.");
+    return;
+  }
+
+  const finalPrice = roundMoney(Number(normalizedPrice));
+
+  if (!Number.isFinite(finalPrice) || finalPrice < 0) {
+    alert("Il prezzo non può essere negativo.");
+    return;
+  }
+
+  item.price = finalPrice;
+
+  if (finalPrice === item.originalPrice) {
+    item.priceCustomized = false;
+    item.priceOverride = null;
+  } else {
+    item.priceCustomized = true;
+
+    item.priceOverride = {
+      originalPrice: item.originalPrice,
+      finalPrice,
+      differencePerUnit: roundMoney(
+        item.originalPrice - finalPrice
+      ),
+      changedAt: new Date().toISOString(),
+      operatorUid: auth.currentUser?.uid || null
+    };
+  }
+
+  renderCart();
+}
+
+// =====================================
+// DIMINUZIONE QUANTITÀ
+// =====================================
+
 function decreaseQuantity(productId) {
   const item = cart.find(item =>
     item.productId === productId
@@ -465,7 +536,10 @@ function decreaseQuantity(productId) {
   renderCart();
 }
 
-// Anche il pulsante X richiede sempre conferma.
+// =====================================
+// RIMOZIONE PRODOTTO
+// =====================================
+
 function removeFromCart(productId) {
   const item = cart.find(item =>
     item.productId === productId
@@ -486,10 +560,16 @@ function removeFromCart(productId) {
   renderCart();
 }
 
+// =====================================
+// CALCOLO TOTALE
+// =====================================
+
 function calculateTotal() {
-  return cart.reduce((total, item) => {
-    return total + item.price * item.quantity;
-  }, 0);
+  return roundMoney(
+    cart.reduce((total, item) => {
+      return total + item.price * item.quantity;
+    }, 0)
+  );
 }
 
 // =====================================
@@ -530,8 +610,15 @@ function renderCart() {
 
     const price = document.createElement("div");
     price.className = "cart-item-price";
-    price.textContent =
-      `${formatEuro(item.price)} × ${item.quantity}`;
+
+    if (item.priceCustomized) {
+      price.textContent =
+        `${formatEuro(item.originalPrice)} → ` +
+        `${formatEuro(item.price)} × ${item.quantity}`;
+    } else {
+      price.textContent =
+        `${formatEuro(item.price)} × ${item.quantity}`;
+    }
 
     const controls = document.createElement("div");
     controls.className = "cart-item-controls";
@@ -539,11 +626,7 @@ function renderCart() {
     const decrease = document.createElement("button");
     decrease.type = "button";
     decrease.textContent = "−";
-
-    decrease.setAttribute(
-      "aria-label",
-      "Diminuisci quantità"
-    );
+    decrease.setAttribute("aria-label", "Diminuisci quantità");
 
     decrease.addEventListener("click", () => {
       decreaseQuantity(item.productId);
@@ -555,32 +638,44 @@ function renderCart() {
     const increase = document.createElement("button");
     increase.type = "button";
     increase.textContent = "+";
-
-    increase.setAttribute(
-      "aria-label",
-      "Aumenta quantità"
-    );
+    increase.setAttribute("aria-label", "Aumenta quantità");
 
     increase.addEventListener("click", () => {
       increaseQuantity(item.productId);
     });
 
-    controls.append(decrease, quantity, increase);
+    // Pulsante per prezzo personalizzato.
+    const editPrice = document.createElement("button");
+    editPrice.type = "button";
+    editPrice.textContent = "€";
+    editPrice.title = "Sconto / Prezzo personalizzato";
+    editPrice.setAttribute(
+      "aria-label",
+      `Modifica il prezzo di ${item.name}`
+    );
+    editPrice.className = "cart-price-edit-button";
+
+    editPrice.addEventListener("click", () => {
+      editItemPrice(item.productId);
+    });
 
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "×";
-
-    remove.setAttribute(
-      "aria-label",
-      "Rimuovi prodotto"
-    );
+    remove.setAttribute("aria-label", "Rimuovi prodotto");
 
     remove.addEventListener("click", () => {
       removeFromCart(item.productId);
     });
 
-    controls.appendChild(remove);
+    controls.append(
+      decrease,
+      quantity,
+      increase,
+      editPrice,
+      remove
+    );
+
     details.append(name, price, controls);
 
     const subtotal = document.createElement("div");
@@ -670,7 +765,7 @@ async function initializeCash() {
 }
 
 // =====================================
-// AVVIO PUBBLICO DELLA CASSA
+// AVVIO CASSA
 // =====================================
 
 initializeCash();
