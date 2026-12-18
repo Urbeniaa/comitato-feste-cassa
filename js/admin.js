@@ -21,7 +21,7 @@ import {
 // CONFIGURAZIONE
 // =====================================
 
-const ADMIN_UID = "Umw2qhJj0UY5oLlDcoPZVk05K9n2";
+const ADMIN_UID = "7eQuK3ypfkfljgB2G8YdPZlYoei1";
 
 // ELEMENTI HTML
 
