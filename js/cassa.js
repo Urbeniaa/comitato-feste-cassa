@@ -3,9 +3,9 @@ import { db, auth } from "./firebase.js";
 
 import {
   doc,
-  getDoc,
+  getDocFromServer,
   collection,
-  getDocs
+  getDocsFromServer
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 import {
@@ -77,12 +77,13 @@ function showCashMessage(message) {
   cashMessage.textContent = message;
 }
 
-// Verifica se l'errore è compatibile con un problema di connessione.
 function isConnectionError(error) {
   return (
     navigator.onLine === false ||
     error?.code === "unavailable" ||
-    error?.code === "deadline-exceeded"
+    error?.code === "deadline-exceeded" ||
+    error?.code === "network-request-failed" ||
+    error instanceof TypeError
   );
 }
 
@@ -144,7 +145,7 @@ async function loadEvent() {
   const eventRef = doc(db, "publicEvents", eventId);
 
   try {
-    const eventSnapshot = await getDoc(eventRef);
+    const eventSnapshot = await getDocFromServer(eventRef);
 
     if (!eventSnapshot.exists()) {
       throw new Error(
@@ -154,7 +155,6 @@ async function loadEvent() {
 
     currentEvent = eventSnapshot.data();
 
-    // Salva la copia locale per l'eventuale utilizzo offline.
     try {
       await saveEvent(eventId, currentEvent);
     } catch (storageError) {
@@ -165,17 +165,19 @@ async function loadEvent() {
     }
 
   } catch (error) {
-    // Gli errori diversi da quelli di connessione
-    // non devono essere nascosti usando dati locali.
     if (
       error.message?.includes("non esiste") ||
-      !isConnectionError(error)
+      error.code === "permission-denied"
     ) {
       throw error;
     }
 
+    if (!isConnectionError(error)) {
+      throw error;
+    }
+
     console.warn(
-      "Connessione Firebase assente. Recupero sagra locale:",
+      "Firebase non raggiungibile. Recupero sagra locale:",
       error
     );
 
@@ -264,11 +266,10 @@ async function loadProducts() {
   );
 
   try {
-    const snapshot = await getDocs(productsRef);
+    const snapshot = await getDocsFromServer(productsRef);
 
     products = normalizeProducts(snapshot);
 
-    // Aggiorna la copia locale dei prodotti.
     try {
       await saveProducts(eventId, products);
     } catch (storageError) {
@@ -279,12 +280,16 @@ async function loadProducts() {
     }
 
   } catch (error) {
+    if (error.code === "permission-denied") {
+      throw error;
+    }
+
     if (!isConnectionError(error)) {
       throw error;
     }
 
     console.warn(
-      "Connessione assente. Recupero prodotti locali:",
+      "Firebase non raggiungibile. Recupero prodotti locali:",
       error
     );
 
@@ -298,6 +303,7 @@ async function loadProducts() {
     }
 
     isOfflineMode = true;
+
     cashEventStatus.textContent =
       "Dati locali — stato non verificabile";
   }
@@ -794,7 +800,6 @@ function renderCart() {
 
   clearCartButton.disabled = !hasItems;
 
-  // I pagamenti restano disabilitati.
   cashPaymentButton.disabled = true;
   cardPaymentButton.disabled = true;
 
