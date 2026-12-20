@@ -1,4 +1,3 @@
-
 import { db, auth } from "./firebase.js";
 
 import {
@@ -78,11 +77,17 @@ function showCashMessage(message) {
 }
 
 function isConnectionError(error) {
+  const message = String(error?.message || "").toLowerCase();
+
   return (
     navigator.onLine === false ||
     error?.code === "unavailable" ||
     error?.code === "deadline-exceeded" ||
+    error?.code === "failed-precondition" ||
     error?.code === "network-request-failed" ||
+    message.includes("client is offline") ||
+    message.includes("could not reach cloud firestore backend") ||
+    message.includes("failed to get document") ||
     error instanceof TypeError
   );
 }
@@ -253,6 +258,21 @@ function normalizeProducts(snapshot) {
   return loadedProducts;
 }
 
+function sanitizeLocalProducts(items) {
+  if (!Array.isArray(items)) return [];
+
+  return items
+    .filter(item => item && typeof item === "object" && item.id)
+    .map(item => ({
+      id: String(item.id),
+      name: item.name || "Prodotto senza nome",
+      categoryId: item.categoryId || "",
+      categoryName: String(item.categoryName || "").trim(),
+      price: roundMoney(Number(item.price) || 0),
+      imageUrl: item.imageUrl || ""
+    }));
+}
+
 // =====================================
 // CARICAMENTO PRODOTTI
 // =====================================
@@ -293,9 +313,25 @@ async function loadProducts() {
       error
     );
 
-    products = await getProducts(eventId);
+    let localProducts = [];
 
-    if (!products || products.length === 0) {
+    try {
+      localProducts = await getProducts(eventId);
+    } catch (storageError) {
+      console.error(
+        "Errore lettura prodotti locali da IndexedDB:",
+        storageError
+      );
+    }
+
+    products = sanitizeLocalProducts(localProducts);
+
+    console.info(
+      `Prodotti locali recuperati per ${eventId}:`,
+      products.length
+    );
+
+    if (products.length === 0) {
       throw new Error(
         "Non ci sono prodotti salvati su questo dispositivo. " +
         "Apri la cassa almeno una volta con Internet attivo."
