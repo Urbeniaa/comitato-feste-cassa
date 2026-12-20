@@ -5,7 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f5fc">
+  <meta name="description" content="Registratore di cassa Gruppo Feste.">
   <title>Registratore di cassa | Gruppo Feste</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+
   <script>
     try {
       const savedTheme = localStorage.getItem("gf-theme");
@@ -42,7 +46,6 @@
         title="Cambia tema">
         <span id="themeToggleIcon" aria-hidden="true">🌙</span>
       </button>
-
       <button
         id="backHomeButton"
         class="cash-back-button"
@@ -53,7 +56,6 @@
   </header>
 
   <main class="cash-layout">
-
     <section class="products-panel">
       <div class="panel-heading">
         <div class="panel-heading-text">
@@ -72,7 +74,6 @@
             aria-label="Cerca prodotto">
         </div>
       </div>
-
       <div id="productsGrid" class="products-grid">
         <p>Caricamento prodotti...</p>
       </div>
@@ -85,7 +86,6 @@
           <h2>Scontrino</h2>
           <p id="receiptOrderNumber">Nuovo ordine</p>
         </div>
-
         <button
           id="clearCartButton"
           class="clear-cart-button"
@@ -116,7 +116,6 @@
             disabled>
             Contanti
           </button>
-
           <button
             id="cardPaymentButton"
             class="card-payment-button"
@@ -129,11 +128,21 @@
         <p id="cashMessage" class="cash-message"></p>
       </div>
     </aside>
-
   </main>
 
   <script type="module" src="js/theme.js"></script>
   <script type="module" src="js/cassa-entry.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .catch(error => {
+            console.error("Errore Service Worker:", error);
+          });
+      });
+    }
+  </script>
 
 </body>
 </html>
