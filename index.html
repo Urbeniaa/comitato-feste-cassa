@@ -5,7 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f5fc">
+  <meta name="description" content="Sistema gestionale Gruppo Feste per sagre ed eventi.">
   <title>Gruppo Feste - Gestione Cassa</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
 
   <script>
     try {
@@ -87,6 +90,17 @@
 
   <script type="module" src="js/theme.js"></script>
   <script type="module" src="js/app.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .catch(error => {
+            console.error("Errore Service Worker:", error);
+          });
+      });
+    }
+  </script>
 
 </body>
 </html>
