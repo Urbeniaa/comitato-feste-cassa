@@ -8,6 +8,13 @@ import {
   getDocs
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
+import {
+  saveEvent,
+  getEvent,
+  saveProducts,
+  getProducts
+} from "./offline-store.js";
+
 // =====================================
 // CONFIGURAZIONE
 // =====================================
@@ -32,6 +39,7 @@ let currentEvent = null;
 let products = [];
 let cart = [];
 let searchText = "";
+let isOfflineMode = false;
 
 // =====================================
 // FUNZIONI GENERALI
@@ -67,6 +75,15 @@ function showError(message) {
 
 function showCashMessage(message) {
   cashMessage.textContent = message;
+}
+
+// Verifica se l'errore è compatibile con un problema di connessione.
+function isConnectionError(error) {
+  return (
+    navigator.onLine === false ||
+    error?.code === "unavailable" ||
+    error?.code === "deadline-exceeded"
+  );
 }
 
 // =====================================
@@ -125,15 +142,54 @@ async function loadEvent() {
   }
 
   const eventRef = doc(db, "publicEvents", eventId);
-  const eventSnapshot = await getDoc(eventRef);
 
-  if (!eventSnapshot.exists()) {
-    throw new Error(
-      "La sagra selezionata non esiste oppure non è disponibile."
+  try {
+    const eventSnapshot = await getDoc(eventRef);
+
+    if (!eventSnapshot.exists()) {
+      throw new Error(
+        "La sagra selezionata non esiste oppure non è disponibile."
+      );
+    }
+
+    currentEvent = eventSnapshot.data();
+
+    // Salva la copia locale per l'eventuale utilizzo offline.
+    try {
+      await saveEvent(eventId, currentEvent);
+    } catch (storageError) {
+      console.warn(
+        "Impossibile salvare la sagra in locale:",
+        storageError
+      );
+    }
+
+  } catch (error) {
+    // Gli errori diversi da quelli di connessione
+    // non devono essere nascosti usando dati locali.
+    if (
+      error.message?.includes("non esiste") ||
+      !isConnectionError(error)
+    ) {
+      throw error;
+    }
+
+    console.warn(
+      "Connessione Firebase assente. Recupero sagra locale:",
+      error
     );
-  }
 
-  currentEvent = eventSnapshot.data();
+    currentEvent = await getEvent(eventId);
+
+    if (!currentEvent) {
+      throw new Error(
+        "Non ci sono dati locali per questa sagra. " +
+        "Apri la cassa almeno una volta con Internet attivo."
+      );
+    }
+
+    isOfflineMode = true;
+  }
 
   const isOpen =
     currentEvent.status === "open" ||
@@ -142,32 +198,26 @@ async function loadEvent() {
   cashEventName.textContent =
     currentEvent.name || "Sagra senza nome";
 
-  cashEventStatus.textContent = isOpen
-    ? "Evento aperto"
-    : "Evento chiuso";
-
   if (!isOpen) {
+    cashEventStatus.textContent = "Evento chiuso";
+
     throw new Error(
-      "Questa sagra è chiusa. Non è possibile utilizzare la cassa."
+      "Questa sagra risulta chiusa nei dati disponibili. " +
+      "Non è possibile utilizzare la cassa."
     );
   }
+
+  cashEventStatus.textContent = isOfflineMode
+    ? "Dati locali — stato non verificabile"
+    : "Evento aperto";
 }
 
 // =====================================
-// CARICAMENTO PRODOTTI
+// NORMALIZZAZIONE PRODOTTI
 // =====================================
 
-async function loadProducts() {
-  const productsRef = collection(
-    db,
-    "publicEvents",
-    eventId,
-    "products"
-  );
-
-  const snapshot = await getDocs(productsRef);
-
-  products = [];
+function normalizeProducts(snapshot) {
+  const loadedProducts = [];
 
   snapshot.forEach(productDocument => {
     const data = productDocument.data();
@@ -184,7 +234,7 @@ async function loadProducts() {
       return;
     }
 
-    products.push({
+    loadedProducts.push({
       id: productDocument.id,
       name: data.name || "Prodotto senza nome",
       categoryId: data.categoryId || "",
@@ -193,6 +243,64 @@ async function loadProducts() {
       imageUrl: data.imageUrl || ""
     });
   });
+
+  loadedProducts.sort((a, b) =>
+    a.name.localeCompare(b.name, "it")
+  );
+
+  return loadedProducts;
+}
+
+// =====================================
+// CARICAMENTO PRODOTTI
+// =====================================
+
+async function loadProducts() {
+  const productsRef = collection(
+    db,
+    "publicEvents",
+    eventId,
+    "products"
+  );
+
+  try {
+    const snapshot = await getDocs(productsRef);
+
+    products = normalizeProducts(snapshot);
+
+    // Aggiorna la copia locale dei prodotti.
+    try {
+      await saveProducts(eventId, products);
+    } catch (storageError) {
+      console.warn(
+        "Impossibile salvare i prodotti in locale:",
+        storageError
+      );
+    }
+
+  } catch (error) {
+    if (!isConnectionError(error)) {
+      throw error;
+    }
+
+    console.warn(
+      "Connessione assente. Recupero prodotti locali:",
+      error
+    );
+
+    products = await getProducts(eventId);
+
+    if (!products || products.length === 0) {
+      throw new Error(
+        "Non ci sono prodotti salvati su questo dispositivo. " +
+        "Apri la cassa almeno una volta con Internet attivo."
+      );
+    }
+
+    isOfflineMode = true;
+    cashEventStatus.textContent =
+      "Dati locali — stato non verificabile";
+  }
 
   products.sort((a, b) =>
     a.name.localeCompare(b.name, "it")
@@ -415,16 +523,9 @@ function addToCart(product) {
       productId: product.id,
       name: product.name,
       categoryName: product.categoryName,
-
-      // Prezzo originale del catalogo.
       originalPrice: product.price,
-
-      // Prezzo effettivo applicato alla riga.
       price: product.price,
-
       quantity: 1,
-
-      // Dati dell'eventuale prezzo personalizzato.
       priceCustomized: false,
       priceOverride: null
     });
@@ -644,7 +745,6 @@ function renderCart() {
       increaseQuantity(item.productId);
     });
 
-    // Pulsante per prezzo personalizzato.
     const editPrice = document.createElement("button");
     editPrice.type = "button";
     editPrice.textContent = "€";
@@ -694,16 +794,23 @@ function renderCart() {
 
   clearCartButton.disabled = !hasItems;
 
-  // I pagamenti restano disabilitati fino alla realizzazione
-  // del sistema ordini, magazzino e conferma dei pagamenti.
+  // I pagamenti restano disabilitati.
   cashPaymentButton.disabled = true;
   cardPaymentButton.disabled = true;
 
-  showCashMessage(
-    hasItems
-      ? "Scontrino in preparazione. Pagamenti non ancora attivi."
-      : ""
-  );
+  if (isOfflineMode) {
+    showCashMessage(
+      "MODALITÀ OFFLINE: stai utilizzando dati salvati " +
+      "in precedenza. Lo stato della sagra e dei prodotti " +
+      "non è verificabile senza Internet. Pagamenti disabilitati."
+    );
+  } else {
+    showCashMessage(
+      hasItems
+        ? "Scontrino in preparazione. Pagamenti non ancora attivi."
+        : ""
+    );
+  }
 }
 
 // =====================================
