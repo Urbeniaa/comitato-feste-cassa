@@ -12,8 +12,8 @@ function waitForAuthentication() {
 
     unsubscribe = onAuthStateChanged(
       auth,
-      async (user) => {
-        unsubscribe();
+      async user => {
+        if (unsubscribe) unsubscribe();
 
         try {
           if (user) {
@@ -23,12 +23,11 @@ function waitForAuthentication() {
 
           const credential = await signInAnonymously(auth);
           resolve(credential.user);
-
         } catch (error) {
           reject(error);
         }
       },
-      (error) => {
+      error => {
         if (unsubscribe) unsubscribe();
         reject(error);
       }
@@ -37,23 +36,34 @@ function waitForAuthentication() {
 }
 
 async function startCashRegister() {
+  const message = document.getElementById("cashMessage");
+
   try {
     await waitForAuthentication();
-
     console.info("Sessione Firebase disponibile.");
-
-    await import("./cassa.js");
-
   } catch (error) {
-    console.error("Errore accesso automatico:", error);
-
-    const message = document.getElementById("cashMessage");
-    const products = document.getElementById("productsGrid");
+    console.warn(
+      "Firebase non disponibile. Avvio in modalità locale:",
+      error
+    );
 
     if (message) {
       message.textContent =
-        "Impossibile inizializzare la sessione automatica. Riprova.";
+        "Connessione assente: tentativo di apertura con i dati salvati su questo dispositivo.";
     }
+  }
+
+  try {
+    await import("./cassa.js");
+  } catch (error) {
+    console.error("Errore avvio cassa:", error);
+
+    if (message) {
+      message.textContent =
+        "Impossibile avviare la cassa. Controlla i dati locali e ricarica la pagina.";
+    }
+
+    const products = document.getElementById("productsGrid");
 
     if (products) {
       products.innerHTML = "";
@@ -61,7 +71,7 @@ async function startCashRegister() {
       const errorBox = document.createElement("div");
       errorBox.className = "empty-state";
       errorBox.textContent =
-        "Accesso automatico non disponibile. Controlla la connessione e riprova.";
+        "La cassa non è riuscita ad avviarsi.";
 
       products.appendChild(errorBox);
     }
