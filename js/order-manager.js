@@ -1,4 +1,3 @@
-
 import { saveOrder } from "./offline-store.js";
 
 // =====================================
@@ -14,11 +13,9 @@ function getCashRegisterId() {
   const params = new URLSearchParams(window.location.search);
   const requestedRegister = params.get("cassa");
 
-  if (VALID_REGISTERS.includes(requestedRegister)) {
-    return requestedRegister;
-  }
-
-  return "cassa_principale";
+  return VALID_REGISTERS.includes(requestedRegister)
+    ? requestedRegister
+    : "cassa_principale";
 }
 
 export const CASH_REGISTER_ID = getCashRegisterId();
@@ -47,11 +44,7 @@ function getDeviceId() {
 
   if (!deviceId) {
     deviceId = generateId();
-
-    localStorage.setItem(
-      DEVICE_STORAGE_KEY,
-      deviceId
-    );
+    localStorage.setItem(DEVICE_STORAGE_KEY, deviceId);
   }
 
   return deviceId;
@@ -60,15 +53,16 @@ function getDeviceId() {
 export const DEVICE_ID = getDeviceId();
 
 // =====================================
-// PREPARAZIONE ORDINE
+// CREAZIONE ORDINE IN CONTANTI
 // =====================================
 
-export function buildOrder({
+function buildCashOrder({
   eventId,
   cart,
-  paymentMethod,
-  paymentConfirmed,
-  operatorUid = null
+  cashReceivedConfirmed,
+  operatorUid = null,
+  eventStatusVerified = false,
+  eventStatusSnapshot = "unknown"
 }) {
   if (!eventId) {
     throw new Error("Sagra non specificata.");
@@ -78,12 +72,10 @@ export function buildOrder({
     throw new Error("Il carrello è vuoto.");
   }
 
-  if (paymentConfirmed !== true) {
-    throw new Error("Il pagamento non è stato confermato.");
-  }
-
-  if (!["cash", "card"].includes(paymentMethod)) {
-    throw new Error("Metodo di pagamento non valido.");
+  // Questo metodo registra esclusivamente incassi in contanti.
+  // La conferma è richiesta dall'interfaccia dopo la ricezione del denaro.
+  if (cashReceivedConfirmed !== true) {
+    throw new Error("L'incasso in contanti non è stato confermato.");
   }
 
   const items = cart.map(item => {
@@ -93,7 +85,7 @@ export function buildOrder({
 
     if (
       !item.productId ||
-      !Number.isInteger(quantity) ||
+      !Number.isSafeInteger(quantity) ||
       quantity <= 0 ||
       !Number.isFinite(finalPrice) ||
       finalPrice < 0 ||
@@ -103,17 +95,27 @@ export function buildOrder({
       throw new Error("Uno o più prodotti hanno dati non validi.");
     }
 
-    const subtotalCents = Math.round(
-      finalPrice * quantity * 100
+    const finalPriceCents = Math.round(
+      (finalPrice + Number.EPSILON) * 100
     );
+
+    const originalPriceCents = Math.round(
+      (originalPrice + Number.EPSILON) * 100
+    );
+
+    const subtotalCents = finalPriceCents * quantity;
+
+    if (!Number.isSafeInteger(subtotalCents)) {
+      throw new Error("Il totale di uno o più prodotti non è valido.");
+    }
 
     return {
       productId: String(item.productId),
       name: String(item.name || "Prodotto"),
       categoryName: String(item.categoryName || ""),
       quantity,
-      originalPrice,
-      finalPrice,
+      originalPrice: originalPriceCents / 100,
+      finalPrice: finalPriceCents / 100,
       subtotal: subtotalCents / 100,
       priceCustomized: Boolean(item.priceCustomized),
       priceOverride: item.priceOverride
@@ -128,41 +130,51 @@ export function buildOrder({
     0
   );
 
+  if (!Number.isSafeInteger(totalCents) || totalCents <= 0) {
+    throw new Error("Il totale dell'ordine non è valido.");
+  }
+
   const now = new Date().toISOString();
 
   return {
     id: generateId(),
 
     eventId: String(eventId),
-
     cashRegisterId: CASH_REGISTER_ID,
     deviceId: DEVICE_ID,
 
     orderNumber: null,
-
     createdAt: now,
     updatedAt: now,
 
     items,
     total: totalCents / 100,
 
-    paymentMethod,
+    paymentMethod: "cash",
     paymentStatus: "confirmed",
     paymentConfirmedAt: now,
+    cashReceivedConfirmed: true,
 
     operatorUid,
 
-    syncStatus: "pending_sync"
+    // Distingue i dati verificati online da quelli usati offline.
+    eventStatusVerified: eventStatusVerified === true,
+    eventStatusSnapshot: String(eventStatusSnapshot || "unknown"),
+
+    // La sincronizzazione non è ancora implementata.
+    syncStatus: "pending_sync",
+    syncNote: "Ordine salvato localmente; sincronizzazione e magazzino da completare."
   };
 }
 
 // =====================================
-// SALVATAGGIO ORDINE CONFERMATO
+// SALVATAGGIO ORDINE IN CONTANTI
 // =====================================
 
-export async function registerConfirmedOrder(data) {
-  const order = buildOrder(data);
+export async function registerCashOrder(data) {
+  const order = buildCashOrder(data);
 
+  // IndexedDB usa add: un ID già presente non può essere sovrascritto.
   await saveOrder(order);
 
   return order;
