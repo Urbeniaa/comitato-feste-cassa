@@ -15,7 +15,7 @@ export const CASH_REGISTER_ID = "cassa_principale";
 // =====================================
 
 function generateOrderId() {
-  if (crypto.randomUUID) {
+  if (typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
 
@@ -56,41 +56,64 @@ export function buildOrder({
 
   const items = cart.map(item => {
     const quantity = Number(item.quantity);
-    const price = Number(item.price);
-    const originalPrice = Number(item.originalPrice);
+
+    // Nel carrello attuale il prezzo applicato
+    // è contenuto nella proprietà price.
+    const finalPrice = Number(
+      item.finalPrice ?? item.price
+    );
+
+    // Se non è presente un prezzo originale,
+    // utilizziamo quello attualmente presente.
+    const originalPrice = Number(
+      item.originalPrice ?? item.price
+    );
 
     if (
       !item.productId ||
       !Number.isInteger(quantity) ||
       quantity <= 0 ||
-      !Number.isFinite(price) ||
-      price < 0 ||
+      !Number.isFinite(finalPrice) ||
+      finalPrice < 0 ||
       !Number.isFinite(originalPrice) ||
       originalPrice < 0
     ) {
-      throw new Error("Uno o più prodotti hanno dati non validi.");
+      throw new Error(
+        "Uno o più prodotti hanno dati non validi."
+      );
     }
+
+    const subtotalCents = Math.round(
+      finalPrice * quantity * 100
+    );
 
     return {
       productId: item.productId,
-      name: item.name,
+      name: item.name || "Prodotto",
       categoryName: item.categoryName || "",
+
       quantity,
+
       originalPrice,
-      finalPrice: price,
-      subtotal: Math.round(
-        (price * quantity + Number.EPSILON) * 100
-      ) / 100,
-      priceCustomized: Boolean(item.priceCustomized),
+      finalPrice,
+
+      subtotal: subtotalCents / 100,
+
+      priceCustomized:
+        Boolean(item.priceCustomized) ||
+        originalPrice !== finalPrice,
+
       priceOverride: item.priceOverride
         ? { ...item.priceOverride }
         : null
     };
   });
 
-  const total = Math.round(
-    items.reduce((sum, item) => sum + item.subtotal, 0) * 100
-  ) / 100;
+  const totalCents = items.reduce(
+    (sum, item) =>
+      sum + Math.round(item.subtotal * 100),
+    0
+  );
 
   const now = new Date().toISOString();
 
@@ -106,7 +129,7 @@ export function buildOrder({
     updatedAt: now,
 
     items,
-    total,
+    total: totalCents / 100,
 
     paymentMethod,
     paymentStatus: "confirmed",
