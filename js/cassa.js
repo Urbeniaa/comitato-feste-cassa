@@ -16,7 +16,10 @@ import {
   recoverInterruptedOrders
 } from "./offline-store.js";
 
-import { DEVICE_ID } from "./order-manager.js";
+import {
+  DEVICE_ID,
+  registerCashOrder
+} from "./order-manager.js";
 
 // =====================================
 // CONFIGURAZIONE
@@ -43,6 +46,7 @@ let products = [];
 let cart = [];
 let searchText = "";
 let isOfflineMode = false;
+let isSavingCashOrder = false;
 
 // =====================================
 // FUNZIONI GENERALI
@@ -845,21 +849,25 @@ function renderCart() {
 
   clearCartButton.disabled = !hasItems;
 
-  cashPaymentButton.disabled = true;
+  cashPaymentButton.disabled =
+    !hasItems || isSavingCashOrder;
+
+  // Il POS resta volutamente disabilitato: sarà collegato in una fase successiva.
   cardPaymentButton.disabled = true;
 
   if (isOfflineMode) {
     showCashMessage(
-      "MODALITÀ OFFLINE: stai utilizzando dati salvati " +
-      "in precedenza. Lo stato della sagra e dei prodotti " +
-      "non è verificabile senza Internet. Pagamenti disabilitati."
+      "MODALITÀ OFFLINE: i dati della sagra e dei prodotti provengono " +
+      "dalla copia salvata su questo dispositivo. Lo stato attuale " +
+      "della sagra non è verificabile. Gli incassi in contanti saranno " +
+      "registrati localmente e dovranno essere sincronizzati."
+    );
+  } else if (hasItems) {
+    showCashMessage(
+      "Controlla il riepilogo. Premi CONTANTI soltanto dopo aver ricevuto l'intero importo."
     );
   } else {
-    showCashMessage(
-      hasItems
-        ? "Scontrino in preparazione. Pagamenti non ancora attivi."
-        : ""
-    );
+    showCashMessage("");
   }
 }
 
@@ -881,20 +889,106 @@ clearCartButton.addEventListener("click", () => {
 });
 
 // =====================================
-// PAGAMENTI NON ANCORA ATTIVI
+// REGISTRAZIONE INCASSO IN CONTANTI (LOCALE)
 // =====================================
 
-cashPaymentButton.addEventListener("click", () => {
-  showCashMessage(
-    "La registrazione dei pagamenti in contanti sarà attivata " +
-    "dopo il collegamento degli ordini e del magazzino."
+async function confirmCashPayment() {
+  if (isSavingCashOrder) return;
+
+  if (!eventId || !currentEvent || cart.length === 0) {
+    showCashMessage("Impossibile registrare: controlla la sagra e lo scontrino.");
+    return;
+  }
+
+  const total = calculateTotal();
+
+  if (!Number.isFinite(total) || total <= 0) {
+    showCashMessage("Il totale deve essere maggiore di zero.");
+    return;
+  }
+
+  const offlineWarning = isOfflineMode
+    ? "\n\nATTENZIONE: sei offline. Lo stato attuale della sagra non è verificabile. L'ordine sarà salvato soltanto su questo dispositivo."
+    : "";
+
+  const confirmed = window.confirm(
+    "CONFERMA INCASSO IN CONTANTI\n\n" +
+    "Totale: " + formatEuro(total) + "\n\n" +
+    "Confermi di aver ricevuto per intero questa somma in contanti?" +
+    offlineWarning +
+    "\n\nLa vendita verrà registrata e il carrello sarà svuotato."
   );
-});
+
+  if (!confirmed) return;
+
+  // Il blocco è impostato in modo sincrono prima di qualsiasi await:
+  // evita che un doppio clic generi due ordini.
+  isSavingCashOrder = true;
+  cashPaymentButton.disabled = true;
+  cashPaymentButton.textContent = "Registrazione...";
+
+  const cartSnapshot = cart.map(item => ({
+    ...item,
+    priceOverride: item.priceOverride
+      ? { ...item.priceOverride }
+      : null
+  }));
+
+  let paymentResultMessage = "";
+
+  try {
+    const order = await registerCashOrder({
+      eventId,
+      cart: cartSnapshot,
+      cashReceivedConfirmed: true,
+      operatorUid: auth.currentUser?.uid || null,
+      eventStatusVerified: !isOfflineMode,
+      eventStatusSnapshot: currentEvent.status || "unknown"
+    });
+
+    cart = [];
+    receiptOrderNumber.textContent =
+      "Ordine locale " + order.id.slice(0, 8).toUpperCase();
+
+    paymentResultMessage =
+      "INCASSO REGISTRATO. Ordine salvato su questo dispositivo. " +
+      "Sincronizzazione e aggiornamento del magazzino non ancora effettuati." +
+      (isOfflineMode
+        ? " ATTENZIONE: lo stato attuale della sagra non è stato verificato."
+        : "");
+
+    console.info("Ordine in contanti salvato localmente:", {
+      orderId: order.id,
+      eventId: order.eventId,
+      total: order.total,
+      cashRegisterId: order.cashRegisterId,
+      syncStatus: order.syncStatus
+    });
+
+  } catch (error) {
+    console.error("Errore registrazione incasso:", error);
+
+    paymentResultMessage =
+      "ERRORE: l'ordine non è stato registrato. " +
+      "Il carrello è rimasto disponibile. " +
+      (error?.message || "Riprova.");
+
+  } finally {
+    isSavingCashOrder = false;
+    cashPaymentButton.textContent = "Contanti";
+    renderCart();
+
+    if (paymentResultMessage) {
+      showCashMessage(paymentResultMessage);
+    }
+  }
+}
+
+cashPaymentButton.addEventListener("click", confirmCashPayment);
 
 cardPaymentButton.addEventListener("click", () => {
   showCashMessage(
-    "Il pagamento POS sarà attivato dopo il collegamento " +
-    "sicuro con il terminale."
+    "Il pagamento POS non è ancora attivo. Verrà configurato in una fase successiva."
   );
 });
 
