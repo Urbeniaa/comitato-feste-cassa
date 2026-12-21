@@ -1,5 +1,5 @@
 
-const SHELL_CACHE = "gf-offline-shell-v4";
+const SHELL_CACHE = "gf-offline-shell-v5";
 const FIREBASE_CACHE = "gf-firebase-modules-v1";
 
 const BASE_URL = new URL("./", self.location.href);
@@ -18,7 +18,8 @@ const CORE_ASSETS = [
   "js/cassa.js",
   "js/firebase.js",
   "js/offline-store.js",
-  "js/order-manager.js"
+  "js/order-manager.js",
+  "js/order-sync.js"
 ].map(path => new URL(path, BASE_URL).href);
 
 // =====================================
