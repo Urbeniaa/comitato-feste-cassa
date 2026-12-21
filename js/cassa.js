@@ -21,6 +21,8 @@ import {
   registerCashOrder
 } from "./order-manager.js";
 
+import { syncPendingOrders } from "./order-sync.js";
+
 // =====================================
 // CONFIGURAZIONE
 // =====================================
@@ -951,8 +953,8 @@ async function confirmCashPayment() {
       "Ordine locale " + order.id.slice(0, 8).toUpperCase();
 
     paymentResultMessage =
-      "INCASSO REGISTRATO. Ordine salvato su questo dispositivo. " +
-      "Sincronizzazione e aggiornamento del magazzino non ancora effettuati." +
+      "INCASSO REGISTRATO. Ordine salvato su questo dispositivo." +
+      " Avvio della sincronizzazione con Firebase." +
       (isOfflineMode
         ? " ATTENZIONE: lo stato attuale della sagra non è stato verificato."
         : "");
@@ -964,6 +966,31 @@ async function confirmCashPayment() {
       cashRegisterId: order.cashRegisterId,
       syncStatus: order.syncStatus
     });
+
+    // La vendita resta salvata localmente anche se Firebase non è raggiungibile.
+    // La sincronizzazione invia una copia nell'area ordini da verificare.
+    try {
+      const syncResult = await syncPendingOrders(eventId);
+
+      if (syncResult.syncedCount > 0) {
+        paymentResultMessage =
+          "INCASSO REGISTRATO E ORDINE INVIATO A FIREBASE. " +
+          "È in attesa di verifica amministrativa; il magazzino non è stato modificato.";
+      } else if (syncResult.failedCount > 0) {
+        paymentResultMessage =
+          "INCASSO REGISTRATO SUL DISPOSITIVO. Sincronizzazione non riuscita: " +
+          "l'ordine resta in coda e verrà ritentato automaticamente.";
+      } else if (syncResult.skipped) {
+        paymentResultMessage =
+          "INCASSO REGISTRATO SUL DISPOSITIVO. Connessione o sessione Firebase non disponibile: " +
+          "l'ordine resta in coda per un successivo tentativo.";
+      }
+    } catch (syncError) {
+      console.warn("Sincronizzazione rinviata:", syncError);
+      paymentResultMessage =
+        "INCASSO REGISTRATO SUL DISPOSITIVO. Sincronizzazione rinviata; " +
+        "l'ordine resta in coda e non è stato perso.";
+    }
 
   } catch (error) {
     console.error("Errore registrazione incasso:", error);
@@ -1043,6 +1070,20 @@ async function initializeCash() {
     receiptOrderNumber.textContent = "Nuovo ordine";
     renderCart();
 
+    // Prova a inviare gli ordini rimasti in coda sul dispositivo.
+    // Un errore di rete non deve impedire l'apertura della cassa.
+    syncPendingOrders(eventId)
+      .then(result => {
+        if (result.syncedCount > 0) {
+          showCashMessage(
+            `${result.syncedCount} ordine/i inviato/i a Firebase e in attesa di verifica amministrativa. Il magazzino non è stato modificato.`
+          );
+        }
+      })
+      .catch(error => {
+        console.warn("Sincronizzazione automatica non riuscita:", error);
+      });
+
   } catch (error) {
     console.error("Errore inizializzazione cassa:", error);
 
@@ -1053,6 +1094,26 @@ async function initializeCash() {
     );
   }
 }
+
+// =====================================
+// SINCRONIZZAZIONE AL RITORNO DELLA RETE
+// =====================================
+
+window.addEventListener("online", () => {
+  if (!eventId) return;
+
+  syncPendingOrders(eventId)
+    .then(result => {
+      if (result.syncedCount > 0) {
+        showCashMessage(
+          `${result.syncedCount} ordine/i inviato/i a Firebase e in attesa di verifica amministrativa. Il magazzino non è stato modificato.`
+        );
+      }
+    })
+    .catch(error => {
+      console.warn("Nuovo tentativo di sincronizzazione non riuscito:", error);
+    });
+});
 
 // =====================================
 // AVVIO CASSA
