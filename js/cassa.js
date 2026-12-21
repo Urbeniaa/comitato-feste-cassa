@@ -1,3 +1,4 @@
+
 import { db, auth } from "./firebase.js";
 
 import {
@@ -11,8 +12,11 @@ import {
   saveEvent,
   getEvent,
   saveProducts,
-  getProducts
+  getProducts,
+  recoverInterruptedOrders
 } from "./offline-store.js";
+
+import { DEVICE_ID } from "./order-manager.js";
 
 // =====================================
 // CONFIGURAZIONE
@@ -895,12 +899,51 @@ cardPaymentButton.addEventListener("click", () => {
 });
 
 // =====================================
+// RECUPERO ORDINI INTERROTTI
+// =====================================
+
+async function recoverOrders() {
+  try {
+    const recoveredCount = await recoverInterruptedOrders({
+      eventId,
+      deviceId: DEVICE_ID
+    });
+
+    console.info(
+      "Controllo ordini interrotti completato.",
+      {
+        eventId,
+        deviceId: DEVICE_ID,
+        recoveredCount
+      }
+    );
+
+    return recoveredCount;
+
+  } catch (error) {
+    console.error(
+      "Impossibile recuperare gli ordini interrotti:",
+      error
+    );
+
+    // Un errore nel recupero non deve impedire
+    // il caricamento della cassa.
+    return 0;
+  }
+}
+
+// =====================================
 // INIZIALIZZAZIONE
 // =====================================
 
 async function initializeCash() {
   try {
     await loadEvent();
+
+    // Recupera gli eventuali ordini rimasti in stato
+    // "syncing" da almeno cinque minuti su questo dispositivo.
+    await recoverOrders();
+
     await loadProducts();
 
     receiptOrderNumber.textContent = "Nuovo ordine";
