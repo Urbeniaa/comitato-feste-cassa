@@ -1,5 +1,5 @@
 
-const SHELL_CACHE = "gf-offline-shell-v3";
+const SHELL_CACHE = "gf-offline-shell-v4";
 const FIREBASE_CACHE = "gf-firebase-modules-v1";
 
 const BASE_URL = new URL("./", self.location.href);
