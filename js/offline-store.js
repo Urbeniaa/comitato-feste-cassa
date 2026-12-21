@@ -1,7 +1,15 @@
+
 const DB_NAME = "gruppo-feste-offline";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let databasePromise;
+
+const SYNC_STATUSES = [
+  "pending_sync",
+  "syncing",
+  "synced",
+  "sync_error"
+];
 
 function openDatabase() {
   if (databasePromise) return databasePromise;
@@ -11,39 +19,74 @@ function openDatabase() {
 
     request.onupgradeneeded = () => {
       const db = request.result;
+      const transaction = request.transaction;
 
       if (!db.objectStoreNames.contains("events")) {
         db.createObjectStore("events", { keyPath: "id" });
       }
 
+      let productsStore;
+
       if (!db.objectStoreNames.contains("products")) {
-        const store = db.createObjectStore("products", {
+        productsStore = db.createObjectStore("products", {
           keyPath: "key"
         });
-        store.createIndex("eventId", "eventId", {
+      } else {
+        productsStore = transaction.objectStore("products");
+      }
+
+      if (!productsStore.indexNames.contains("eventId")) {
+        productsStore.createIndex("eventId", "eventId", {
           unique: false
         });
       }
+
+      let ordersStore;
 
       if (!db.objectStoreNames.contains("orders")) {
-        const store = db.createObjectStore("orders", {
+        ordersStore = db.createObjectStore("orders", {
           keyPath: "id"
         });
-
-        store.createIndex("eventId", "eventId", {
-          unique: false
-        });
-
-        store.createIndex("status", "status", {
-          unique: false
-        });
+      } else {
+        ordersStore = transaction.objectStore("orders");
       }
+
+      const indexes = [
+        ["eventId", "eventId"],
+        ["status", "status"],
+        ["syncStatus", "syncStatus"],
+        ["createdAt", "createdAt"]
+      ];
+
+      indexes.forEach(([name, path]) => {
+        if (!ordersStore.indexNames.contains(name)) {
+          ordersStore.createIndex(name, path, {
+            unique: false
+          });
+        }
+      });
     };
 
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+
+      db.onversionchange = () => {
+        db.close();
+        databasePromise = null;
+      };
+
+      resolve(db);
+    };
+
     request.onerror = () => {
       databasePromise = null;
       reject(request.error);
+    };
+
+    request.onblocked = () => {
+      console.warn(
+        "Aggiornamento database bloccato: chiudere eventuali altre schede dell'app."
+      );
     };
   });
 
@@ -57,62 +100,75 @@ function requestResult(request) {
   });
 }
 
-function isIDBRequest(value) {
-  return Boolean(value && typeof value === "object" && "result" in value && "onsuccess" in value);
-}
+function executeTransaction(storeName, mode, action) {
+  return openDatabase().then(db => {
+    return new Promise((resolve, reject) => {
+      let transaction;
 
-async function executeTransaction(storeName, mode, action) {
-  const db = await openDatabase();
+      try {
+        transaction = db.transaction(storeName, mode);
+      } catch (error) {
+        reject(error);
+        return;
+      }
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(storeName, mode);
-    const store = transaction.objectStore(storeName);
+      const store = transaction.objectStore(storeName);
 
-    let actionValue;
-    let settled = false;
+      let actionResult;
+      let requestPromise = null;
+      let settled = false;
 
-    const fail = error => {
-      if (settled) return;
-      settled = true;
-      reject(error);
-    };
+      const fail = error => {
+        if (settled) return;
+        settled = true;
+        reject(error || new Error("Operazione IndexedDB non riuscita."));
+      };
 
-    transaction.onerror = () => fail(transaction.error);
-    transaction.onabort = () => fail(transaction.error);
+      transaction.onerror = () => fail(transaction.error);
+      transaction.onabort = () => fail(transaction.error);
 
-    try {
-      actionValue = action(store);
-    } catch (error) {
-      fail(error);
-      return;
-    }
+      try {
+        actionResult = action(store);
 
-    const resultPromise = isIDBRequest(actionValue)
-      ? requestResult(actionValue)
-      : Promise.resolve(actionValue);
-
-    let resolvedValue;
-    let hasResolvedValue = false;
-
-    resultPromise
-      .then(value => {
-        resolvedValue = value;
-        hasResolvedValue = true;
-      })
-      .catch(error => {
+        if (
+          actionResult &&
+          typeof actionResult === "object" &&
+          "onsuccess" in actionResult &&
+          "result" in actionResult
+        ) {
+          requestPromise = requestResult(actionResult);
+        }
+      } catch (error) {
         fail(error);
-      });
+        return;
+      }
 
-    transaction.oncomplete = () => {
-      if (settled) return;
-      settled = true;
-      resolve(hasResolvedValue ? resolvedValue : actionValue);
-    };
+      transaction.oncomplete = async () => {
+        if (settled) return;
+
+        try {
+          const result = requestPromise
+            ? await requestPromise
+            : actionResult;
+
+          settled = true;
+          resolve(result);
+        } catch (error) {
+          fail(error);
+        }
+      };
+    });
   });
 }
 
+// =====================================
+// SAGRE
+// =====================================
+
 export async function saveEvent(eventId, data) {
-  if (!eventId) return;
+  if (!eventId || !data) {
+    throw new Error("Dati della sagra non validi.");
+  }
 
   return executeTransaction("events", "readwrite", store =>
     store.put({
@@ -135,17 +191,29 @@ export async function getEvent(eventId) {
   return result?.data || null;
 }
 
-export async function saveProducts(eventId, products) {
-  if (!eventId) return;
+// =====================================
+// PRODOTTI
+// =====================================
 
-  const safeProducts = Array.isArray(products) ? products : [];
+export async function saveProducts(eventId, products) {
+  if (!eventId) {
+    throw new Error("ID sagra mancante.");
+  }
+
+  if (!Array.isArray(products)) {
+    throw new Error("Elenco prodotti non valido.");
+  }
+
   const db = await openDatabase();
 
   return new Promise((resolve, reject) => {
     const transaction = db.transaction("products", "readwrite");
     const store = transaction.objectStore("products");
     const index = store.index("eventId");
-    const request = index.openKeyCursor(IDBKeyRange.only(eventId));
+
+    const request = index.openKeyCursor(
+      IDBKeyRange.only(eventId)
+    );
 
     request.onsuccess = () => {
       const cursor = request.result;
@@ -153,20 +221,21 @@ export async function saveProducts(eventId, products) {
       if (cursor) {
         store.delete(cursor.primaryKey);
         cursor.continue();
-      } else {
-        const updatedAt = new Date().toISOString();
-
-        safeProducts.forEach(product => {
-          if (!product || !product.id) return;
-
-          store.put({
-            key: `${eventId}__${product.id}`,
-            eventId,
-            ...product,
-            updatedAt
-          });
-        });
+        return;
       }
+
+      const updatedAt = new Date().toISOString();
+
+      products.forEach(product => {
+        if (!product || !product.id) return;
+
+        store.put({
+          key: `${eventId}__${product.id}`,
+          eventId,
+          ...product,
+          updatedAt
+        });
+      });
     };
 
     request.onerror = () => reject(request.error);
@@ -182,30 +251,195 @@ export async function getProducts(eventId) {
   const items = await executeTransaction(
     "products",
     "readonly",
-    store => store.index("eventId").getAll(IDBKeyRange.only(eventId))
+    store => store.index("eventId").getAll(
+      IDBKeyRange.only(eventId)
+    )
   );
 
   if (!Array.isArray(items)) return [];
 
-  return items.map(({ key, eventId: ignoredEventId, updatedAt, ...product }) => product);
-}
-
-export async function saveOrder(order) {
-  return executeTransaction("orders", "readwrite", store =>
-    store.put(order)
+  return items.map(
+    ({ key, eventId: ignoredEventId, updatedAt, ...product }) =>
+      product
   );
 }
 
-export async function getPendingOrders(eventId) {
+// =====================================
+// ORDINI
+// =====================================
+
+function validateOrder(order) {
+  if (!order || typeof order !== "object") {
+    throw new Error("Ordine non valido.");
+  }
+
+  if (!order.id || !order.eventId) {
+    throw new Error("L'ordine deve avere un ID e una sagra.");
+  }
+
+  if (!Array.isArray(order.items) || order.items.length === 0) {
+    throw new Error("L'ordine deve contenere almeno un prodotto.");
+  }
+
+  if (
+    !Number.isFinite(Number(order.total)) ||
+    Number(order.total) < 0
+  ) {
+    throw new Error("Totale ordine non valido.");
+  }
+
+  if (order.paymentStatus !== "confirmed") {
+    throw new Error(
+      "Non è possibile salvare come vendita un pagamento non confermato."
+    );
+  }
+
+  if (!["cash", "card"].includes(order.paymentMethod)) {
+    throw new Error("Metodo di pagamento non valido.");
+  }
+
+  if (!SYNC_STATUSES.includes(order.syncStatus)) {
+    throw new Error("Stato di sincronizzazione non valido.");
+  }
+}
+
+export async function saveOrder(order) {
+  validateOrder(order);
+
+  const existing = await getOrder(order.id);
+
+  if (existing) {
+    throw new Error(
+      "Esiste già un ordine con questo identificativo. " +
+      "Non è stato sovrascritto."
+    );
+  }
+
+  const now = new Date().toISOString();
+
+  const savedOrder = {
+    ...order,
+    total: Math.round(
+      (Number(order.total) + Number.EPSILON) * 100
+    ) / 100,
+    createdAt: order.createdAt || now,
+    syncStatus: order.syncStatus,
+    status: order.syncStatus,
+    updatedAt: now
+  };
+
+  return executeTransaction("orders", "readwrite", store =>
+    store.add(savedOrder)
+  );
+}
+
+export async function getOrder(orderId) {
+  if (!orderId) return null;
+
+  return executeTransaction(
+    "orders",
+    "readonly",
+    store => store.get(orderId)
+  );
+}
+
+export async function getOrders(eventId) {
   if (!eventId) return [];
 
   const orders = await executeTransaction(
     "orders",
     "readonly",
-    store => store.index("eventId").getAll(IDBKeyRange.only(eventId))
+    store => store.index("eventId").getAll(
+      IDBKeyRange.only(eventId)
+    )
   );
 
-  if (!Array.isArray(orders)) return [];
+  return (orders || []).sort((a, b) =>
+    String(a.createdAt || "").localeCompare(
+      String(b.createdAt || "")
+    )
+  );
+}
 
-  return orders.filter(order => order.status === "pending_sync");
+export async function getPendingOrders(eventId) {
+  const orders = await getOrders(eventId);
+
+  return orders.filter(order =>
+    order.syncStatus === "pending_sync" ||
+    order.syncStatus === "sync_error" ||
+    (!order.syncStatus && order.status === "pending_sync")
+  );
+}
+
+// =====================================
+// AGGIORNAMENTO SINCRONIZZAZIONE
+// =====================================
+
+export async function updateOrderSyncStatus(
+  orderId,
+  syncStatus,
+  details = {}
+) {
+  if (!orderId) {
+    throw new Error("ID ordine mancante.");
+  }
+
+  if (!SYNC_STATUSES.includes(syncStatus)) {
+    throw new Error("Stato di sincronizzazione non valido.");
+  }
+
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("orders", "readwrite");
+    const store = transaction.objectStore("orders");
+
+    const request = store.get(orderId);
+
+    request.onsuccess = () => {
+      const order = request.result;
+
+      if (!order) {
+        transaction.abort();
+        reject(new Error("Ordine non trovato."));
+        return;
+      }
+
+      order.syncStatus = syncStatus;
+      order.status = syncStatus;
+      order.updatedAt = new Date().toISOString();
+
+      if (syncStatus === "sync_error") {
+        order.syncError = String(
+          details.error || "Errore di sincronizzazione."
+        );
+      } else {
+        delete order.syncError;
+      }
+
+      if (syncStatus === "synced") {
+        order.syncedAt = new Date().toISOString();
+
+        if (details.orderNumber !== undefined) {
+          order.orderNumber = details.orderNumber;
+        }
+      }
+
+      store.put(order);
+    };
+
+    request.onerror = () => reject(request.error);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+// =====================================
+// ORDINI IN ATTESA
+// =====================================
+
+export async function getPendingOrderCount(eventId) {
+  const orders = await getPendingOrders(eventId);
+  return orders.length;
 }
