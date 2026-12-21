@@ -24,10 +24,12 @@ function getCashRegisterId() {
 export const CASH_REGISTER_ID = getCashRegisterId();
 
 // =====================================
-// IDENTIFICATIVO UNIVOCO ORDINE
+// IDENTIFICATIVO DEL DISPOSITIVO
 // =====================================
 
-function generateOrderId() {
+const DEVICE_STORAGE_KEY = "gf_cash_device_id";
+
+function generateId() {
   if (typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
@@ -39,6 +41,23 @@ function generateOrderId() {
     .map(byte => byte.toString(16).padStart(2, "0"))
     .join("");
 }
+
+function getDeviceId() {
+  let deviceId = localStorage.getItem(DEVICE_STORAGE_KEY);
+
+  if (!deviceId) {
+    deviceId = generateId();
+
+    localStorage.setItem(
+      DEVICE_STORAGE_KEY,
+      deviceId
+    );
+  }
+
+  return deviceId;
+}
+
+export const DEVICE_ID = getDeviceId();
 
 // =====================================
 // PREPARAZIONE ORDINE
@@ -112,10 +131,12 @@ export function buildOrder({
   const now = new Date().toISOString();
 
   return {
-    id: generateOrderId(),
+    id: generateId(),
 
     eventId: String(eventId),
+
     cashRegisterId: CASH_REGISTER_ID,
+    deviceId: DEVICE_ID,
 
     orderNumber: null,
 
