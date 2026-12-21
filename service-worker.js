@@ -1,5 +1,5 @@
 
-const SHELL_CACHE = "gf-offline-shell-v2";
+const SHELL_CACHE = "gf-offline-shell-v3";
 const FIREBASE_CACHE = "gf-firebase-modules-v1";
 
 const BASE_URL = new URL("./", self.location.href);
@@ -17,8 +17,13 @@ const CORE_ASSETS = [
   "js/cassa-entry.js",
   "js/cassa.js",
   "js/firebase.js",
-  "js/offline-store.js"
+  "js/offline-store.js",
+  "js/order-manager.js"
 ].map(path => new URL(path, BASE_URL).href);
+
+// =====================================
+// INSTALLAZIONE E PRECACHE
+// =====================================
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -26,19 +31,33 @@ self.addEventListener("install", event => {
 
     await Promise.all(CORE_ASSETS.map(async url => {
       try {
-        const response = await fetch(url, { cache: "reload" });
+        const response = await fetch(url, {
+          cache: "reload"
+        });
 
-        if (response.ok) {
-          await cache.put(url, response.clone());
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
         }
+
+        await cache.put(url, response.clone());
+
+        console.log("Risorsa precaricata:", url);
       } catch (error) {
-        console.warn("Risorsa non precaricata:", url, error);
+        console.warn(
+          "Risorsa non precaricata:",
+          url,
+          error
+        );
       }
     }));
 
     await self.skipWaiting();
   })());
 });
+
+// =====================================
+// ATTIVAZIONE E PULIZIA CACHE VECCHIE
+// =====================================
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -63,6 +82,10 @@ self.addEventListener("activate", event => {
   })());
 });
 
+// =====================================
+// CACHE FIRST
+// =====================================
+
 async function cacheFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
@@ -78,14 +101,20 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
+// =====================================
+// GESTIONE RICHIESTE
+// =====================================
+
 self.addEventListener("fetch", event => {
   const request = event.request;
 
   if (request.method !== "GET") return;
 
   const requestUrl = new URL(request.url);
-  const ownOrigin = requestUrl.origin === self.location.origin;
+  const ownOrigin =
+    requestUrl.origin === self.location.origin;
 
+  // MODULI FIREBASE ESTERNI
   if (!ownOrigin) {
     if (
       requestUrl.origin === "https://www.gstatic.com" &&
@@ -100,6 +129,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // NAVIGAZIONE PAGINE
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -112,7 +142,10 @@ self.addEventListener("fetch", event => {
           cleanUrl.search = "";
           cleanUrl.hash = "";
 
-          await cache.put(cleanUrl.href, response.clone());
+          await cache.put(
+            cleanUrl.href,
+            response.clone()
+          );
         }
 
         return response;
@@ -145,9 +178,11 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // RISORSE LOCALI
   event.respondWith(
     cacheFirst(request, SHELL_CACHE).catch(async () => {
       const cached = await caches.match(request);
+
       return cached || Response.error();
     })
   );
