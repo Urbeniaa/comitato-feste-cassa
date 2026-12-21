@@ -11,6 +11,10 @@ const SYNC_STATUSES = [
   "sync_error"
 ];
 
+// =====================================
+// APERTURA DATABASE
+// =====================================
+
 function openDatabase() {
   if (databasePromise) return databasePromise;
 
@@ -92,6 +96,10 @@ function openDatabase() {
 
   return databasePromise;
 }
+
+// =====================================
+// TRANSAZIONI
+// =====================================
 
 function requestResult(request) {
   return new Promise((resolve, reject) => {
@@ -265,7 +273,7 @@ export async function getProducts(eventId) {
 }
 
 // =====================================
-// ORDINI
+// VALIDAZIONE ORDINI
 // =====================================
 
 function validateOrder(order) {
@@ -303,17 +311,12 @@ function validateOrder(order) {
   }
 }
 
+// =====================================
+// SALVATAGGIO ORDINE
+// =====================================
+
 export async function saveOrder(order) {
   validateOrder(order);
-
-  const existing = await getOrder(order.id);
-
-  if (existing) {
-    throw new Error(
-      "Esiste già un ordine con questo identificativo. " +
-      "Non è stato sovrascritto."
-    );
-  }
 
   const now = new Date().toISOString();
 
@@ -323,15 +326,20 @@ export async function saveOrder(order) {
       (Number(order.total) + Number.EPSILON) * 100
     ) / 100,
     createdAt: order.createdAt || now,
-    syncStatus: order.syncStatus,
     status: order.syncStatus,
     updatedAt: now
   };
 
+  // store.add impedisce la sovrascrittura
+  // di un ordine con lo stesso identificativo.
   return executeTransaction("orders", "readwrite", store =>
     store.add(savedOrder)
   );
 }
+
+// =====================================
+// LETTURA ORDINI
+// =====================================
 
 export async function getOrder(orderId) {
   if (!orderId) return null;
@@ -361,18 +369,8 @@ export async function getOrders(eventId) {
   );
 }
 
-export async function getPendingOrders(eventId) {
-  const orders = await getOrders(eventId);
-
-  return orders.filter(order =>
-    order.syncStatus === "pending_sync" ||
-    order.syncStatus === "sync_error" ||
-    (!order.syncStatus && order.status === "pending_sync")
-  );
-}
-
 // =====================================
-// AGGIORNAMENTO SINCRONIZZAZIONE
+// AGGIORNAMENTO STATO SINCRONIZZAZIONE
 // =====================================
 
 export async function updateOrderSyncStatus(
@@ -405,9 +403,17 @@ export async function updateOrderSyncStatus(
         return;
       }
 
+      const now = new Date().toISOString();
+
       order.syncStatus = syncStatus;
       order.status = syncStatus;
-      order.updatedAt = new Date().toISOString();
+      order.updatedAt = now;
+
+      if (syncStatus === "syncing") {
+        order.syncingAt = now;
+      } else {
+        delete order.syncingAt;
+      }
 
       if (syncStatus === "sync_error") {
         order.syncError = String(
@@ -418,7 +424,7 @@ export async function updateOrderSyncStatus(
       }
 
       if (syncStatus === "synced") {
-        order.syncedAt = new Date().toISOString();
+        order.syncedAt = now;
 
         if (details.orderNumber !== undefined) {
           order.orderNumber = details.orderNumber;
@@ -429,7 +435,79 @@ export async function updateOrderSyncStatus(
     };
 
     request.onerror = () => reject(request.error);
+
     transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+// =====================================
+// RECUPERO SINCRONIZZAZIONI INTERROTTE
+// =====================================
+
+export async function recoverInterruptedOrders({
+  eventId,
+  deviceId,
+  staleAfterMs = 5 * 60 * 1000
+} = {}) {
+  if (!eventId || !deviceId) {
+    throw new Error(
+      "Per recuperare gli ordini servono la sagra e il dispositivo."
+    );
+  }
+
+  const db = await openDatabase();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("orders", "readwrite");
+    const store = transaction.objectStore("orders");
+    const index = store.index("syncStatus");
+
+    const request = index.openCursor(
+      IDBKeyRange.only("syncing")
+    );
+
+    const now = Date.now();
+    let recoveredCount = 0;
+
+    request.onsuccess = () => {
+      const cursor = request.result;
+
+      if (!cursor) return;
+
+      const order = cursor.value;
+
+      const belongsToDevice =
+        order.eventId === eventId &&
+        order.deviceId === deviceId;
+
+      const lastSyncTime = Date.parse(
+        order.syncingAt || order.updatedAt || order.createdAt || ""
+      );
+
+      const isOldEnough =
+        Number.isFinite(lastSyncTime) &&
+        now - lastSyncTime >= staleAfterMs;
+
+      if (belongsToDevice && isOldEnough) {
+        order.syncStatus = "pending_sync";
+        order.status = "pending_sync";
+        order.updatedAt = new Date().toISOString();
+
+        delete order.syncingAt;
+        delete order.syncError;
+
+        cursor.update(order);
+        recoveredCount++;
+      }
+
+      cursor.continue();
+    };
+
+    request.onerror = () => reject(request.error);
+
+    transaction.oncomplete = () => resolve(recoveredCount);
     transaction.onerror = () => reject(transaction.error);
     transaction.onabort = () => reject(transaction.error);
   });
@@ -438,6 +516,16 @@ export async function updateOrderSyncStatus(
 // =====================================
 // ORDINI IN ATTESA
 // =====================================
+
+export async function getPendingOrders(eventId) {
+  const orders = await getOrders(eventId);
+
+  return orders.filter(order =>
+    order.syncStatus === "pending_sync" ||
+    order.syncStatus === "sync_error" ||
+    (!order.syncStatus && order.status === "pending_sync")
+  );
+}
 
 export async function getPendingOrderCount(eventId) {
   const orders = await getPendingOrders(eventId);
