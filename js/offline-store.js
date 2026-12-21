@@ -101,13 +101,6 @@ function openDatabase() {
 // TRANSAZIONI
 // =====================================
 
-function requestResult(request) {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
 function executeTransaction(storeName, mode, action) {
   return openDatabase().then(db => {
     return new Promise((resolve, reject) => {
@@ -122,49 +115,69 @@ function executeTransaction(storeName, mode, action) {
 
       const store = transaction.objectStore(storeName);
 
-      let actionResult;
-      let requestPromise = null;
+      let result;
       let settled = false;
+      let request = null;
 
       const fail = error => {
         if (settled) return;
+
         settled = true;
-        reject(error || new Error("Operazione IndexedDB non riuscita."));
+
+        reject(
+          error || new Error("Operazione IndexedDB non riuscita.")
+        );
       };
 
-      transaction.onerror = () => fail(transaction.error);
-      transaction.onabort = () => fail(transaction.error);
+      transaction.oncomplete = () => {
+        if (settled) return;
+
+        settled = true;
+        resolve(result);
+      };
+
+      transaction.onerror = () => {
+        fail(transaction.error);
+      };
+
+      transaction.onabort = () => {
+        fail(
+          transaction.error ||
+          new Error("Transazione IndexedDB annullata.")
+        );
+      };
 
       try {
-        actionResult = action(store);
+        const actionResult = action(store);
 
-        if (
+        const isRequest =
           actionResult &&
           typeof actionResult === "object" &&
           "onsuccess" in actionResult &&
-          "result" in actionResult
-        ) {
-          requestPromise = requestResult(actionResult);
+          "result" in actionResult;
+
+        if (isRequest) {
+          request = actionResult;
+
+          request.onsuccess = () => {
+            result = request.result;
+          };
+
+          request.onerror = () => {
+            fail(request.error);
+          };
+        } else {
+          result = actionResult;
         }
       } catch (error) {
-        fail(error);
-        return;
-      }
-
-      transaction.oncomplete = async () => {
-        if (settled) return;
-
         try {
-          const result = requestPromise
-            ? await requestPromise
-            : actionResult;
-
-          settled = true;
-          resolve(result);
-        } catch (error) {
-          fail(error);
+          transaction.abort();
+        } catch (_) {
+          // La transazione potrebbe essere già terminata.
         }
-      };
+
+        fail(error);
+      }
     });
   });
 }
@@ -215,13 +228,52 @@ export async function saveProducts(eventId, products) {
   const db = await openDatabase();
 
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction("products", "readwrite");
+    let transaction;
+
+    try {
+      transaction = db.transaction("products", "readwrite");
+    } catch (error) {
+      reject(error);
+      return;
+    }
+
     const store = transaction.objectStore("products");
     const index = store.index("eventId");
+
+    let settled = false;
+
+    const finishError = error => {
+      if (settled) return;
+
+      settled = true;
+      reject(error);
+    };
+
+    transaction.oncomplete = () => {
+      if (settled) return;
+
+      settled = true;
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      finishError(transaction.error);
+    };
+
+    transaction.onabort = () => {
+      finishError(
+        transaction.error ||
+        new Error("Salvataggio prodotti annullato.")
+      );
+    };
 
     const request = index.openKeyCursor(
       IDBKeyRange.only(eventId)
     );
+
+    request.onerror = () => {
+      finishError(request.error);
+    };
 
     request.onsuccess = () => {
       const cursor = request.result;
@@ -238,18 +290,13 @@ export async function saveProducts(eventId, products) {
         if (!product || !product.id) return;
 
         store.put({
+          ...product,
           key: `${eventId}__${product.id}`,
           eventId,
-          ...product,
           updatedAt
         });
       });
     };
-
-    request.onerror = () => reject(request.error);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
   });
 }
 
@@ -322,16 +369,24 @@ export async function saveOrder(order) {
 
   const savedOrder = {
     ...order,
+
     total: Math.round(
       (Number(order.total) + Number.EPSILON) * 100
     ) / 100,
+
     createdAt: order.createdAt || now,
-    status: order.syncStatus,
+
+    // Stato commerciale dell'ordine.
+    status: "confirmed",
+
+    // Stato separato della sincronizzazione.
+    syncStatus: order.syncStatus,
+
     updatedAt: now
   };
 
-  // store.add impedisce la sovrascrittura
-  // di un ordine con lo stesso identificativo.
+  // add impedisce di sovrascrivere un ordine
+  // già presente con lo stesso identificativo.
   return executeTransaction("orders", "readwrite", store =>
     store.add(savedOrder)
   );
@@ -370,7 +425,7 @@ export async function getOrders(eventId) {
 }
 
 // =====================================
-// AGGIORNAMENTO STATO SINCRONIZZAZIONE
+// AGGIORNAMENTO SINCRONIZZAZIONE
 // =====================================
 
 export async function updateOrderSyncStatus(
@@ -392,25 +447,57 @@ export async function updateOrderSyncStatus(
     const transaction = db.transaction("orders", "readwrite");
     const store = transaction.objectStore("orders");
 
+    let settled = false;
+
+    const fail = error => {
+      if (settled) return;
+
+      settled = true;
+      reject(error);
+    };
+
+    transaction.oncomplete = () => {
+      if (settled) return;
+
+      settled = true;
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      fail(transaction.error);
+    };
+
+    transaction.onabort = () => {
+      fail(
+        transaction.error ||
+        new Error("Aggiornamento ordine annullato.")
+      );
+    };
+
     const request = store.get(orderId);
 
     request.onsuccess = () => {
       const order = request.result;
 
       if (!order) {
-        transaction.abort();
-        reject(new Error("Ordine non trovato."));
+        try {
+          transaction.abort();
+        } catch (_) {
+          // La transazione potrebbe essere già terminata.
+        }
+
+        fail(new Error("Ordine non trovato."));
         return;
       }
 
       const now = new Date().toISOString();
 
       order.syncStatus = syncStatus;
-      order.status = syncStatus;
       order.updatedAt = now;
 
       if (syncStatus === "syncing") {
         order.syncingAt = now;
+        delete order.syncError;
       } else {
         delete order.syncingAt;
       }
@@ -434,11 +521,9 @@ export async function updateOrderSyncStatus(
       store.put(order);
     };
 
-    request.onerror = () => reject(request.error);
-
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
+    request.onerror = () => {
+      fail(request.error);
+    };
   });
 }
 
@@ -457,6 +542,13 @@ export async function recoverInterruptedOrders({
     );
   }
 
+  if (
+    !Number.isFinite(staleAfterMs) ||
+    staleAfterMs < 0
+  ) {
+    throw new Error("Intervallo di recupero non valido.");
+  }
+
   const db = await openDatabase();
 
   return new Promise((resolve, reject) => {
@@ -464,12 +556,41 @@ export async function recoverInterruptedOrders({
     const store = transaction.objectStore("orders");
     const index = store.index("syncStatus");
 
+    let settled = false;
+    let recoveredCount = 0;
+
+    const fail = error => {
+      if (settled) return;
+
+      settled = true;
+      reject(error);
+    };
+
+    transaction.oncomplete = () => {
+      if (settled) return;
+
+      settled = true;
+      resolve(recoveredCount);
+    };
+
+    transaction.onerror = () => {
+      fail(transaction.error);
+    };
+
+    transaction.onabort = () => {
+      fail(
+        transaction.error ||
+        new Error("Recupero ordini interrotto.")
+      );
+    };
+
     const request = index.openCursor(
       IDBKeyRange.only("syncing")
     );
 
-    const now = Date.now();
-    let recoveredCount = 0;
+    request.onerror = () => {
+      fail(request.error);
+    };
 
     request.onsuccess = () => {
       const cursor = request.result;
@@ -483,16 +604,18 @@ export async function recoverInterruptedOrders({
         order.deviceId === deviceId;
 
       const lastSyncTime = Date.parse(
-        order.syncingAt || order.updatedAt || order.createdAt || ""
+        order.syncingAt ||
+        order.updatedAt ||
+        order.createdAt ||
+        ""
       );
 
       const isOldEnough =
         Number.isFinite(lastSyncTime) &&
-        now - lastSyncTime >= staleAfterMs;
+        Date.now() - lastSyncTime >= staleAfterMs;
 
       if (belongsToDevice && isOldEnough) {
         order.syncStatus = "pending_sync";
-        order.status = "pending_sync";
         order.updatedAt = new Date().toISOString();
 
         delete order.syncingAt;
@@ -504,12 +627,6 @@ export async function recoverInterruptedOrders({
 
       cursor.continue();
     };
-
-    request.onerror = () => reject(request.error);
-
-    transaction.oncomplete = () => resolve(recoveredCount);
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
   });
 }
 
