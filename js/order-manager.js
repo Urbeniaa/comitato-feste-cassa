@@ -2,16 +2,29 @@
 import { saveOrder } from "./offline-store.js";
 
 // =====================================
-// CONFIGURAZIONE CASSA
+// IDENTIFICATIVO DELLA CASSA
 // =====================================
 
-export const CASH_REGISTER_ID = "cassa_principale";
+const VALID_REGISTERS = [
+  "cassa_principale",
+  "cassa_bevande"
+];
 
-// La seconda cassa utilizzerà:
-// cassa_bevande
+function getCashRegisterId() {
+  const params = new URLSearchParams(window.location.search);
+  const requestedRegister = params.get("cassa");
+
+  if (VALID_REGISTERS.includes(requestedRegister)) {
+    return requestedRegister;
+  }
+
+  return "cassa_principale";
+}
+
+export const CASH_REGISTER_ID = getCashRegisterId();
 
 // =====================================
-// IDENTIFICATIVO UNIVOCO
+// IDENTIFICATIVO UNIVOCO ORDINE
 // =====================================
 
 function generateOrderId() {
@@ -56,18 +69,8 @@ export function buildOrder({
 
   const items = cart.map(item => {
     const quantity = Number(item.quantity);
-
-    // Nel carrello attuale il prezzo applicato
-    // è contenuto nella proprietà price.
-    const finalPrice = Number(
-      item.finalPrice ?? item.price
-    );
-
-    // Se non è presente un prezzo originale,
-    // utilizziamo quello attualmente presente.
-    const originalPrice = Number(
-      item.originalPrice ?? item.price
-    );
+    const finalPrice = Number(item.price);
+    const originalPrice = Number(item.originalPrice);
 
     if (
       !item.productId ||
@@ -78,9 +81,7 @@ export function buildOrder({
       !Number.isFinite(originalPrice) ||
       originalPrice < 0
     ) {
-      throw new Error(
-        "Uno o più prodotti hanno dati non validi."
-      );
+      throw new Error("Uno o più prodotti hanno dati non validi.");
     }
 
     const subtotalCents = Math.round(
@@ -88,21 +89,14 @@ export function buildOrder({
     );
 
     return {
-      productId: item.productId,
-      name: item.name || "Prodotto",
-      categoryName: item.categoryName || "",
-
+      productId: String(item.productId),
+      name: String(item.name || "Prodotto"),
+      categoryName: String(item.categoryName || ""),
       quantity,
-
       originalPrice,
       finalPrice,
-
       subtotal: subtotalCents / 100,
-
-      priceCustomized:
-        Boolean(item.priceCustomized) ||
-        originalPrice !== finalPrice,
-
+      priceCustomized: Boolean(item.priceCustomized),
       priceOverride: item.priceOverride
         ? { ...item.priceOverride }
         : null
@@ -120,7 +114,7 @@ export function buildOrder({
   return {
     id: generateOrderId(),
 
-    eventId,
+    eventId: String(eventId),
     cashRegisterId: CASH_REGISTER_ID,
 
     orderNumber: null,
@@ -142,7 +136,7 @@ export function buildOrder({
 }
 
 // =====================================
-// REGISTRAZIONE ORDINE CONFERMATO
+// SALVATAGGIO ORDINE CONFERMATO
 // =====================================
 
 export async function registerConfirmedOrder(data) {
